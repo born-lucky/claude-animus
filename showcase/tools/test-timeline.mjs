@@ -366,7 +366,7 @@ async function integration() {
   console.log('through showcase.mjs (no notes.mjs)');
   const APP = path.join(TMP, 'app', 'showcase'), DATA = path.join(TMP, 'data'), HOME = path.join(TMP, 'home'), ROOT = path.join(TMP, 'repos'), CFG = path.join(TMP, 'claude');
   for (const d of [APP, DATA, HOME, ROOT, path.join(CFG, 'projects', '-home-me-alpha')]) fs.mkdirSync(d, { recursive: true });
-  for (const f of ['showcase.mjs', 'changes.mjs', 'usage.mjs', 'timeline.mjs', 'history.mjs', 'needs.mjs', 'anima-settings.mjs', 'showcase.defaults.json']) fs.copyFileSync(path.join(SRC, f), path.join(APP, f));
+  for (const f of ['showcase.mjs', 'changes.mjs', 'usage.mjs', 'timeline.mjs', 'history.mjs', 'needs.mjs', 'anima-settings.mjs', 'avatar-upload.mjs', 'showcase.defaults.json']) fs.copyFileSync(path.join(SRC, f), path.join(APP, f));
   fs.mkdirSync(path.join(APP, 'ui')); fs.writeFileSync(path.join(APP, 'ui', 'index.html'), '<!doctype html><title>t</title>');
 
   const GITENV = { ...process.env, GIT_AUTHOR_NAME: 'Test Person', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 'Test Person', GIT_COMMITTER_EMAIL: 't@example.invalid',

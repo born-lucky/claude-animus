@@ -226,6 +226,7 @@ The **Anima** section is her room. On the left is a live 3D portrait of her (the
 
 - **Talk** brings her to the desktop listening, **Bring her to the desktop** summons her, **New conversation** starts a fresh one.
 - Sending a card to Anima while her room is open makes her nod.
+- **Change avatar** (or **Upload .vrm** in Settings, or dropping a `.vrm` anywhere on the window) gives her a new avatar, here and on the desktop at once. The file is checked by the avatar app's importer (`avatar-app/importer.js`), copied into `avatar\` of her home, and set in `anima.json` and in `anima.model` here. A bad file gets a plain reason and changes nothing. Every change has Undo, Settings has **Go back** to the one she wore before, and **Your avatars** lists the ones uploaded earlier.
 - If there is no avatar file, or the PC has no WebGL, the Animus icon is shown in her place.
 - The portrait only exists while this section is on screen. Leaving the section, closing the window or hiding it stops drawing, closes the live stream and frees the model and the GPU memory. At most 60 pictures a second, pixel ratio capped at 1.5.
 
@@ -245,6 +246,9 @@ Settings, under `"anima"` in `showcase.json` (read again every few seconds, no r
 | `GET /api/anima/state`, `GET /api/anima/history?n=` | The hub's `/api/state` and `/api/history`. |
 | `POST /api/anima/new` | Starts a new conversation (hub `POST /api/new`). |
 | `GET /api/anima/summon?talk=1` | Summons her with `?talk=1` passed on to the avatar. |
+| `GET /api/avatar` | `{current, previous, avatars}`: who she wears, the one to go back to, the uploaded ones. |
+| `POST /api/avatar/upload?name=<file.vrm>` | Body = the file (400 MB at most, same origin only). Checks, copies and sets it, then tells the desktop avatar to reload (`app`: `reloaded`, `restart` or `off`). |
+| `POST /api/avatar/use` | `{previous:true}`, `{default:true}` or `{file}` (a name in `avatar\`). |
 
 Libraries and licenses: `ui/vendor/CREDITS.md`.
 

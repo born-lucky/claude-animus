@@ -888,5 +888,8 @@ export function createChanges({ dataDir, getConf, log = () => {}, broadcast = ()
   }
 
   setTimeout(() => { discover().then(all => gather(all, {})).catch(() => {}); }, 4000).unref?.();   // warm the cache so the first open is quick
-  return { handle, flush: () => Promise.all([names.flush(), stars.flush()]), feed: q => feed(q instanceof URLSearchParams ? q : new URLSearchParams(q || '')) };
+  // AVATAR-UP: avatar-upload.mjs asks which file she shows now (to offer it back later) and drops the caches after a change
+  const model = async () => { const m = await findModel(); return m ? m.file : ''; };
+  const resetModel = () => { animaCache = { at: 0, value: null }; modelCache = { at: 0, conf: null, value: null, pending: null }; };
+  return { model, resetModel, handle, flush: () => Promise.all([names.flush(), stars.flush()]), feed: q => feed(q instanceof URLSearchParams ? q : new URLSearchParams(q || '')) };
 }

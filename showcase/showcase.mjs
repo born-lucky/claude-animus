@@ -23,6 +23,7 @@ import { createTimeline } from './timeline.mjs';
 import { createHistory } from './history.mjs';
 import { createNeeds } from './needs.mjs';
 import { createAnimaSettings } from './anima-settings.mjs';
+import { createAvatarUpload } from './avatar-upload.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.SHOWCASE_PORT || 8774);
@@ -527,6 +528,9 @@ const needs = createNeeds({
   hubUrl: (process.env.ANIMA_HUB_URL || 'http://127.0.0.1:8770').replace(/\/+$/, ''), getConf: () => conf.needs, log,
   card: () => { const f = (typeof conf.needs.card === 'string' && conf.needs.card) || [path.join(DATA, '..', 'scripts', 'bringup.ps1'), path.join(DATA, '..', 'bringup.ps1')].find(p => fs.existsSync(p)) || ''; return process.platform === 'win32' && fs.existsSync(f) ? f : ''; },
 });
+// AVATAR-UP: Anima's home (anima.json, avatar\) is the folder that holds her settings.json, unless showcase.json "anima.home" says otherwise
+const avatarHome = () => process.env.ANIMA_HOME || (typeof conf.anima.home === 'string' && conf.anima.home) || path.dirname((typeof conf.anima.settings === 'string' && conf.anima.settings) || path.join(DATA, '..', 'settings.json'));
+const avatarUpload = createAvatarUpload({ home: avatarHome, here: HERE, getAnima: () => conf.anima, setAnima: patch => setConf('anima', patch), changes, log, avatarUrl: process.env.ANIMA_AVATAR_RELOAD_URL || '' });
 const animaSettings = createAnimaSettings({ file: () => (typeof conf.anima.settings === 'string' && conf.anima.settings) || path.join(DATA, '..', 'settings.json'), log });
 
 // ---------- which version of the page is installed ----------
@@ -607,7 +611,7 @@ const server = http.createServer(async (req, res) => {
   const p = u.pathname;
   if (!hostOk(req)) { res.writeHead(403, { 'content-type': 'text/plain' }); return res.end('host'); }
   if (p.startsWith('/api/') && !readOk(req)) return json(res, 403, { ok: false, error: 'origin' });
-  if (p !== '/api/drop' && Number(req.headers['content-length']) > BODY_MAX) { req.resume(); return json(res, 413, { ok: false, error: 'body too large' }); }
+  if (p !== '/api/drop' && p !== '/api/avatar/upload' && Number(req.headers['content-length']) > BODY_MAX) { req.resume(); return json(res, 413, { ok: false, error: 'body too large' }); }
   try {
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) { const old = await history.oldPage(); if (old) { res.writeHead(200, { 'content-type': MIME.html, 'cache-control': 'no-cache' }); return res.end(old); } }   // an older version is in use: it always carries the way back
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) return sendFile(req, res, path.join(HERE, 'ui', 'index.html'));
@@ -721,7 +725,7 @@ const server = http.createServer(async (req, res) => {
       if (!originOk(req)) { res.writeHead(403); return res.end(); }
       if (await history.servePreview(req, res, p)) return;
     }
-    for (const [base, part] of [['/api/history', history], ['/api/needs', needs], ['/api/anima-settings', animaSettings]]) {
+    for (const [base, part] of [['/api/history', history], ['/api/needs', needs], ['/api/anima-settings', animaSettings], ['/api/avatar', avatarUpload]]) {
       if (p !== base && !p.startsWith(base + '/')) continue;
       if (!originOk(req)) { req.resume(); return json(res, 403, { ok: false, error: 'origin' }); }
       if (await part.handle(req, res, u, readBody, json)) return;

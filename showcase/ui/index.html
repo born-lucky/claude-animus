@@ -2039,7 +2039,10 @@ $('#sendmenu').addEventListener('keydown', e => { e.stopPropagation(); if (e.key
   document.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
   document.addEventListener('drop', e => {
     if (!hasFiles(e)) return; e.preventDefault(); fileDragN = 0; document.body.classList.remove('filedrop');      // never let the window navigate to the file
-    const files = [...e.dataTransfer.files].slice(0, 20); if (!files.length) return; play('place');
+    let files = [...e.dataTransfer.files].slice(0, 20); if (!files.length) return;
+    const vrm = files.find(f => /\.vrm$/i.test(f.name)), av = window.Animus && window.Animus.avatar;      // AVATAR-UP: a .vrm becomes her avatar (parts/avatar.js)
+    if (vrm && av) { av.upload(vrm); files = files.filter(f => !/\.vrm$/i.test(f.name)); if (!files.length) return; }
+    play('place');
     Promise.all(files.map(f => fetch('/api/drop?name=' + encodeURIComponent(f.name), { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: f })
       .then(r => r.ok, err => { console.warn('[drop] upload failed', f.name, err); return false; }))).then(ok => { const n = ok.filter(Boolean).length; toast(n === files.length ? (n === 1 ? 'Added to your feed' : `${n} files added to your feed`) : n ? `${n} of ${files.length} files added` : 'Could not add that file'); }); });
 }
@@ -2797,6 +2800,7 @@ setInterval(() => { if (chOn() && !document.hidden) { if (Date.now() - ch.reposA
     },
     back: () => A.shell.histGo(-1), forward: () => A.shell.histGo(1), side: open => A.shell.setSide(open === undefined ? !document.body.classList.contains('side-off') : !open),
   });
+  A.on('avatar-changed', () => { try { localStorage.removeItem(AN_SNAP); } catch (e) { console.warn('[anima] snapshot', e); } if (an.active) animaRetry(); });   // AVATAR-UP: a new avatar file: her portrait loads it again
 }
 /* ===== SIDEBAR DROPS ===== (U3) drop targets for parts/drag.js (accept matrix: DESIGN.md). Notes: a linked note. Mind: a to-do. Gallery: saved. Anima: drag.js's own. */
 {
@@ -2826,7 +2830,7 @@ setInterval(() => { if (chOn() && !document.hidden) { if (Date.now() - ch.reposA
 <!-- Wave 2/3 parts (drag, agents, mind, talk): loaded after the ones above, in this order; a missing file is skipped quietly -->
 <script>
 addEventListener('DOMContentLoaded', () => {
-  for (const n of ['drag', 'agents', 'mind', 'talk', 'panes', 'health', 'board', 'find', 'history', 'animaset', 'fresh']) {
+  for (const n of ['drag', 'agents', 'mind', 'talk', 'panes', 'health', 'board', 'find', 'history', 'animaset', 'avatar', 'fresh']) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `/ui/parts/${n}.css`; l.onerror = () => l.remove(); document.head.appendChild(l);
     const s = document.createElement('script'); s.src = `/ui/parts/${n}.js`; s.async = false; s.onerror = () => { s.remove(); console.info(`[animus] part ${n}.js not installed`); };
     document.body.appendChild(s);

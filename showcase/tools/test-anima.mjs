@@ -14,7 +14,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), SRC = path.join(HERE,
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'animus-anima-'));
 const APP = path.join(TMP, 'kotone', 'showcase'), DATA = path.join(TMP, 'data'), HOME = path.join(TMP, 'home');
 for (const d of [APP, DATA, HOME]) fs.mkdirSync(d, { recursive: true });
-for (const f of ['showcase.mjs', 'changes.mjs', 'usage.mjs', 'timeline.mjs', 'history.mjs', 'needs.mjs', 'anima-settings.mjs', 'showcase.defaults.json']) fs.copyFileSync(path.join(SRC, f), path.join(APP, f));
+for (const f of ['showcase.mjs', 'changes.mjs', 'usage.mjs', 'timeline.mjs', 'history.mjs', 'needs.mjs', 'anima-settings.mjs', 'avatar-upload.mjs', 'showcase.defaults.json']) fs.copyFileSync(path.join(SRC, f), path.join(APP, f));
 if (fs.existsSync(path.join(SRC, 'notes.mjs'))) fs.copyFileSync(path.join(SRC, 'notes.mjs'), path.join(APP, 'notes.mjs'));   // optional: the server runs without it
 
 let pass = 0, fail = 0;

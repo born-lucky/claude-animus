@@ -1,0 +1,6 @@
+/* parts/avatar.js: Anima's avatar rows in the Settings panel */
+.avatarset{display:flex;flex-direction:column;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--hair)}
+.avatarset .avhead{font-size:var(--fs-meta);font-weight:650;color:var(--ink)}
+.settings .avatarset .setrow{padding-top:0;border-top:0}
+.avatarset .btn{flex:none;height:32px}
+.avatarset select{flex:none;max-width:150px;padding:4px 8px;border-radius:var(--r-xs);border:1px solid var(--hair);background:var(--well);font-size:var(--fs-meta)}

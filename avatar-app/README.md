@@ -20,6 +20,7 @@ A small desktop companion: a VRM avatar that stands on a glass chat box, speaks 
 
 Any VRM 0.x or 1.0 file works (VRoid Studio, VRoid Hub, Booth, or Blender/Unity through the VRM add-on or UniVRM).
 
+- In Animus: **Change avatar** in her room, **Upload .vrm** in Settings, or drop a `.vrm` anywhere on the Animus window. She changes on the desktop and in Animus at once, and **Go back** (or Undo) puts the one before back.
 - Tray icon > **Import avatar (.vrm)…** picks a file; **Use the default avatar** goes back.
 - `node import-avatar.js "<file.vrm>"` does the same from a terminal (`--default` to go back).
 - `POST http://127.0.0.1:8778/import` with `{"path": "<file.vrm>"}` for tools.
