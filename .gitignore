@@ -21,3 +21,4 @@ anima-studio/push-ui.ps1
 *.before-*
 *.bak
 out/
+avatar-graphics.json

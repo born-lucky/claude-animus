@@ -1,4 +1,4 @@
-// Anima: our own small desktop companion window (replaces AIRI for the floating avatar).
+// Anima: our own small desktop companion window: the floating avatar that speaks Claude's replies.
 // One transparent, frameless, always-on-top window: the VRM avatar on top, a glass talk box under her feet.
 // It talks to the services that already exist on this PC:
 //   voice  :8766  POST /v1/audio/speech {input} -> WAV (one voice at a time, quiet in games)
@@ -18,7 +18,8 @@ const voicefeed = require('./voicefeed')   // VOICE-1
 const unit = require('./unit')   // MOVE-1: she and the box are one unit, in physical pixels
 app.commandLine.appendSwitch('force-device-scale-factor', '1')   // MOVE-1: one page/window pixel = one real pixel on every monitor (a 150% screen made her window 1.5x too big in 210 of 600 test moves; now 0)
 
-const HOME = process.env.KOTONE_HOME || path.join(process.env.USERPROFILE || process.env.HOME || '.', 'kotone')
+// SPOT-1: the install folder (the one above avatar-app, where bridge.mjs and settings.json live); else %USERPROFILE%\kotone
+const HOME = process.env.KOTONE_HOME || (fs.existsSync(path.join(__dirname, '..', 'bridge.mjs')) ? path.resolve(__dirname, '..') : path.join(process.env.USERPROFILE || process.env.HOME || '.', 'kotone'))
 const CFG_FILE = path.join(HOME, 'anima.json')
 const LOG_FILE = path.join(HOME, 'anima.log')
 const args = process.argv.slice(1)
@@ -31,6 +32,27 @@ function log(...a) {
   if (!app.isPackaged) console.log(line)
 }
 const readJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')) } catch { return null } }
+
+// GRAPHICS-1: on some PCs (virtual machines, remote desktop, old graphics drivers) the default way of drawing 3D fails and she
+// would be invisible. Then the app starts itself again with the next way in this list and remembers the one that worked.
+// PCs where the default works never get here. Delete avatar-graphics.json to start over.
+const GL_WAYS = ['', 'd3d11on12', 'gl', 'd3d11-warp']
+const GL_FILE = path.join(HOME, 'avatar-graphics.json')
+const glSaved = VTEST ? null : readJson(GL_FILE)
+let glWay = Math.max(0, GL_WAYS.indexOf((glSaved && glSaved.way) || ''))
+if (glSaved && glSaved.state === 'trying') glWay = (glWay + 1) % GL_WAYS.length   // the last start with this way never got as far as drawing her
+if (GL_WAYS[glWay]) app.commandLine.appendSwitch('use-angle', GL_WAYS[glWay])
+const glSave = state => { try { fs.writeFileSync(GL_FILE, JSON.stringify({ way: GL_WAYS[glWay], state })) } catch (e) { log('graphics: could not save', e.message) } }
+if (glSaved && glSaved.state !== 'works' && !VTEST) glSave('trying')
+function glFailed() {
+  if (VTEST) return
+  if (glWay + 1 >= GL_WAYS.length) { log('graphics: no way of drawing 3D works on this PC'); try { fs.unlinkSync(GL_FILE) } catch {} return }
+  glWay++
+  log('graphics: 3D failed, starting again with', GL_WAYS[glWay])
+  glSave('next')
+  app.relaunch({ args: process.argv.slice(1).filter(a => !a.startsWith('--use-angle')) })
+  app.exit(0)
+}
 
 // anima.json: { mode: "live"|"test", port, x, y, display, scale, model, wake }
 function loadCfg() {
@@ -575,7 +597,11 @@ ipcMain.handle('sound-path', (e, name) => {
   for (const p of [path.join(HOME, 'sounds', theme, name + '.wav'), path.join(__dirname, 'ui', 'sounds', name + '.wav')]) if (fs.existsSync(p)) return 'file:///' + p.replace(/\\/g, '/')
   return ''
 })
-ipcMain.on('log', (e, ...a) => log('page:', ...a))
+ipcMain.on('log', (e, ...a) => {
+  log('page:', ...a)
+  if (a[0] === 'error' && /WebGL context/i.test(String(a[1]))) glFailed()
+  else if (a[0] === 'model ready' && glWay) glSave('works')
+})
 ipcMain.on('state', (e, s) => { pageState = s })
 let pageState = 'idle'
 
@@ -635,7 +661,7 @@ function serve() {
         if (j.wake) { popBox(); send('wake', { chime: false }) }
         if (typeof j.ear === 'string') { earState = j.ear; pushEar() }
         if (typeof j.heard === 'string') send('heard', j.heard)
-        if (typeof j.eval === 'string') return out(200, JSON.stringify(await win.webContents.executeJavaScript(j.eval)), 'application/json')
+        if (typeof j.eval === 'string' && (VTEST || cfg.mode === 'test') && !req.headers.origin) return out(200, JSON.stringify(await win.webContents.executeJavaScript(j.eval)), 'application/json')
         return out(200, 'ok')
       }
       if (req.method === 'POST' && p === '/dock') { let j = null; try { j = JSON.parse(await body(req)) } catch {} const d = dock.parseDock(j); if (!d) return out(400, 'bad'); onDock(d, 'post'); return out(200, JSON.stringify(dockStatus()), 'application/json') }

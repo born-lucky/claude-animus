@@ -4,14 +4,12 @@
 
 | Component | License | Use |
 |---|---|---|
-| [AIRI](https://github.com/moeru-ai/airi) by Moeru AI | MIT | Desktop VTuber app that renders the avatar, lip sync and audio. Installed from its GitHub releases. Kotone talks to it over its plugin websocket and the Chrome DevTools Protocol. |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad | Apache-2.0 | Text-to-speech model (`models/kokoro-v1.0.onnx`, `voices-v1.0.bin`), downloaded by the installer |
 | [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) | MIT | ONNX runtime wrapper for Kokoro (pip) |
-| [@proj-airi/server-sdk](https://www.npmjs.com/package/@proj-airi/server-sdk) | MIT | AIRI plugin-channel client (npm) |
 | [ws](https://github.com/websockets/ws) | MIT | WebSocket client (npm) |
 | numpy (BSD-3-Clause), soundfile (BSD-3-Clause) | BSD | Audio processing (pip) |
 
-The in-AIRI scripts (`inject/*.js`) use the three.js / [three-vrm](https://github.com/pixiv/three-vrm) (MIT) objects that AIRI already loads. No copy of them is shipped here.
+The avatar app (`avatar-app/`) uses [Electron](https://www.electronjs.org/) (MIT), [three.js](https://threejs.org/) (MIT) and [three-vrm](https://github.com/pixiv/three-vrm) (MIT), installed from npm. The older scripts in `inject/` are kept for reference and are not used by the avatar app.
 
 ## Included assets
 

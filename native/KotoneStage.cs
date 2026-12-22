@@ -1,8 +1,8 @@
 using System; using System.Drawing; using System.Windows.Forms; using System.Net; using System.Threading; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices; using System.Diagnostics; using System.Linq; using System.Drawing.Drawing2D; using System.Drawing.Imaging;
 // Settings (settings.json next to the exe, written by the bridge's /settings page).
 public static class Cfg {
-  public static double AutoHide = 180; /* HIDE-1: seconds with nothing going on before she and the box fade away; 0 = never */ public static string Monitor = "primary", Side = "right", Hotkey = "Ctrl+Alt+R"; public static double Scale = 1, SubSize = 22; public static bool Subs = true, Reply = true, AutoSend = true, ShowSource = true, Listen = true, ListenAuto = true, Popup = true, GameMode = true, Hold = true, Wake = false, Always = false /* ALWAYSLISTEN-1 */, AiriTidy = true, CtrlTalk = true; public static double ListenWait = 6; public static string HoldKey = "RControlKey", WakeWord = "anima"; public static string Name = "Anima"; public static bool Chime = true; public static double ChimeVol = 0.3; public static int PosX = 0, PosY = 0; public static string PosKey = ""; public static bool NeedHeal = false; public static double Linger = 5; public static bool UiSounds = true, LineBoop = true; public static string SummonTray = "avatar", SummonHotkey = ""; public static bool Taskbar = true; public static string Presence = "always", HushKey = ""; public static bool MidText = true;
-  static DateTime mt = DateTime.MinValue; static string P { get { return System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "settings.json"); } }
+  public static double AutoHide = 180; /* HIDE-1: seconds with nothing going on before she and the box fade away; 0 = never */ public static string Monitor = "primary", Side = "right", Hotkey = "Ctrl+Alt+R"; public static double Scale = 1, SubSize = 22; public static bool Subs = true, Reply = true, AutoSend = true, ShowSource = true, Listen = false /* SPOT-1: off until settings say so, like the settings page */, ListenAuto = true, Popup = true, GameMode = true, Hold = true, Wake = false, Always = false /* ALWAYSLISTEN-1 */, AiriTidy = true, CtrlTalk = true; public static double ListenWait = 6; public static string HoldKey = "RControlKey", WakeWord = "anima"; public static string Name = "Anima"; public static bool Chime = true; public static double ChimeVol = 0.3; public static int PosX = 0, PosY = 0; public static string PosKey = ""; public static bool NeedHeal = false; public static double Linger = 5; public static bool UiSounds = true, LineBoop = true; public static string SummonTray = "avatar", SummonHotkey = ""; public static bool Taskbar = true; public static string Presence = "always", HushKey = ""; public static bool MidText = true;
+  static DateTime mt = DateTime.MinValue; static string P { get { return System.IO.Path.Combine(KHome.Dir, "settings.json"); } }
   static string Sec(string j, string k){ var m = System.Text.RegularExpressions.Regex.Match(j, "\"" + k + "\"\\s*:\\s*\\{([^{}]*)\\}"); return m.Success ? m.Groups[1].Value : ""; }
   static string S(string j, string k, string d){ var m = System.Text.RegularExpressions.Regex.Match(j, "\"" + k + "\"\\s*:\\s*\"([^\"]*)\""); return m.Success ? m.Groups[1].Value : d; }
   static double N(string j, string k, double d){ var m = System.Text.RegularExpressions.Regex.Match(j, "\"" + k + "\"\\s*:\\s*(-?[0-9.]+)"); double v; return m.Success && double.TryParse(m.Groups[1].Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v) ? v : d; }
@@ -35,14 +35,14 @@ public class KotoneStage : Form {
   [DllImport("user32.dll", EntryPoint="IsZoomed")] static extern bool FgZoomed(IntPtr h);
   [DllImport("user32.dll", CharSet=CharSet.Unicode, EntryPoint="GetClassNameW")] static extern int FgClass(IntPtr h, StringBuilder s, int n);
   // A game or other full-screen app is in front: the hotkey must not exist then (Ctrl+Alt+R is crouch + swap + reload in a shooter).
-  static readonly HashSet<string> NotGames = new HashSet<string> { "msedge", "chrome", "firefox", "brave", "opera", "explorer", "claude", "vlc", "mpv", "mpc-hc64", "airi", "kotonestage", "searchhost", "shellexperiencehost", "lockapp", "powerpnt", "lightshot", "snippingtool", "screenclippinghost", "sharex", "screensketch", "code", "windowsterminal", "discord", "obs64", "animashowcase", "msedgewebview2", "blender", "godot", "cascadeur", "applicationframehost", "textinputhost", "startmenuexperiencehost", "dwm", "python", "pythonw", "powershell", "greenshot", "picpick" };
-  static bool FullScreenFront(){ try { if (!Cfg.GameMode) return false; if (System.IO.File.Exists(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "game-test.flag"))) return true; /* test seam */ IntPtr h = AppWin.GameProbe != IntPtr.Zero ? AppWin.GameProbe : FgWin(); if (h == IntPtr.Zero || FgZoomed(h)) return false; if (ShOverlay(h)) return false; uint fp; GetWindowThreadProcessId(h, out fp); try { if (NotGames.Contains(Process.GetProcessById((int)fp).ProcessName.ToLower())) return false; } catch {} var c = new StringBuilder(64); FgClass(h, c, 64); string cn = c.ToString(); if (cn == "Progman" || cn == "WorkerW" || cn == "Shell_TrayWnd") return false; RECT r; if (!GetWindowRect(h, out r)) return false; var b = Screen.FromHandle(h).Bounds; return r.l <= b.Left && r.t <= b.Top && r.r >= b.Right && r.b >= b.Bottom; } catch { return false; } }
+  static readonly HashSet<string> NotGames = new HashSet<string> { "msedge", "chrome", "firefox", "brave", "opera", "explorer", "claude", "vlc", "mpv", "mpc-hc64", "airi", "animaspot", "kotonestage", "searchhost", "shellexperiencehost", "lockapp", "powerpnt", "lightshot", "snippingtool", "screenclippinghost", "sharex", "screensketch", "code", "windowsterminal", "discord", "obs64", "animashowcase", "msedgewebview2", "blender", "godot", "cascadeur", "applicationframehost", "textinputhost", "startmenuexperiencehost", "dwm", "python", "pythonw", "powershell", "greenshot", "picpick" };
+  static bool FullScreenFront(){ try { if (!Cfg.GameMode) return false; if (System.IO.File.Exists(System.IO.Path.Combine(KHome.Dir, "game-test.flag"))) return true; /* test seam */ IntPtr h = AppWin.GameProbe != IntPtr.Zero ? AppWin.GameProbe : FgWin(); if (h == IntPtr.Zero || FgZoomed(h)) return false; if (ShOverlay(h)) return false; uint fp; GetWindowThreadProcessId(h, out fp); try { if (NotGames.Contains(Process.GetProcessById((int)fp).ProcessName.ToLower())) return false; } catch {} var c = new StringBuilder(64); FgClass(h, c, 64); string cn = c.ToString(); if (cn == "Progman" || cn == "WorkerW" || cn == "Shell_TrayWnd") return false; RECT r; if (!GetWindowRect(h, out r)) return false; var b = Screen.FromHandle(h).Bounds; return r.l <= b.Left && r.t <= b.Top && r.r >= b.Right && r.b >= b.Bottom; } catch { return false; } }
   string hkNow = ""; NotifyIcon tray; DateTime lastCfg = DateTime.MinValue, lastFs = DateTime.MinValue; bool fsFront = false; /* GAMEGATE-1 */ public static double GameHold = 90; DateTime gateAt = DateTime.MinValue; int gatePid = 0; bool gateHeld = false, presQuiet = false;
   protected override void WndProc(ref Message m){ if (m.Msg == UnitMsgId && UnitMsgId != 0) { bool upOk = false; try { upOk = UnitPlace(unchecked((int)m.WParam.ToInt64()), unchecked((int)m.LParam.ToInt64())); } catch (Exception ux) { TickErr(ux); } m.Result = new IntPtr(upOk ? 1 : 0); return; } /* MOVE-1 */ if (m.Msg == 0x0312 && m.WParam.ToInt32() == 7 && reply != null) reply.OpenNow(PillRect()); if (m.Msg == 0x0312 && m.WParam.ToInt32() == 8) SummonNow(false); if (m.Msg == 0x0312 && m.WParam.ToInt32() == 9) PresHush("key"); base.WndProc(ref m); }
   public static string Nice(string w){ return w.Length == 0 ? w : char.ToUpper(w[0]) + w.Substring(1); }
   // The chat panel (kotone\hub): a click on the tray K opens it, or brings it back if it is already open.
   public static void OpenHub(){
-    if (TestMode || Ghost) return; try { var psi = new ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"hub\open-hub.ps1") + "\"") { UseShellExecute = false, CreateNoWindow = true }; Process.Start(psi); } catch {}
+    if (TestMode || Ghost) return; try { var psi = new ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + System.IO.Path.Combine(KHome.Dir, @"hub\open-hub.ps1") + "\"") { UseShellExecute = false, CreateNoWindow = true }; Process.Start(psi); } catch {}
   }
   public Rectangle PillRect(){ var r = PillRect0(); r.Offset(FootOff); return r; } // FEETGLOW
   public Rectangle PillRect0(){ var r = Stage(); int cx = r.X + r.Width/2; var wa = Screen.FromPoint(BoxTopOn ? CmAnchor(r) : new Point(cx, r.Y + r.Height/2)).WorkingArea; /* CURSORPOP-1: box mode = the glass's monitor */ int sw = Math.Max(300, Math.Min(720, 2 * Math.Min(wa.Right - 6 - cx, cx - wa.Left - 6))); if (BoxTopOn) { int bw = ava != IntPtr.Zero ? Colophon.PaneW + 40 : Math.Max(sw, Colophon.PaneW + 40); /* MOVE-1: with her the window has one width everywhere, so a move never needs a redraw */ return new Rectangle(cx - bw / 2, r.Top + BoxMargin - BoxGlassY(), bw, SubH + 20 + Colophon.Extra); } /* BOXTOP-1: the glass top edge at the top of her (invisible) stand-in rect */ int py = r.Top + (int)(r.Height * 0.875) - Aero.SubRise(SubH + 20); return new Rectangle(cx - Math.Max(sw, Colophon.PaneW + 40) / 2, py - Colophon.Extra, Math.Max(sw, Colophon.PaneW + 40), SubH + 20 + Colophon.Extra); }
@@ -150,7 +150,7 @@ public class KotoneStage : Form {
   // A line was just taken from the queue. true = the old path shows her (a voice line on the stage). Text-only lines start with \u0001.
   // ACTIVEMON-1 (Dec 19, the user: pop up on the monitor I'm using): with stage.monitor = "active" the box moves to the monitor under the mouse when she is woken or a line comes in.
   public static Screen ActiveScr; public static int ActiveMoves = 0;
-  public void FollowActive(){ CmCall("wake"); } /* CURSORMON-1 */ void FollowActiveOld(){ try { if (Cfg.Monitor != "active" || TestMode) return; var pt = Cursor.Position; try { var tf = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "active-test.txt"); if (System.IO.File.Exists(tf)) { var q = System.IO.File.ReadAllText(tf).Trim().Split(new[] { (char)44 }); pt = new Point(int.Parse(q[0]), int.Parse(q[1])); } } catch { } /* test seam: active-test.txt = "x,y" stands in for the mouse */ var sc = Screen.FromPoint(pt); if (ActiveScr != null && ActiveScr.DeviceName == sc.DeviceName) return; ActiveScr = sc; ActiveMoves++; Cfg.PosX = 0; Cfg.PosY = 0; StageLog.Stage("active monitor: " + sc.DeviceName + " " + sc.Bounds); if (shown) { if (Visible) ShowKotone(); else PresAppear(); } } catch (Exception ex) { StageLog.Stage("active monitor error: " + ex.Message); } }
+  public void FollowActive(){ CmCall("wake"); } /* CURSORMON-1 */ void FollowActiveOld(){ try { if (Cfg.Monitor != "active" || TestMode) return; var pt = Cursor.Position; try { var tf = System.IO.Path.Combine(KHome.Dir, "active-test.txt"); if (System.IO.File.Exists(tf)) { var q = System.IO.File.ReadAllText(tf).Trim().Split(new[] { (char)44 }); pt = new Point(int.Parse(q[0]), int.Parse(q[1])); } } catch { } /* test seam: active-test.txt = "x,y" stands in for the mouse */ var sc = Screen.FromPoint(pt); if (ActiveScr != null && ActiveScr.DeviceName == sc.DeviceName) return; ActiveScr = sc; ActiveMoves++; Cfg.PosX = 0; Cfg.PosY = 0; StageLog.Stage("active monitor: " + sc.DeviceName + " " + sc.Bounds); if (shown) { if (Visible) ShowKotone(); else PresAppear(); } } catch (Exception ex) { StageLog.Stage("active monitor error: " + ex.Message); } }
   bool PresLine(){ /* CURSORMON-1: a line never moves her; the show path places her when she appears */ bool quiet = cur.Length > 0 && cur[0] == '\u0001'; if (quiet) { cur = cur.Substring(1); needListen = false; }
     presPinned = false; presPinScroll = 0;
     if (PresBlock()) { if (cur != presLastLine) { presLastLine = cur; if (presUnread < 3) presUnread++; } if (!quiet && PresState == "min") PresSound("bead-ping"); return false; }
@@ -365,7 +365,7 @@ public class KotoneStage : Form {
   // A the button's spot  B wake and Ctrl-tap against a pretend ear (only when KOTONE_LISTEN_URL names a test port)  C transcript links  D one taskbar window
   public static int HudRun(string dir){ var sb = new StringBuilder(); int fails = 0; Action<string, bool, string> chk = (n, ok, d) => { if (!ok) fails++; sb.AppendLine((ok ? "PASS " : "FAIL ") + n + " | " + d); };
     Action<int> pump = ms => { var end = DateTime.Now.AddMilliseconds(ms); while (DateTime.Now < end) { Application.DoEvents(); Thread.Sleep(8); } };
-    try { System.IO.Directory.CreateDirectory(dir); AppWin.Test = true; TestIgnoreGame = !System.IO.File.Exists(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "game-test.flag"));
+    try { System.IO.Directory.CreateDirectory(dir); AppWin.Test = true; TestIgnoreGame = !System.IO.File.Exists(System.IO.Path.Combine(KHome.Dir, "game-test.flag"));
       var ts = AppTestStage(); Cfg.Linger = 3; IntPtr fg0 = FgWin(); var sent = new List<string>(); Hud.SendSpy = (t, hub) => { sent.Add((hub ? "anima: " : "chat: ") + t); return true; };
       Func<string, bool> say = line => { ts.AppLine(line, 1.6); var end = DateTime.Now.AddSeconds(6); while (DateTime.Now < end && ts.PillText != line) { Application.DoEvents(); Thread.Sleep(8); } pump(520); return ts.PillText == line && ts.IsShown; };
       Func<string> rel = () => { var u = ts.Bounds; var a = ts.Stage(); var raw = Hud.LastRaw; var sp = Hud.LastSpot; return "dx=" + (raw.X + sp.Width / 2 - (a.X + a.Width / 2)) + " dy=" + (raw.Y - a.Bottom) + " underUnit=" + (raw.Y - u.Bottom); };
@@ -403,8 +403,8 @@ public class KotoneStage : Form {
           if (glow && !shot && (DateTime.Now - t0).TotalMilliseconds > glowMs + 250) { shot = true; ts.shotBtn = System.IO.Path.Combine(dir, "wake-glow.png"); ts.reply.Shot(); }
           string lv = ts.reply.HudLive; if (ts.reply.HudLiveOn && lv.Length > 0 && (parts.Count == 0 || parts[parts.Count - 1] != lv)) { parts.Add(lv); liveBox = true; if (parts.Count == 3) { ts.shotBtn = System.IO.Path.Combine(dir, "wake-live.png"); ts.reply.Shot(); } }
           if (ts.reply.HudPending && !pend) { pend = true; pendText = ts.reply.HudText; } }
-        pump(400); string log = ""; try { log = System.IO.File.ReadAllText(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "stage.log")); } catch { }
-        chk("wake chime", Hud.Wakes == wakes0 + 1 && Hud.LastChime == "aero-listen" && log.IndexOf("wake: chime aero-listen") >= 0 && System.IO.File.Exists(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"sounds\aero-listen.wav")), "wake hits=" + (Hud.Wakes - wakes0) + " chime=" + Hud.LastChime + " logged in stage.log=" + (log.IndexOf("wake: chime aero-listen") >= 0) + " (tests are silent)");
+        pump(400); string log = ""; try { log = System.IO.File.ReadAllText(System.IO.Path.Combine(KHome.Dir, "stage.log")); } catch { }
+        chk("wake chime", Hud.Wakes == wakes0 + 1 && Hud.LastChime == "aero-listen" && log.IndexOf("wake: chime aero-listen") >= 0 && System.IO.File.Exists(System.IO.Path.Combine(KHome.Dir, @"sounds\aero-listen.wav")), "wake hits=" + (Hud.Wakes - wakes0) + " chime=" + Hud.LastChime + " logged in stage.log=" + (log.IndexOf("wake: chime aero-listen") >= 0) + " (tests are silent)");
         chk("summoned and glowing", glow && shownAtGlow, "button active " + glowMs + " ms after the wake file; she was hidden before and shown=" + shownAtGlow);
         bool growing = parts.Count >= 3; for (int i = 1; i < parts.Count; i++) if (!parts[i].StartsWith(parts[i - 1])) growing = false;
         chk("no live-words bar (COLOPHON: the orb ring shows she listens)", !liveBox && parts.Count == 0, parts.Count + " updates, each longer than the last: " + string.Join(" > ", parts.ToArray()) + " | polls=" + (ear.Count("/talk/partial") - polls0));
@@ -427,7 +427,7 @@ public class KotoneStage : Form {
         chk("exactly one Anima button", n1 == 1 && d1 == "Anima" && a2 == "same" && AppWin.One != null && AppWin.One.Text == "Anima", "sync=" + a1 + "," + a2 + " taskbar windows of this process: " + n1 + " [" + d1 + "]");
         Cfg.Taskbar = false; string a3 = AppWin.Sync(ts); pump(150); string d2; int n2 = Hud.BarWindows(out d2); chk("off removes it", a3 == "removed" && n2 == 0, "sync=" + a3 + " taskbar windows: " + n2 + " [" + d2 + "]");
         Cfg.Taskbar = true; string a4 = AppWin.Sync(ts); pump(150); string d3; int n3 = Hud.BarWindows(out d3); chk("on again, still one", a4 == "made" && n3 == 1, "sync=" + a4 + " taskbar windows: " + n3 + " [" + d3 + "]");
-        string ico = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"hub\anima.ico"); chk("icon file", System.IO.File.Exists(ico), "hub\\anima.ico exists=" + System.IO.File.Exists(ico)); }
+        string ico = System.IO.Path.Combine(KHome.Dir, @"hub\anima.ico"); chk("icon file", System.IO.File.Exists(ico), "hub\\anima.ico exists=" + System.IO.File.Exists(ico)); }
       chk("keyboard never taken", fg0 == FgWin(), "foreground window changed=" + (fg0 != FgWin()));
     } catch (Exception ex) { fails++; sb.AppendLine("FAIL exception | " + ex); }
     sb.AppendLine(fails == 0 ? "VERDICT: ALL PASS" : "VERDICT: " + fails + " FAILED");
@@ -470,8 +470,8 @@ public class KotoneStage : Form {
     if (Ghost) { if (ghostAiri == null) { ghostAiri = new FakeWin(); ghostAiri.Bounds = StageRaw(); airi = ghostAiri.Handle; } return airi; } // MOVE-1: a ghost never looks for (and so never moves) a window of the live app
     if (airi != IntPtr.Zero && IsWindow(airi)) { uint ap; GetWindowThreadProcessId(airi, out ap); if (ap == airiPid && airi != ava) return airi; } // MOVE-1: a handle Windows has given to another program is not hers any more
     IntPtr best = IntPtr.Zero; int bestArea = 0;
-    EnumWindows((h,p) => { var s = new StringBuilder(256); InternalGetWindowText(h, s, 256); /* MOVE-1 */ if (s.ToString() != "AIRI") return true;
-      uint pid; GetWindowThreadProcessId(h, out pid); try { if (Process.GetProcessById((int)pid).ProcessName.ToLower() != "airi") return true; } catch { return true; }
+    EnumWindows((h,p) => { var s = new StringBuilder(256); InternalGetWindowText(h, s, 256); /* MOVE-1 */ string wt = s.ToString(); if (wt != "AIRI" && wt != "Anima spot") return true;
+      uint pid; GetWindowThreadProcessId(h, out pid); try { string pn = Process.GetProcessById((int)pid).ProcessName.ToLower(); if (!(wt == "AIRI" ? pn == "airi" : pn == "animaspot")) return true; } catch { return true; } /* SPOT-1: the Anima spot stand-in (native\AnimaSpot.cs) counts as the stage window */
       if (h == ava || pid == (uint)Process.GetCurrentProcess().Id) return true; /* MOVE-1 */ RECT r; GetWindowRect(h, out r); int a = (r.r-r.l)*(r.b-r.t); if (best == IntPtr.Zero || a > bestArea) { best = h; bestArea = a; airiPid = pid; } return true; }, IntPtr.Zero);
     airi = best; return best;
   }
@@ -645,7 +645,7 @@ public class KotoneStage : Form {
   [DllImport("user32.dll", EntryPoint = "GetCursorPos")] static extern bool CmGcp(out Point p);
   // Test seam: CmTestCursor (self-test) or a file cursor-test.txt "x,y" next to the exe (sandbox). Live: GetCursorPos (physical px, per-monitor v2).
   static Point CmCursor(){ if (CmTestCursor.HasValue) return CmTestCursor.Value;
-    try { string f = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "cursor-test.txt"); if (System.IO.File.Exists(f)) { var a = System.IO.File.ReadAllText(f).Trim().Split(','); return new Point(int.Parse(a[0].Trim()), int.Parse(a[1].Trim())); } } catch { }
+    try { string f = System.IO.Path.Combine(KHome.Dir, "cursor-test.txt"); if (System.IO.File.Exists(f)) { var a = System.IO.File.ReadAllText(f).Trim().Split(','); return new Point(int.Parse(a[0].Trim()), int.Parse(a[1].Trim())); } } catch { }
     if (string.Equals((HomeMon ?? "").Trim(), "primary", StringComparison.OrdinalIgnoreCase)) { var pb = Screen.PrimaryScreen.Bounds; return new Point(pb.X + pb.Width / 2, pb.Y + pb.Height / 2); } /* PRIMARYPOP-1 */
     Point p; if (CmGcp(out p)) return p; return Cursor.Position; }
   static string CmDev(Screen s){ return s.DeviceName.Replace("\\\\.\\", ""); }
@@ -1060,7 +1060,7 @@ public class KotoneStage : Form {
     if (last.Length > 260) last = last.Substring(0, 257) + "...";
     string text = n == 1 ? "While you played, " + from + ": " + last : n + " messages came in while you played. The last, from " + from + ": " + last;
     StageLog.Stage("catch-up: " + n + " from " + from);
-    try { var psi = new ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "say.ps1") + "\" \"" + text.Replace("\"", "'").Replace("`", "'").Replace("$", "") + "\" -From \"" + Cfg.Name + "\"") { CreateNoWindow = true, UseShellExecute = false }; Process.Start(psi); } catch {} }
+    try { var psi = new ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + System.IO.Path.Combine(KHome.Dir, "say.ps1") + "\" \"" + text.Replace("\"", "'").Replace("`", "'").Replace("$", "") + "\" -From \"" + Cfg.Name + "\"") { CreateNoWindow = true, UseShellExecute = false }; Process.Start(psi); } catch {} }
   void Tick(){ if ((DateTime.Now - lastFs).TotalMilliseconds > 500) { lastFs = DateTime.Now; bool f = FullScreenFront() && !TestIgnoreGame; f = GameGate(f); /* GAMEGATE-1 */ if (f != fsFront) { fsFront = f; try { StageLog.Stage("game mode: " + (f ? "on (" + ShFgName() + ")" : "off, missed=" + missed)); } catch { } ApplyHotkey(); if (f) { gameOutAt = DateTime.MinValue; lock (L) { q.Clear(); curUntil = DateTime.MinValue; holdUntil = DateTime.MinValue; } if (reply != null) reply.CancelListen(); PresGameIn(); if (shown) HideKotone(); } else { gameOutAt = DateTime.Now; PresGameOut(); } } if (!TestMode && !Ghost) TidyAiri();
       if (!fsFront && missed > 0 && gameOutAt != DateTime.MinValue && (DateTime.Now - gameOutAt).TotalSeconds > 8) { gameOutAt = DateTime.MinValue; CatchUp(); } }
     if (!TestMode) { try { if (!Ghost) { HoldTick(); CtrlTick(); } DragTick(); } catch (Exception tx) { TickErr(tx); } } try { PolicyTick(); } catch (Exception tx) { TickErr(tx); } try { long pt = System.Diagnostics.Stopwatch.GetTimestamp(); PresTick(); PresTickTicks += System.Diagnostics.Stopwatch.GetTimestamp() - pt; } catch (Exception tx) { TickErr(tx); } try { BreathTick(); } catch (Exception tx) { TickErr(tx); } try { FootTick(); } catch (Exception tx) { TickErr(tx); } try { GlowTick(); } catch (Exception tx) { TickErr(tx); } try { WithHerTick(); EyeTick(); } catch (Exception tx) { TickErr(tx); } try { UnitTick(); } catch (Exception tx) { TickErr(tx); } /* MOVE-1 */ try { DockTick(); } catch (Exception tx) { TickErr(tx); } /* DOCK-1 */
@@ -1239,7 +1239,7 @@ public class KotoneStage : Form {
   void DockTick(){
     if ((TestMode && Environment.GetEnvironmentVariable("KOTONE_DOCK_URL") == null) || GhostNo("KOTONE_DOCK_URL")) return;
     var now = DateTime.Now;
-    if ((now - dockCheck).TotalSeconds > 5) { dockCheck = now; dockOff = System.IO.File.Exists(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dock.off")); }
+    if ((now - dockCheck).TotalSeconds > 5) { dockCheck = now; dockOff = System.IO.File.Exists(System.IO.Path.Combine(KHome.Dir, "dock.off")); }
     if (dockOff || dockBusy || (now - dockAt).TotalMilliseconds < 33) return;
     Rectangle box = Rectangle.Empty, wa = Rectangle.Empty; string mon = "";
     if (shown && !fsFront) { box = !PillBox.IsEmpty ? PillBox : BoxTopOn ? BoxGlassRect(Stage()) : PillRect(); /* HIDE-1: listening = no words on the glass yet: its real place, not the whole tall window (she jumped up by its height) */ if (box != dockBox || (now - dockScrAt).TotalSeconds > 1) { var sc = Screen.FromRectangle(box); dockWa = sc.WorkingArea; dockMon = sc.DeviceName.Replace("\\\\.\\", ""); dockBox = box; dockScrAt = now; } wa = dockWa; mon = dockMon; /* MOVE-1 */ }
@@ -1319,13 +1319,13 @@ public class KotoneStage : Form {
     if (Cfg.HushKey.Length > 0 && Cfg.HushKey != Cfg.Hotkey && Cfg.HushKey != Cfg.SummonHotkey && ParseKey(Cfg.HushKey, out mods, out key) && (mods & 0xF) != 0) { if (!RegisterHotKey(Handle, 9, mods, (uint)key)) StageLog.Stage("hush key is taken by another program"); }
   }
   public static void OpenSettings(){
-    if (TestMode || Ghost) return; string ps = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"hub\open-hub.ps1"); bool opt = false; try { opt = System.IO.File.ReadAllText(ps).IndexOf("$Options", StringComparison.OrdinalIgnoreCase) >= 0; } catch {}
+    if (TestMode || Ghost) return; string ps = System.IO.Path.Combine(KHome.Dir, @"hub\open-hub.ps1"); bool opt = false; try { opt = System.IO.File.ReadAllText(ps).IndexOf("$Options", StringComparison.OrdinalIgnoreCase) >= 0; } catch {}
     try { if (opt) { Process.Start(new ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + ps + "\" -Options") { UseShellExecute = false, CreateNoWindow = true }); return; } } catch {}
     string[] cands = { Environment.ExpandEnvironmentVariables(@"%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"), Environment.ExpandEnvironmentVariables(@"%ProgramFiles%\Microsoft\Edge\Application\msedge.exe") }; string edge = cands.FirstOrDefault(System.IO.File.Exists);
     try { if (edge != null) Process.Start(edge, "--app=http://127.0.0.1:8765/settings --window-size=540,820"); else Process.Start("http://127.0.0.1:8765/settings"); } catch {}
   }
   void MakeTray2(){
-    Icon ic = null; try { string f = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"hub\anima.ico"); if (!System.IO.File.Exists(f)) f = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"hub\celeste.ico"); if (System.IO.File.Exists(f)) ic = new Icon(f, SystemInformation.SmallIconSize); } catch { ic = null; }
+    Icon ic = null; try { string f = System.IO.Path.Combine(KHome.Dir, @"hub\anima.ico"); if (!System.IO.File.Exists(f)) f = System.IO.Path.Combine(KHome.Dir, @"hub\celeste.ico"); if (System.IO.File.Exists(f)) ic = new Icon(f, SystemInformation.SmallIconSize); } catch { ic = null; }
     if (ic == null) ic = SystemIcons.Application;
     var menu = new ContextMenuStrip(); menu.Renderer = new NeoMenu(); menu.Font = new Font(Aero.TextFam, 9.75f); menu.ForeColor = Aero.TextCol;
     var si = menu.Items.Add("Summon " + Cfg.Name, null, (a, b) => SummonNow(false)); menu.Items.Add("Open Animus", null, (a, b) => OpenHub()); menu.Items.Add("Settings", null, (a, b) => OpenSettings()); menu.Items.Add(new ToolStripSeparator());
@@ -1377,7 +1377,7 @@ public class KotoneStage : Form {
   // stand-in monitors far outside every real one. The mouse, both buttons and the physics clock are scripted: no real mouse, no focus, no sound, nothing on a monitor.
   public string DragTest(string dir){
     var rows = new SortedDictionary<int, string>(); var inv = System.Globalization.CultureInfo.InvariantCulture; TestMode = true; TestIgnoreGame = true; ReplyBox.TestOff = true; Cfg.Linger = 2; Cfg.Listen = false; Cfg.Popup = true; Cfg.Subs = true; Cfg.Reply = true; Cfg.GameMode = true; TransIdle = 600;
-    string baseDir = AppDomain.CurrentDomain.BaseDirectory, cfgPath = System.IO.Path.Combine(baseDir, "settings.json"), flag = System.IO.Path.Combine(baseDir, "game-test.flag"), cfg0 = null; try { cfg0 = System.IO.File.ReadAllText(cfgPath, Encoding.UTF8); } catch {}
+    string baseDir = KHome.Dir, cfgPath = System.IO.Path.Combine(baseDir, "settings.json"), flag = System.IO.Path.Combine(baseDir, "game-test.flag"), cfg0 = null; try { cfg0 = System.IO.File.ReadAllText(cfgPath, Encoding.UTF8); } catch {}
     int pass = 0, fgMoves = 0; var leaves = new List<string>(); bool leavesOk = true; IntPtr fgStart = FgWin(); FakeWin fake = null; var head = new StringBuilder();
     try {
       var b0 = Stage(); int mw = Math.Max(1920, b0.Width * 2 + 400), mh = Math.Max(1080, b0.Height + 300);
@@ -1628,7 +1628,7 @@ public class KotoneStage : Form {
       else if (path == "/state") { string st = !shown ? "hidden" : (leaveAt != DateTime.MinValue ? "leaving" : "shown"); c.Response.AddHeader("Access-Control-Allow-Origin", "*"); var sb = Encoding.UTF8.GetBytes(st); c.Response.OutputStream.Write(sb, 0, sb.Length); c.Response.Close(); continue; }
       else if (path == "/hold") { double hs = 0; double.TryParse(c.Request.QueryString["secs"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out hs); lock (L) { var hu = DateTime.Now.AddSeconds(Math.Min(30, hs)); if (hu > holdUntil) holdUntil = hu; leaveAt = DateTime.MinValue; } c.Response.AddHeader("Access-Control-Allow-Origin", "*"); c.Response.Close(); continue; }
       else if (path == "/replytest") { string tt = c.Request.QueryString["text"] ?? "test"; bool dry = c.Request.QueryString["dry"] == "1"; try { reply.BeginInvoke((Action)(() => reply.SendText(tt, dry))); } catch {} }
-      else if (path == "/shot") { string sn = System.Text.RegularExpressions.Regex.Replace(c.Request.QueryString["to"] ?? "shot", "[^A-Za-z0-9_-]", ""); string sd = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "shots"); System.IO.Directory.CreateDirectory(sd); shotPill = System.IO.Path.Combine(sd, sn + "-pill.png"); shotBtn = System.IO.Path.Combine(sd, sn + "-reply.png"); try { BeginInvoke((Action)(() => { if (shown) Render(); if (reply != null) reply.Shot(); if (trans != null) trans.Shot(System.IO.Path.Combine(sd, sn + "-trans.png")); })); } catch {} }
+      else if (path == "/shot") { string sn = System.Text.RegularExpressions.Regex.Replace(c.Request.QueryString["to"] ?? "shot", "[^A-Za-z0-9_-]", ""); string sd = System.IO.Path.Combine(KHome.Dir, "shots"); System.IO.Directory.CreateDirectory(sd); shotPill = System.IO.Path.Combine(sd, sn + "-pill.png"); shotBtn = System.IO.Path.Combine(sd, sn + "-reply.png"); try { BeginInvoke((Action)(() => { if (shown) Render(); if (reply != null) reply.Shot(); if (trans != null) trans.Shot(System.IO.Path.Combine(sd, sn + "-trans.png")); })); } catch {} }
       else if (path == "/transtest") { try { BeginInvoke((Action)(() => { if (trans != null) trans.Toggle(false); })); } catch {} } // test seam: open / close the transcript without a click (never takes focus)
       else if (path == "/movetest") { int mvx = 0, mvy = 0; int.TryParse(c.Request.QueryString["x"], out mvx); int.TryParse(c.Request.QueryString["y"], out mvy); bool mvs = c.Request.QueryString["save"] == "1"; try { BeginInvoke((Action)(() => { MoveUnit(mvx, mvy); if (mvs) Cfg.SavePos(); })); } catch {} } // test seam: same as a drag
       else if (path == "/phys") { var phq = c.Request.QueryString; string phr = "no"; try { phr = (string)Invoke((Func<string>)(() => PhysMsg(phq))); } catch (Exception phe) { phr = "err " + phe.Message; } c.Response.AddHeader("Access-Control-Allow-Origin", "*"); var phb = Encoding.UTF8.GetBytes(phr); c.Response.OutputStream.Write(phb, 0, phb.Length); c.Response.Close(); continue; }
@@ -1915,7 +1915,7 @@ public class ReplyBox : Form {
   }
   // Hidden self-test (KotoneStage.exe --summontest <folder>): the summoned typing box, far off screen, never focused.
   public string TestSummon(string dir){ var sb = new StringBuilder(); TestOff = true; KotoneStage.TestMode = true; System.IO.Directory.CreateDirectory(dir);
-    bool flag = System.IO.File.Exists(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "game-test.flag")); KotoneStage.TestIgnoreGame = !flag; IntPtr fg0 = GetForegroundWindow();
+    bool flag = System.IO.File.Exists(System.IO.Path.Combine(KHome.Dir, "game-test.flag")); KotoneStage.TestIgnoreGame = !flag; IntPtr fg0 = GetForegroundWindow();
     Action<int> pump = ms => { var end = DateTime.Now.AddMilliseconds(ms); while (DateTime.Now < end) { Application.DoEvents(); Thread.Sleep(8); } };
     string r1 = stage.SummonNow(false); sb.AppendLine("summon=" + r1); if (r1 != "ok") { sb.AppendLine("rendered=nothing boxVisible=" + Visible); return sb.ToString(); }
     pump(500); Application.DoEvents();
@@ -2353,7 +2353,7 @@ public class ReplyBox : Form {
   static string ClaudeExe(){ string u = Environment.GetEnvironmentVariable("USERPROFILE") ?? ""; foreach (var c in new[] { u + @"\scoop\apps\nodejs\current\bin\node_modules\@anthropic-ai\claude-code\bin\claude.exe", u + @"\.local\bin\claude.exe" }) if (System.IO.File.Exists(c)) return c; return "claude.exe"; }
   // 1 = handed over (or still running after 15 s, which means it was accepted), 0 = refused.
   static int CloudSend(string sid, string text, out string err){ err = ""; try {
-      var psi = new ProcessStartInfo(ClaudeExe(), "--cloud " + sid + " -p") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardError = true, RedirectStandardOutput = true, WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory };
+      var psi = new ProcessStartInfo(ClaudeExe(), "--cloud " + sid + " -p") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardError = true, RedirectStandardOutput = true, WorkingDirectory = KHome.Dir };
       var p = Process.Start(psi); var sb = new StringBuilder(); p.ErrorDataReceived += (a, e) => { if (e.Data != null) lock (sb) sb.AppendLine(e.Data); }; p.BeginErrorReadLine(); p.OutputDataReceived += (a, e) => { }; p.BeginOutputReadLine();
       var by = new UTF8Encoding(false).GetBytes(text); p.StandardInput.BaseStream.Write(by, 0, by.Length); p.StandardInput.Close();
       if (p.WaitForExit(15000)) { lock (sb) err = sb.ToString().Trim(); return p.ExitCode == 0 ? 1 : 0; } return 1; } catch (Exception ex) { err = ex.Message; return 0; } }
@@ -2434,7 +2434,7 @@ public class ReplyBox : Form {
 // Small rotating logs next to the exe (200 KB, one old copy kept).
 public static class StageLog {
   static readonly object L = new object();
-  public static void Write(string file, string m){ try { lock (L) { string f = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, file);
+  public static void Write(string file, string m){ try { lock (L) { string f = System.IO.Path.Combine(KHome.Dir, file);
         try { var fi = new System.IO.FileInfo(f); if (fi.Exists && fi.Length > 200 * 1024) { string old = f + ".1"; if (System.IO.File.Exists(old)) System.IO.File.Delete(old); System.IO.File.Move(f, old); } } catch {}
         System.IO.File.AppendAllText(f, DateTime.Now.ToString("MM-dd HH:mm:ss ") + m + "\r\n"); } } catch {} }
   public static void Stage(string m){ Write("stage.log", m); }
@@ -2808,7 +2808,7 @@ public static class DragTrace {
   [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr h, int t, out uint x, out uint y);
   public const int Max = 200; public static string PathOverride = null; public static int Lines, Writes;
   static readonly List<string> ring = new List<string>(); static readonly object gate = new object(); static string roomKey = ""; static DateTime physAt = DateTime.MinValue;
-  public static string FilePath { get { return PathOverride ?? System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "drag-trace.log"); } }
+  public static string FilePath { get { return PathOverride ?? System.IO.Path.Combine(KHome.Dir, "drag-trace.log"); } }
   // "DISPLAY3 dpi=96" for the monitor under a point
   public static string Mon(Point p){ try { var s = Screen.FromPoint(p); string n = s.DeviceName.Replace("\\\\.\\", ""); uint dx = 96, dy = 96; try { GetDpiForMonitor(MonitorFromPoint(p, 2), 0, out dx, out dy); } catch { } return n + " dpi=" + dx; } catch { return "?"; } }
   static string R(Rectangle r){ return r.X + "," + r.Y + " " + r.Width + "x" + r.Height; }
@@ -2896,7 +2896,7 @@ public class AppWin : Form {
     [PreserveSig] int AddUserTasks(IObjArray a); [PreserveSig] int CommitList(); [PreserveSig] int GetRemovedDestinations(ref Guid iid, [MarshalAs(UnmanagedType.IUnknown)] out object o); [PreserveSig] int DeleteList([MarshalAs(UnmanagedType.LPWStr)] string id); [PreserveSig] int AbortList(); }
   static readonly PKEY K_ID = new PKEY("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3", 5), K_CMD = new PKEY("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3", 2), K_ICON = new PKEY("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3", 3), K_NAME = new PKEY("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3", 4), K_TITLE = new PKEY("F29F85E0-4FF9-1068-AB91-08002B27B3D9", 2);
 
-  static string Base { get { return AppDomain.CurrentDomain.BaseDirectory; } }
+  static string Base { get { return KHome.Dir; } }
   static bool InSwarm { get { return Base.IndexOf("\\swarm\\", StringComparison.OrdinalIgnoreCase) >= 0; } }
   public static string IconPath(){ string d = Test ? Environment.GetEnvironmentVariable("ANIMA_ICON_DIR") : null; string f = System.IO.Path.Combine(string.IsNullOrEmpty(d) ? System.IO.Path.Combine(Base, "hub") : d, "anima.ico"); if (!System.IO.File.Exists(f)) f = System.IO.Path.Combine(Base, @"hub\celeste.ico"); return f; }
 
@@ -3135,7 +3135,7 @@ public static class PhysTest {
     { clock += 1; phys = true; hit = 2; rb = true; step(); step(); string s7 = d.St.ToString(); rb = false; step(); phys = false;
       row("right-button rotate untouched by /phys", s7 == "Rotating" && d.Idle && lastExit().StartsWith("rotated "), "held=" + s7 + " exit=" + lastExit()); }
     // 8. the handler (test mode: she is not shown)
-    { var cfgPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "settings.json"); string cfg0 = null; try { cfg0 = System.IO.File.ReadAllText(cfgPath, Encoding.UTF8); } catch { }
+    { var cfgPath = System.IO.Path.Combine(KHome.Dir, "settings.json"); string cfg0 = null; try { cfg0 = System.IO.File.ReadAllText(cfgPath, Encoding.UTF8); } catch { }
       Func<string, string> ask = qs => { var q = new System.Collections.Specialized.NameValueCollection(); foreach (var kv in qs.Split('&')) { var a = kv.Split('='); q[a[0]] = a.Length > 1 ? a[1] : ""; } try { return st.PhysMsg(q); } catch (Exception x) { return "err " + x.Message; } };
       string a1 = ask("probe=1"), a2 = ask("own=1&dx=10&dy=5"), a3 = ask("end=1"), a4 = ask("dbg=1");
       try { if (cfg0 != null) System.IO.File.WriteAllText(cfgPath, cfg0, new UTF8Encoding(false)); } catch { }
@@ -3187,7 +3187,7 @@ public static class Sfx {
   // "aero-tap", "tap", "aero-line-2" -> event name; null when unknown.
   public static string EventOf(string name){ if (string.IsNullOrEmpty(name)) return null; string e = name.Trim().ToLowerInvariant(); if (e.StartsWith("aero-")) e = e.Substring(5);
     if (e == "line-2" || e == "line-3") e = "line"; return Array.IndexOf(Events, e) >= 0 ? e : null; }
-  static string Dir(){ return System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "sounds"); }
+  static string Dir(){ return System.IO.Path.Combine(KHome.Dir, "sounds"); }
   // REGRESS (Dec 18): "christmas" (default) = Anima's festive set, sounds\christmas\<event>.wav (sleigh bells, music box / celesta, warm bells; CC0, CREDITS.md),
   // then frost, then plain. Grabbing and moving stay silent in every theme (the user: no sounds for grabbing or moving).
   public static readonly string[] Quiet = { "grab", "release", "stretch", "monitor-cross" };
@@ -3240,7 +3240,7 @@ public static class Sfx {
     n = 0; seq.Clear(); for (int i = 0; i < 3; i++) seq.Add(PickLine(c => c == "aero-line", ref n) ?? "none"); sb.AppendLine("line bell cycle, 1 file: " + string.Join(" ", seq.ToArray()));
     n = 0; sb.AppendLine("line bell cycle, no file: " + (PickLine(c => false, ref n) ?? "none"));
     var have = new List<string>(); foreach (var c in LineNames) if (System.IO.File.Exists(PathOf(c))) have.Add(c); sb.Append("line bell files here: " + (have.Count == 0 ? "none" : string.Join(" ", have.ToArray()))); return sb.ToString(); }
-  static string PathOf(string name){ return System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "sounds", name + ".wav"); }
+  static string PathOf(string name){ return System.IO.Path.Combine(KHome.Dir, "sounds", name + ".wav"); }
   public static void Play(string name){ Play(name, 1, 1); }
   // Queue one sound. Returns "plays", or why it stays silent (unknown, test, game, chime off, uiSounds off, lineBoop off, impacts off, rate, busy).
   public static string Play(string name, double v, double p){ string ev = EventOf(name); try { if (SpeechFx.SfxSpy != null) SpeechFx.SfxSpy(name); } catch { }
@@ -3268,7 +3268,7 @@ public static class Sfx {
     sb.AppendLine("theme now: " + Theme + ", impacts " + Impacts + ", uiSounds " + Cfg.UiSounds + ", chime " + Cfg.Chime);
     foreach (var theme in new[] { "frost", "plain" }) foreach (var ev in Events) { string f = FileFor(ev, theme); bool ex = f != null && System.IO.File.Exists(f); int[] w = null; double ms = 0, pk = -200;
         if (ex) { var b = System.IO.File.ReadAllBytes(f); w = WavInfo(b); if (w != null) { ms = 1000.0 * w[2] / w[1]; int mx = 0; for (int i = 0; i < w[2] * w[0]; i++) { int s = Math.Abs((int)BitConverter.ToInt16(b, w[3] + i * 2)); if (s > mx) mx = s; } pk = mx > 0 ? 20 * Math.Log10(mx / 32768.0) : -200; } }
-        string info = (f == null ? "none" : f.Replace(AppDomain.CurrentDomain.BaseDirectory, "")) + (w == null ? "" : string.Format(inv, " {0:0} ms peak {1:0.0} dBFS {2} Hz {3} ch", ms, pk, w[1], w[0]));
+        string info = (f == null ? "none" : f.Replace(KHome.Dir, "")) + (w == null ? "" : string.Format(inv, " {0:0} ms peak {1:0.0} dBFS {2} Hz {3} ch", ms, pk, w[1], w[0]));
         bool ok = ex && w != null; string why = !ex ? "missing" : w == null ? "not 16-bit PCM" : null;
         if (ok && theme == "frost") { double lim = Array.IndexOf(ui350, ev) >= 0 ? 355 : 605; if (!f.Contains("\\frost\\")) { ok = false; why = "frost file missing, fell back to plain"; } else if (ms > lim) { ok = false; why = "longer than " + (lim - 5) + " ms"; } else if (pk > -6.0) { ok = false; why = "peak over -6 dBFS"; } }
         chk(theme + " " + ev + " -> " + info, ok, why); }
@@ -3276,7 +3276,7 @@ public static class Sfx {
     foreach (var ev in Events) { bool quiet = Array.IndexOf(Quiet, ev) >= 0; string f = FileFor(ev, "christmas"); bool own = f != null && f.Contains("\\christmas\\") && System.IO.File.Exists(f); int[] w = null; double ms = 0, pk = -200;
       if (own) { var b = System.IO.File.ReadAllBytes(f); w = WavInfo(b); if (w != null) { ms = 1000.0 * w[2] / w[1]; int mx = 0; for (int i = 0; i < w[2] * w[0]; i++) { int s = Math.Abs((int)BitConverter.ToInt16(b, w[3] + i * 2)); if (s > mx) mx = s; } pk = mx > 0 ? 20 * Math.Log10(mx / 32768.0) : -200; } }
       if (quiet) { chk("christmas " + ev + " silent (no sound for grabbing or moving): Play -> " + Play(ev, 1, 1), Play(ev, 1, 1) == "quiet", null); continue; }
-      chk("christmas " + ev + " -> " + (f == null ? "none" : f.Replace(AppDomain.CurrentDomain.BaseDirectory, "")) + (w == null ? "" : string.Format(inv, " {0:0} ms peak {1:0.0} dBFS", ms, pk)), own && w != null && ms <= 1205 && pk <= -6.0 && pk > -60, own ? null : "no christmas file"); }
+      chk("christmas " + ev + " -> " + (f == null ? "none" : f.Replace(KHome.Dir, "")) + (w == null ? "" : string.Format(inv, " {0:0} ms peak {1:0.0} dBFS", ms, pk)), own && w != null && ms <= 1205 && pk <= -6.0 && pk > -60, own ? null : "no christmas file"); }
     chk("theme names: christmas default, frost, plain", ThemeOf(null) == "christmas" && ThemeOf("Christmas") == "christmas" && ThemeOf("frost") == "frost" && ThemeOf("plain") == "plain" && ThemeOf("zzz") == "christmas", null);
     chk("name aero-tap -> tap", EventOf("aero-tap") == "tap", EventOf("aero-tap")); chk("name aero-line-2 -> line", EventOf("aero-line-2") == "line", EventOf("aero-line-2"));
     chk("name AERO-OPEN -> open", EventOf("AERO-OPEN") == "open", EventOf("AERO-OPEN")); chk("unknown name -> null", EventOf("jingle") == null && EventOf("") == null, null);
@@ -3731,7 +3731,7 @@ public static class Aero {
   public const int BeadSize = 44, BeadPad = 12; public const float BeadRad = 14f;
   static Bitmap beadMark; static bool beadTried;
   public static Bitmap BeadMark(){ if (beadTried) return beadMark; beadTried = true;
-    try { string b = AppDomain.CurrentDomain.BaseDirectory; foreach (var f in new[] { System.IO.Path.Combine(b, "hub", "anima.png"), System.IO.Path.Combine(b, "anima.png") })
+    try { string b = KHome.Dir; foreach (var f in new[] { System.IO.Path.Combine(b, "hub", "anima.png"), System.IO.Path.Combine(b, "anima.png") })
         if (System.IO.File.Exists(f)) { using (var src = new Bitmap(f)) beadMark = new Bitmap(src); break; }
       if (beadMark == null) { var ic = Icon.ExtractAssociatedIcon(System.Windows.Forms.Application.ExecutablePath); if (ic != null) beadMark = ic.ToBitmap(); } } catch { beadMark = null; }
     return beadMark; }
@@ -3785,7 +3785,7 @@ public class Transcript : Form {
   static System.Text.RegularExpressions.Match Rx(string s, string pat){ return System.Text.RegularExpressions.Regex.Match(s, pat); }
 
   // ---------- reading the file
-  static string Path0 { get { return System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "spoken.jsonl"); } }
+  static string Path0 { get { return System.IO.Path.Combine(KHome.Dir, "spoken.jsonl"); } }
   static string JS(string line, string key){ var m = Rx(line, "\"" + key + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\""); if (!m.Success) return ""; string v = m.Groups[1].Value; var sb = new StringBuilder();
     for (int i = 0; i < v.Length; i++) { char ch = v[i]; if (ch != '\\' || i + 1 >= v.Length) { sb.Append(ch); continue; } char n = v[++i];
       if (n == 'n') sb.Append('\n'); else if (n == 't') sb.Append(' '); else if (n == 'r') { } else if (n == 'u' && i + 4 < v.Length) { try { sb.Append((char)Convert.ToInt32(v.Substring(i + 1, 4), 16)); } catch { } i += 4; } else sb.Append(n); }
@@ -4282,7 +4282,7 @@ public static class Hud {
   public static Func<string, bool, bool> SendSpy = null; // tests: what Send() would have sent (text, to Anima?). Set = nothing leaves.
   public static string ChimeRule(bool wakeChime, bool master, bool game, bool file){ return !wakeChime ? "off (listen.wakeChime)" : !master ? "off (sound.chime)" : game ? "off (game)" : !file ? "off (no file)" : "aero-listen"; }
   public static void WakeHit(){ try { wakeFlag = true; wakeAt = DateTime.Now; Wakes++; bool game = KotoneStage.Me != null && KotoneStage.Me.Game;
-      LastChime = ChimeRule(WakeChime, Cfg.Chime, game, System.IO.File.Exists(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"sounds\aero-listen.wav")));
+      LastChime = ChimeRule(WakeChime, Cfg.Chime, game, System.IO.File.Exists(System.IO.Path.Combine(KHome.Dir, @"sounds\aero-listen.wav")));
       string wr = LastChime == "aero-listen" ? Sfx.PlayVoice("aero-listen") : "off"; StageLog.Stage("wake: chime " + LastChime + (wr == "plays" || wr == "off" ? "" : ", but silent: " + wr)); } catch { } }
   // The mic-on sound that follows a wake within a moment is the chime itself: not played twice, and not at all when the chime is switched off.
   public static bool TakeWake(){ bool t = wakeFlag && (DateTime.Now - wakeAt).TotalMilliseconds < 1500; wakeFlag = false; return t; }
@@ -4575,7 +4575,7 @@ public static class FluidDpi {
   [DllImport("user32.dll", EntryPoint = "SetProcessDPIAware")] static extern bool SysAware();
   public static string Mode = "unset", LastRemap = "none";
   // dpi-system.flag next to the exe = the old system-aware mode (kill switch, no rebuild needed).
-  public static void Init(){ bool off = false; try { off = System.IO.File.Exists(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dpi-system.flag")); } catch { }
+  public static void Init(){ bool off = false; try { off = System.IO.File.Exists(System.IO.Path.Combine(KHome.Dir, "dpi-system.flag")); } catch { }
     if (!off) { try { if (SetProcessDpiAwarenessContext(new IntPtr(-4))) { Mode = "per-monitor-v2"; return; } } catch { } }
     try { SysAware(); Mode = "system"; } catch { Mode = "none"; } }
   public static string Key(Screen s){ if (s == null) return ""; string d = (s.DeviceName ?? "").Replace("\\", "").Replace(".", ""); var b = s.Bounds; return d + "@" + b.Left + "," + b.Top + "," + b.Width + "," + b.Height; }
@@ -4924,7 +4924,7 @@ public class Bead : Form {
     var b = new Rectangle(at.X + S / 2 - W / 2, at.Bottom + 4 - Height, W, Height);
     if (!Visible) { Bounds = b; Show(); ch = true; } else if (Bounds != b) { Bounds = b; ch = true; }
     if (ch || speak) Draw(); }
-  static Icon Mark(){ if (markTried) return mark; markTried = true; try { string f = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"hub\anima.ico"); if (System.IO.File.Exists(f)) mark = new Icon(f, 32, 32); } catch { mark = null; } return mark; }
+  static Icon Mark(){ if (markTried) return mark; markTried = true; try { string f = System.IO.Path.Combine(KHome.Dir, @"hub\anima.ico"); if (System.IO.File.Exists(f)) mark = new Icon(f, 32, 32); } catch { mark = null; } return mark; }
   public void Draw(){ Draws++; int H = Height;
     var bmp = new Bitmap(W, H, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
     using (var g = Graphics.FromImage(bmp)) { g.Clear(Color.Transparent); g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
@@ -4948,7 +4948,7 @@ public static class PresRestTest {
   [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] static extern int GetWL(IntPtr h, int i);
   public static int Run(string dir){ var sb = new StringBuilder(); int fails = 0; Action<string, bool, string> chk = (n, ok, d) => { if (!ok) fails++; sb.AppendLine((ok ? "PASS " : "FAIL ") + n + (d.Length > 0 ? " | " + d : "")); };
     Action<int> pump = ms => { var end = DateTime.Now.AddMilliseconds(ms); while (DateTime.Now < end) { Application.DoEvents(); Thread.Sleep(8); } };
-    string flag = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "game-test.flag"); try { if (System.IO.File.Exists(flag)) System.IO.File.Delete(flag); } catch { }
+    string flag = System.IO.Path.Combine(KHome.Dir, "game-test.flag"); try { if (System.IO.File.Exists(flag)) System.IO.File.Delete(flag); } catch { }
     KotoneStage ts = null; try { System.IO.Directory.CreateDirectory(dir);
       ts = KotoneStage.AppTestStage(); KotoneStage.PresTest = true; KotoneStage.RestTest = true; Cfg.Presence = "always"; Cfg.Linger = 2; Cfg.GameMode = true; Cfg.Wake = true; Cfg.Name = "Anima"; ts.PresTestPoint = new Point(-31000, -31000);
       pump(1600);
@@ -4983,7 +4983,7 @@ public static class PresenceTest {
   public static int Run(string dir){ var sb = new StringBuilder(); int fails = 0; var inv = System.Globalization.CultureInfo.InvariantCulture;
     Action<string, bool, string> chk = (n, ok, d) => { if (!ok) fails++; sb.AppendLine((ok ? "PASS " : "FAIL ") + n + (d.Length > 0 ? " | " + d : "")); };
     int fgHits = 0; Action<int> pump = ms => { var end = DateTime.Now.AddMilliseconds(ms); while (DateTime.Now < end) { Application.DoEvents(); Thread.Sleep(8); if (FgOurs()) fgHits++; } };
-    string flag = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "game-test.flag"); try { if (System.IO.File.Exists(flag)) System.IO.File.Delete(flag); } catch { }
+    string flag = System.IO.Path.Combine(KHome.Dir, "game-test.flag"); try { if (System.IO.File.Exists(flag)) System.IO.File.Delete(flag); } catch { }
     var sounds = new List<string>(); SpeechFx.SfxSpy = n => { lock (sounds) sounds.Add(n); };
     KotoneStage ts = null; try { System.IO.Directory.CreateDirectory(dir);
       ts = KotoneStage.AppTestStage(); KotoneStage.PresTest = true; Cfg.Presence = "always"; Cfg.Linger = 2; Cfg.GameMode = true; KotoneStage.PinSecs = 1.2; IntPtr her = KotoneStage.TestAiri; IntPtr fg0 = GetForegroundWindow();
@@ -5499,3 +5499,5 @@ public static class CursorPop {
   // Hide: a short fade (ease-in) to 0 in 140 ms, no scale.
   public static float HideAlpha(double ms){ if (ms >= HideMs) return 0f; double p = Math.Max(0, ms / HideMs); return (float)(1 - p * p); }
 }
+// SPOT-1: the install folder. The exe is built into bin\, but settings.json, sounds\, say.ps1 and hub\ live one folder up.
+static class KHome { public static readonly string Dir = Calc(); static string Calc(){ string b = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\', '/'); if (System.IO.Path.GetFileName(b).ToLowerInvariant() == "bin") b = System.IO.Path.GetDirectoryName(b); return b + "\\"; } }

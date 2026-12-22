@@ -525,7 +525,7 @@ if (mind) {
 const needs = createNeeds({
   agentNeeds: () => agents && typeof agents.brief === 'function' ? agents.brief().needs : [],
   hubUrl: (process.env.ANIMA_HUB_URL || 'http://127.0.0.1:8770').replace(/\/+$/, ''), getConf: () => conf.needs, log,
-  card: () => { const f = (typeof conf.needs.card === 'string' && conf.needs.card) || path.join(DATA, '..', 'bringup.ps1'); return process.platform === 'win32' && fs.existsSync(f) ? f : ''; },
+  card: () => { const f = (typeof conf.needs.card === 'string' && conf.needs.card) || [path.join(DATA, '..', 'scripts', 'bringup.ps1'), path.join(DATA, '..', 'bringup.ps1')].find(p => fs.existsSync(p)) || ''; return process.platform === 'win32' && fs.existsSync(f) ? f : ''; },
 });
 const animaSettings = createAnimaSettings({ file: () => (typeof conf.anima.settings === 'string' && conf.anima.settings) || path.join(DATA, '..', 'settings.json'), log });
 
@@ -545,7 +545,7 @@ function uiStamp() {
 // ---------- health: the PC's own doctor (kotone\doctor.ps1 -Json), cached a minute; Fix only when asked ----------
 // GET /api/health -> { ok, available, at, report:{ok,game,locked,freeGB,services:[{service,state,copies,note}],...} }
 // POST /api/health/fix -> runs doctor.ps1 -Fix once, then reports again. No doctor (or not Windows): available:false.
-const DOCTOR = () => (conf.health && typeof conf.health.doctor === 'string' && conf.health.doctor) || path.join(DATA, '..', 'doctor.ps1');
+const DOCTOR = () => (conf.health && typeof conf.health.doctor === 'string' && conf.health.doctor) || [path.join(DATA, '..', 'self-repair', 'doctor.ps1'), path.join(DATA, '..', 'doctor.ps1')].find(p => fs.existsSync(p)) || path.join(DATA, '..', 'doctor.ps1');
 let healthCache = null, healthRun = null;
 function runDoctor(fix = false) {
   const file = DOCTOR();

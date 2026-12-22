@@ -24,7 +24,7 @@ Any VRM 0.x or 1.0 file works (VRoid Studio, VRoid Hub, Booth, or Blender/Unity 
 - `node import-avatar.js "<file.vrm>"` does the same from a terminal (`--default` to go back).
 - `POST http://127.0.0.1:8778/import` with `{"path": "<file.vrm>"}` for tools.
 
-The file is checked (it must be a glTF with VRM data), copied into `%USERPROFILE%\kotone\avatar`, and `model` in `anima.json` points at it. If that file is ever missing, she falls back to the default avatar.
+The file is checked (it must be a glTF with VRM data), copied into the `avatar` folder of the install, and `model` in `anima.json` points at it. If that file is ever missing, she falls back to the default avatar.
 
 ## Lip sync from the real voice
 
@@ -39,39 +39,22 @@ The mouth follows the sound that is really played when a voice program sends it 
 | `voicefeed.js`, `ui/voice.js` | lip sync from the real voice (receiver and player) |
 | `motions/` | dance and gesture clips (`.vrma`) and their list |
 | `ui/` | the page that draws her (three.js + three-vrm): `motion.js` plays `.vrma` clips, `fingers.js` finger grabs, `fx.js` the sparkle appear and vanish, `expr.js` and `react.js` expressions and reactions, `mouth.js` and `lipsync/` lip sync |
-| `glass-box/` | the glass chat box (`KotoneStage.cs`) and the versions of the bridge, settings and listener it works with |
 | `test/` | geometry test: `node test/test-unit.mjs` |
 
-## Try it
+## How it runs
 
-You need Windows 10/11, Node.js 20+ and a VRM avatar.
+`install.ps1` in the repo root sets everything up: it runs `npm install` here, writes `anima.json` and `anima.on` in the repo root, and the watchdog (`scripts\watchdog.ps1`) starts this app with the glass box (`native\KotoneStage.cs`), the Anima spot (`native\AnimaSpot.cs`), the bridge and the voice server. Start menu > **Anima** starts it all again.
 
-```powershell
-cd avatar-app
-npm install
-npm start -- --test
-powershell -ExecutionPolicy Bypass -File glass-box\build.ps1
-```
+The app's home is the repo root (the folder above `avatar-app`): it reads `anima.json`, `settings.json` and `voice.json` there and writes `anima.log`. `KOTONE_HOME` points it somewhere else. She uses `model` from `anima.json`, else `avatar\Kotone.vrm` in that folder.
 
-She uses `model` from `anima.json`, else `%USERPROFILE%\kotone\avatar\Kotone.vrm`, else the repo's own `avatar\Kotone.vrm`.
+To try only this app (a test window on port 8778, no replies): `npm install`, then `npm start -- --test`. Geometry test: `node test/test-unit.mjs`.
 
 ## Set it up with Claude Code
 
-```text
-Set up the Anima avatar app from the avatar-app folder of this repo on my Windows PC.
-1. Read avatar-app/README.md. Check that Node.js 20+ is installed.
-2. Run npm install in avatar-app, then node test/test-unit.mjs and show me the result.
-3. Build the glass box with glass-box\build.ps1 and show me the last line.
-4. Back up any bridge.mjs, settings.mjs, listen_server.py and KotoneStage.exe I already have before you replace them.
-5. Ask me whether I want the default avatar, to import my own .vrm (run node import-avatar.js "<path>"),
-   or to make one with you in VRoid Studio step by step (then export VRM 1.0 and import it).
-6. Start the app with npm start and ask me whether I can see her.
-```
+Use the prompt in the main [README](../README.md#set-it-up-with-claude-code): it installs everything, this app included, and asks which avatar you want.
 
-## Status
+## Settings
 
-`install.ps1` in the repo root still installs the earlier glass box from `native/`. This folder is the newer version as it runs on the development PC. A clean install from this folder has not been tested yet.
-
-Settings in `anima.json` next to the app: `sizeH` (her height in px), `model` (VRM path), `drag` (`"rope"` default or `"direct"` for a plain 1:1 move), `rope` (`slack`, `k`, `damp`, `drag`, `maxLag` to tune the tow).
+Settings in `anima.json` in the repo root: `sizeH` (her height in px), `model` (VRM path), `drag` (`"rope"` default or `"direct"` for a plain 1:1 move), `rope` (`slack`, `k`, `damp`, `drag`, `maxLag` to tune the tow).
 
 In `listen` settings, `mic` is part of your microphone's name; leave it empty for the Windows default. Pausing does not send by default (`listen.talkPauseSend`).

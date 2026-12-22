@@ -21,7 +21,7 @@ import { spawn } from 'node:child_process';
 
 const MIN = 60000, HOUR = 60 * MIN;
 export const CAL_DEFAULTS = {
-  enabled: true,
+  enabled: false,   // off until you turn it on: each sync runs Claude (uses your Claude usage)
   every: 120,          // minutes between syncs
   days: 7,             // how far ahead to look
   lead: 30,            // minutes before an event that she tells you

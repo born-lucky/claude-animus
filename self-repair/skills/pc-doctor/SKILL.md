@@ -14,7 +14,7 @@ It checks every service by port and process, finds duplicates and memory hogs, a
 
 | Piece | Port | Process |
 |---|---|---|
-| Bridge (to AIRI) | 8765 | node bridge.mjs |
+| Bridge (replies to Anima) | 8765 | node bridge.mjs |
 | Voice | 8766 | pythonw voice_server.py |
 | Stage (avatar window) | 8768 | KotoneStage.exe |
 | Listen (mic, wake word) | 8769 | pythonw listen_server.py |

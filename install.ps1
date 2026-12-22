@@ -1,27 +1,23 @@
 ﻿<#
-  Claude Animus installer (Windows 10/11, no admin needed): Anima (voice + avatar) and the Animus app. Safe to run again: every step checks first.
+  Claude Animus installer (Windows 10/11, no admin needed): Anima (her own avatar app, voice and ears) and the Animus app.
+  Safe to run again, and it updates an older install: every step checks first.
 
     powershell -ExecutionPolicy Bypass -File .\install.ps1
 
   Options:
-    -AiriPath <path to airi.exe>  use this AIRI install instead of searching for it
-    -InstallAiri                  download and run the latest AIRI installer without asking
-    -NoAiri                       skip AIRI entirely (use the Anima avatar app in avatar-app\ instead)
-    -NoStartup                    do not start Anima at login
-    -NoHook                       do not add the Claude Code hooks
-    -NoListen                     skip the speech-to-text packages (no voice replies; saves about 400 MB)
-    -NoLaunch                     do not start everything at the end
-    -NoAnimus                     skip the Animus app window (Anima still speaks replies)
+    -NoStartup   do not start Anima at login
+    -NoHook      do not add the Claude Code hooks
+    -NoListen    skip the speech-to-text packages (no voice replies; saves about 400 MB)
+    -NoLaunch    do not start everything at the end
+    -NoAnimus    skip the Animus app window (Anima still speaks replies)
 #>
 param(
-  [string]$AiriPath,
-  [switch]$InstallAiri,
-  [switch]$NoAiri,
   [switch]$NoStartup,
   [switch]$NoHook,
   [switch]$NoListen,
   [switch]$NoLaunch,
-  [switch]$NoAnimus
+  [switch]$NoAnimus,
+  [switch]$NoAiri   # accepted for older shortcuts and prompts; it changes nothing (there is only one setup now)
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -43,8 +39,15 @@ Write-Host @"
 
 # ---------------------------------------------------------------- 1. prerequisites
 Step 'Checking Node.js, Python and Claude Code'
+function RefreshPath { $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') }
+function Get-Winget { Get-Command winget -ErrorAction SilentlyContinue }
 $node = Get-Command node -ErrorAction SilentlyContinue
-if (-not $node) { Fail 'Node.js 20+ not found. Install it: winget install OpenJS.NodeJS.LTS  (then open a new terminal)' }
+if (-not $node -and (Get-Winget)) {
+  Warn 'Node.js is not installed. Installing it with winget (Windows may ask you to allow it)...'
+  & winget install --id OpenJS.NodeJS.LTS -e --source winget --silent --accept-package-agreements --accept-source-agreements | Out-Host
+  RefreshPath; $node = Get-Command node -ErrorAction SilentlyContinue
+}
+if (-not $node) { Fail 'Node.js 20+ is needed. Install it from https://nodejs.org (LTS), then double-click Install Claude Animus again.' }
 $nv = (& node -v).TrimStart('v'); if ([int]($nv.Split('.')[0]) -lt 20) { Fail "Node.js $nv is too old; need 20+." }
 Ok "Node.js $nv"
 
@@ -53,10 +56,26 @@ foreach ($c in @(@('py', '-3'), @('python'), @('python3'))) {
   $cmd = Get-Command $c[0] -ErrorAction SilentlyContinue
   if (-not $cmd -or $cmd.Source -like '*WindowsApps*') { continue }
   $pyArgs = @($c | Select-Object -Skip 1)
-  try { $ver = & $c[0] @pyArgs -c 'import sys;print("%d.%d" % sys.version_info[:2])' 2>$null } catch { continue }
+  try { $ver = & $c[0] @pyArgs -c "import sys;print('%d.%d' % sys.version_info[:2])" 2>$null } catch { continue }
   if ($ver -and [version]$ver -ge [version]'3.10' -and [version]$ver -lt [version]'3.14') { $py = $c; break }
 }
-if (-not $py) { Fail 'Python 3.10 - 3.13 not found. Install it: winget install Python.Python.3.12  (then open a new terminal)' }
+function Find-Py {
+  foreach ($c in @(@('py', '-3.12'), @('py', '-3'), @('python'), @('python3'))) {
+    $cmd = Get-Command $c[0] -ErrorAction SilentlyContinue
+    if (-not $cmd -or $cmd.Source -like '*WindowsApps*') { continue }
+    $pyArgs = @($c | Select-Object -Skip 1)
+    try { $v = & $c[0] @pyArgs -c "import sys;print('%d.%d' % sys.version_info[:2])" 2>$null } catch { continue }
+    if ($v -and [version]$v -ge [version]'3.10' -and [version]$v -lt [version]'3.14') { $script:ver = $v; return ,$c }
+  }
+  return $null
+}
+if (-not $py) { $py = Find-Py }
+if (-not $py -and (Get-Winget)) {
+  Warn 'Python 3.10 - 3.13 is not installed. Installing Python 3.12 for this user with winget...'
+  & winget install --id Python.Python.3.12 -e --source winget --silent --scope user --accept-package-agreements --accept-source-agreements | Out-Host
+  RefreshPath; $py = Find-Py
+}
+if (-not $py) { Fail 'Python 3.12 is needed. Install it from https://www.python.org/downloads/ (tick "Add python.exe to PATH"), then double-click Install Claude Animus again.' }
 Ok "Python $ver ($($py -join ' '))"
 
 if (Get-Command claude -ErrorAction SilentlyContinue) { Ok 'Claude Code found' }
@@ -67,53 +86,41 @@ if (-not (Test-Path $csc)) { $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framewo
 if (-not (Test-Path $csc)) { Fail '.NET Framework 4 C# compiler not found (it ships with Windows 10/11).' }
 Ok 'C# compiler (.NET Framework 4)'
 
-# ---------------------------------------------------------------- 2. AIRI
-Step 'Looking for AIRI (the VTuber app, github.com/moeru-ai/airi)'
-function Find-Airi {
-  $cands = @(
-    "$env:LOCALAPPDATA\Programs\airi\airi.exe", "$env:LOCALAPPDATA\Programs\AIRI\AIRI.exe",
-    "$env:ProgramFiles\AIRI\airi.exe", "$env:ProgramFiles\airi\airi.exe")
-  foreach ($p in $cands) { if (Test-Path $p) { return (Resolve-Path $p).Path } }
-  $sh = New-Object -ComObject WScript.Shell
-  $menus = @("$env:APPDATA\Microsoft\Windows\Start Menu\Programs", "$env:ProgramData\Microsoft\Windows\Start Menu\Programs")
-  foreach ($m in $menus) {
-    foreach ($lnk in @(Get-ChildItem $m -Recurse -Filter '*.lnk' -ErrorAction SilentlyContinue | Where-Object { $_.BaseName -match '^AIRI' })) {
-      $t = $sh.CreateShortcut($lnk.FullName).TargetPath; if ($t -and (Test-Path $t) -and $t -match 'airi\.exe$') { return $t } }
-  }
-  $found = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'airi.exe' -Depth 2 -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($found) { return $found.FullName }
-  return $null
-}
-if ($AiriPath) { if (-not (Test-Path $AiriPath)) { Fail "AIRI not found at $AiriPath" } } else { $AiriPath = Find-Airi }
-if ($NoAiri) { Ok 'Skipping AIRI (-NoAiri): the Anima avatar app in avatar-app\ shows her instead' }
-elseif (-not $AiriPath) {
-  Warn 'AIRI is not installed.'
-  $go = $InstallAiri
-  if (-not $go) { $go = (Read-Host '    Download and run the latest AIRI installer from GitHub now? [Y/n]') -notmatch '^[nN]' }
-  if ($go) {
-    try {
-      $rel = Invoke-RestMethod 'https://api.github.com/repos/moeru-ai/airi/releases/latest' -Headers @{ 'User-Agent' = 'kotone-installer' }
-      $asset = $rel.assets | Where-Object { $_.name -match '\.exe$' -and $_.name -match 'win|setup' -and $_.name -notmatch 'arm64' } | Select-Object -First 1
-      if (-not $asset) { throw 'no Windows .exe asset in the latest release' }
-      $dl = Join-Path $env:TEMP $asset.name
-      Write-Host "    Downloading $($asset.name) ($([math]::Round($asset.size/1MB)) MB)..."
-      Invoke-WebRequest $asset.browser_download_url -OutFile $dl
-      Write-Host '    Running the AIRI installer - finish it, then come back here.'
-      Start-Process $dl -Wait
-      $AiriPath = Find-Airi
-    } catch { Warn "Automatic AIRI download failed: $_" }
-  }
-  if (-not $AiriPath) {
-    Warn 'Install AIRI from https://github.com/moeru-ai/airi/releases (Windows setup .exe), then run install.ps1 again.'
-    Warn 'Continuing with everything else.'
+# ---------------------------------------------------------------- 2. an older install
+# Older versions ran their programs from another folder (or this one) and started an external VTuber app at login.
+# Stop what runs from this folder and from the folder the login shortcut points at, and remove the old shortcuts.
+Step 'Looking for an older Claude Animus install'
+$sh = New-Object -ComObject WScript.Shell
+$startup = [Environment]::GetFolderPath('Startup')
+$programs = [Environment]::GetFolderPath('Programs')
+$stopper = Join-Path $Root 'scripts\stop-install.ps1'
+$oldRoot = $null
+foreach ($n in 'Claude Animus.lnk', 'Kotone.lnk') {
+  $p = Join-Path $startup $n; if (-not (Test-Path $p)) { continue }
+  $a = $sh.CreateShortcut($p).Arguments
+  $tp = $sh.CreateShortcut($p).TargetPath
+  if ($a -match '"([^"]+)\\scripts\\start-watchdog\.vbs"' -or $tp -match '^(.+)\\bin\\AnimaStart\.exe$') { $cand = $Matches[1]
+    # Only a folder that really is a Claude Animus install (it has install.ps1 next to bridge.mjs) is touched.
+    if ((Test-Path (Join-Path $cand 'install.ps1')) -and (Test-Path (Join-Path $cand 'bridge.mjs'))) { if ($cand.TrimEnd('\') -ne $Root.TrimEnd('\')) { $oldRoot = $cand } }
   }
 }
-if ($AiriPath) { Ok "AIRI: $AiriPath" }
+& $stopper -Root $Root -Quiet -OldVtuber
+if ($oldRoot) {
+  & $stopper -Root $oldRoot -Quiet; Ok "older install in $oldRoot stopped (its files are left there; delete that folder when you like)"
+  # Keep the user's settings, voice and speech style, and an imported avatar.
+  foreach ($f in 'settings.json', 'voice.json', 'style.json') { $src = Join-Path $oldRoot $f; if (Test-Path $src) { Copy-Item $src (Join-Path $Root $f) -Force } }
+  $oldAv = Join-Path $oldRoot 'avatar'; Get-ChildItem $oldAv -Filter *.vrm -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne 'Kotone.vrm' } | Copy-Item -Destination (Join-Path $Root 'avatar') -Force
+  Ok 'settings, voice and imported avatars copied from the older install'
+}
+$gone = 0
+foreach ($p in @((Join-Path $startup 'Kotone AIRI.lnk'), (Join-Path $programs 'Kotone AIRI.lnk'), (Join-Path $startup 'Anima.lnk'))) { if (Test-Path $p) { Remove-Item $p -Force; $gone++ } }
+if ($gone) { Ok "removed $gone old shortcut(s): Anima now runs on her own avatar app" } else { Ok 'nothing old to switch over' }
 
 # ---------------------------------------------------------------- 3. Node packages
 Step 'Installing Node packages (npm install)'
 & npm install --no-audit --no-fund --loglevel=error
 if ($LASTEXITCODE) { Fail 'npm install failed' }
+$oldLib = Join-Path $Root 'node_modules\@proj-airi'; if (Test-Path $oldLib) { Remove-Item $oldLib -Recurse -Force -ErrorAction SilentlyContinue }   # left by versions up to 1.2.0, no longer used
 Ok 'node_modules ready'
 
 # ---------------------------------------------------------------- 4. Python voice server
@@ -128,6 +135,21 @@ $req = Join-Path $Root 'requirements.txt'
 if ($NoListen) { $req2 = Join-Path $env:TEMP 'kotone-requirements.txt'; Get-Content $req | Where-Object { $_ -notmatch '^(faster-whisper|sounddevice)' } | Set-Content $req2; $req = $req2 }
 & $venvPy -m pip install --disable-pip-version-check -q -r $req
 if ($LASTEXITCODE) { Fail 'pip install failed (see above)' }
+if (-not (Test-Path "$env:WINDIR\System32\msvcp140.dll")) {
+  # The voice needs Microsoft's Visual C++ runtime, which a new Windows may not have. Keep a private copy in .venv (no admin needed)
+  # and load it before anything else.
+  & $venvPy -m pip install --disable-pip-version-check -q msvc-runtime
+  if ($LASTEXITCODE) { Fail 'could not add the Visual C++ runtime for the voice (see above)' }
+  [IO.File]::WriteAllText((Join-Path $Root '.venv\Lib\site-packages\sitecustomize.py'), @'
+import ctypes, os, sys
+for _n in ("vcruntime140", "vcruntime140_1", "msvcp140", "msvcp140_1", "msvcp140_2", "concrt140", "vcomp140"):
+    _p = os.path.join(sys.prefix, "Scripts", _n + ".dll")
+    if os.path.exists(_p):
+        try: ctypes.WinDLL(_p)
+        except OSError: pass
+'@)
+  Ok 'Visual C++ runtime added for the voice'
+}
 Ok 'Python packages installed'
 
 $models = Join-Path $Root 'models'; New-Item -ItemType Directory -Force $models | Out-Null
@@ -144,56 +166,72 @@ $popup = Join-Path $Root 'sounds\popup.wav'
 if (-not (Test-Path $popup)) { & $venvPy (Join-Path $Root 'tools\make_popup.py') | Out-Null; Ok 'pop-up chime generated' } else { Ok 'pop-up chime present' }
 
 # ---------------------------------------------------------------- 5. native helpers
-Step 'Compiling KotoneStage.exe, KotoneWatch.exe, ClaudePointer.exe and Duck.exe'
+Step 'Compiling the glass box, chat reader, pointer, Anima spot and volume helper'
 $bin = Join-Path $Root 'bin'; New-Item -ItemType Directory -Force $bin | Out-Null
-Get-Process KotoneStage, KotoneWatch, ClaudePointer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-Start-Sleep -Milliseconds 300
+Start-Sleep -Milliseconds 300   # step 2 stopped this folder's programs, so the files are free
 $wpf = Join-Path (Split-Path $csc) 'WPF'
-& $csc /nologo /nowarn:0108 /target:winexe /out:"$bin\KotoneStage.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:System.Management.dll /r:"$wpf\UIAutomationClient.dll" /r:"$wpf\UIAutomationTypes.dll" /r:"$wpf\WindowsBase.dll" (Join-Path $Root 'native\KotoneStage.cs')
+& $csc /nologo /warn:0 /target:winexe /out:"$bin\KotoneStage.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:System.Management.dll /r:"$wpf\UIAutomationClient.dll" /r:"$wpf\UIAutomationTypes.dll" /r:"$wpf\WindowsBase.dll" (Join-Path $Root 'native\KotoneStage.cs')
 if ($LASTEXITCODE) { Fail 'KotoneStage.cs did not compile' }
-& $csc /nologo /target:winexe /out:"$bin\KotoneWatch.exe" /r:System.Core.dll /r:"$wpf\UIAutomationClient.dll" /r:"$wpf\UIAutomationTypes.dll" /r:"$wpf\WindowsBase.dll" (Join-Path $Root 'native\KotoneWatch.cs')
+& $csc /nologo /warn:0 /target:winexe /out:"$bin\KotoneWatch.exe" /r:System.Core.dll /r:"$wpf\UIAutomationClient.dll" /r:"$wpf\UIAutomationTypes.dll" /r:"$wpf\WindowsBase.dll" (Join-Path $Root 'native\KotoneWatch.cs')
 if ($LASTEXITCODE) { Fail 'KotoneWatch.cs did not compile' }
-& $csc /nologo /target:winexe /out:"$bin\Duck.exe" (Join-Path $Root 'native\Duck.cs')
+& $csc /nologo /warn:0 /target:winexe /out:"$bin\Duck.exe" (Join-Path $Root 'native\Duck.cs')
 if ($LASTEXITCODE) { Fail 'Duck.cs did not compile' }
-& $csc /nologo /target:winexe /out:"$bin\ClaudePointer.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:"$wpf\UIAutomationClient.dll" /r:"$wpf\UIAutomationTypes.dll" /r:"$wpf\WindowsBase.dll" (Join-Path $Root 'native\ClaudePointer.cs') (Join-Path $Root 'native\AskWindow.cs') (Join-Path $Root 'native\AskCard.cs')
+& $csc /nologo /warn:0 /target:winexe /out:"$bin\AnimaSpot.exe" /r:System.Windows.Forms.dll (Join-Path $Root 'native\AnimaSpot.cs')
+if ($LASTEXITCODE) { Fail 'AnimaSpot.cs did not compile' }
+& $csc /nologo /warn:0 /target:winexe /out:"$bin\AnimaStart.exe" (Join-Path $Root 'native\AnimaStart.cs')
+if ($LASTEXITCODE) { Fail 'AnimaStart.cs did not compile' }
+& $csc /nologo /warn:0 /target:winexe /out:"$bin\ClaudePointer.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:"$wpf\UIAutomationClient.dll" /r:"$wpf\UIAutomationTypes.dll" /r:"$wpf\WindowsBase.dll" (Join-Path $Root 'native\ClaudePointer.cs') (Join-Path $Root 'native\AskWindow.cs') (Join-Path $Root 'native\AskCard.cs')
 if ($LASTEXITCODE) { Fail 'ClaudePointer.cs did not compile' }
-Ok 'bin\KotoneStage.exe, bin\KotoneWatch.exe, bin\ClaudePointer.exe, bin\Duck.exe'
+Ok 'bin\KotoneStage.exe, bin\KotoneWatch.exe, bin\ClaudePointer.exe, bin\AnimaSpot.exe, bin\Duck.exe'
 
-# ---------------------------------------------------------------- 5b. Anima avatar app (with -NoAiri)
-$AvatarExe = $null
-if ($NoAiri) {
-  Step 'Setting up the Anima avatar app (avatar-app, npm install)'
-  Push-Location (Join-Path $Root 'avatar-app')
-  & npm install --no-audit --no-fund --loglevel=error
-  $npmOk = -not $LASTEXITCODE
-  Pop-Location
-  $exe = Join-Path $Root 'avatar-app\node_modules\electron\dist\electron.exe'
-  if ($npmOk -and (Test-Path $exe)) { $AvatarExe = $exe; Ok 'avatar app ready (import your own avatar: node avatar-app\import-avatar.js <file.vrm>)' }
-  else { Warn 'avatar app npm install failed: run npm install in avatar-app by hand, then start it with npm start' }
+# ---------------------------------------------------------------- 5b. Anima avatar app
+Step 'Setting up Anima, her avatar app (avatar-app, npm install)'
+Push-Location (Join-Path $Root 'avatar-app')
+& npm install --no-audit --no-fund --loglevel=error
+$npmOk = -not $LASTEXITCODE
+Pop-Location
+$AvatarExe = Join-Path $Root 'avatar-app\node_modules\electron\dist\electron.exe'
+if ($npmOk -and -not (Test-Path $AvatarExe)) {
+  # With Node.js 26 the electron package's own unpacking stops halfway without an error, and npm 12 may not run it at all: fetch and unpack it here.
+  $el = Join-Path $Root 'avatar-app\node_modules\electron'
+  $ev = (Get-Content (Join-Path $el 'package.json') -Raw | ConvertFrom-Json).version
+  $zn = "electron-v$ev-win32-x64.zip"; $zf = Join-Path $env:TEMP $zn
+  Write-Host "    Downloading $zn ..."
+  Invoke-WebRequest "https://github.com/electron/electron/releases/download/v$ev/$zn" -OutFile $zf -UseBasicParsing
+  $want = (Get-Content (Join-Path $el 'checksums.json') -Raw | ConvertFrom-Json).$zn
+  $sha = [Security.Cryptography.SHA256]::Create(); $fs = [IO.File]::OpenRead($zf)
+  $got = ([BitConverter]::ToString($sha.ComputeHash($fs)) -replace '-', ''); $fs.Close()
+  if ($got -ne $want) { Fail "The download of $zn is damaged. Run the installer again." }
+  if (Test-Path "$el\dist") { Remove-Item "$el\dist" -Recurse -Force }
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  [IO.Compression.ZipFile]::ExtractToDirectory($zf, "$el\dist")
+  [IO.File]::WriteAllText("$el\path.txt", 'electron.exe'); Remove-Item $zf -Force
 }
+if (-not ($npmOk -and (Test-Path $AvatarExe))) { Fail 'The avatar app did not install (npm install in avatar-app failed; see above).' }
+# anima.on: the bridge sends her lines to the avatar app and the watchdog keeps it and the Anima spot running.
+Set-Content (Join-Path $Root 'anima.on') 'Anima runs on her own avatar app (avatar-app).' -Encoding ASCII
+$cfgFile = Join-Path $Root 'anima.json'
+$cfg = $null; if (Test-Path $cfgFile) { try { $cfg = Get-Content $cfgFile -Raw -Encoding UTF8 | ConvertFrom-Json } catch {} }
+if (-not $cfg) { $cfg = [pscustomobject]@{} }
+# live = she takes Claude's replies; voiceOnly + avatar = the glass box (KotoneStage) owns the box and the wake word, she stands on it and speaks.
+foreach ($kv in @(@('mode', 'live'), @('port', 8778), @('voiceOnly', $true), @('avatar', $true), @('wake', $false), @('hidden', $false))) {
+  $cfg | Add-Member -NotePropertyName $kv[0] -NotePropertyValue $kv[1] -Force }
+[IO.File]::WriteAllText($cfgFile, ($cfg | ConvertTo-Json -Depth 5))
+Ok 'Anima is set up (your own avatar: tray icon > Import avatar, or node avatar-app\import-avatar.js <file.vrm>)'
 
 # ---------------------------------------------------------------- 6. shortcuts
 Step 'Creating shortcuts'
-$sh = New-Object -ComObject WScript.Shell
-$startup = [Environment]::GetFolderPath('Startup')
-$programs = [Environment]::GetFolderPath('Programs')
-function Link($path, $target, $arguments, $dir, $desc) {
-  $l = $sh.CreateShortcut($path); $l.TargetPath = $target; $l.Arguments = $arguments; $l.WorkingDirectory = $dir; $l.Description = $desc; $l.Save()
+function Link($path, $target, $arguments, $dir, $desc, $icon) {
+  $l = $sh.CreateShortcut($path); $l.TargetPath = $target; $l.Arguments = $arguments; $l.WorkingDirectory = $dir; $l.Description = $desc; if ($icon) { $l.IconLocation = $icon }; $l.Save()
 }
-if ($AiriPath) {
-  $airiArgs = '--remote-debugging-port=9229'
-  Link (Join-Path $programs 'Kotone AIRI.lnk') $AiriPath $airiArgs (Split-Path $AiriPath) 'AIRI with the DevTools port Kotone needs'
-  Ok "Start Menu: Kotone AIRI (AIRI with $airiArgs)"
-}
-if ($AvatarExe) {
-  Link (Join-Path $programs 'Anima.lnk') $AvatarExe '.' (Join-Path $Root 'avatar-app') 'Anima, the avatar on the glass box'
-  Ok 'Start Menu: Anima'
-}
+$animaIcon = Join-Path $Root 'avatar-app\icon.ico'
+Link (Join-Path $programs 'Anima.lnk') "$Root\bin\AnimaStart.exe" 'watchdog' $Root 'Start Anima (voice, ears, glass box and avatar)' $animaIcon
+Ok 'Start Menu: Anima'
 if (-not $NoStartup) {
-  Link (Join-Path $startup 'Kotone.lnk') "$env:WINDIR\System32\wscript.exe" "`"$Root\scripts\start-watchdog.vbs`"" $Root 'Kotone bridge, voice and stage'
-  Ok 'Startup: Kotone (bridge + voice + stage watchdog)'
-  if ($AiriPath) { Copy-Item (Join-Path $programs 'Kotone AIRI.lnk') (Join-Path $startup 'Kotone AIRI.lnk') -Force; Ok 'Startup: Kotone AIRI' }
-  if ($AvatarExe) { Copy-Item (Join-Path $programs 'Anima.lnk') (Join-Path $startup 'Anima.lnk') -Force; Ok 'Startup: Anima' }
+  $old = Join-Path $startup 'Kotone.lnk'
+  if ((Test-Path $old) -and $sh.CreateShortcut($old).Arguments -match 'start-watchdog\.vbs' -and ($oldRoot -or $sh.CreateShortcut($old).Arguments -like "*$Root*")) { Remove-Item $old -Force }
+  Link (Join-Path $startup 'Claude Animus.lnk') "$Root\bin\AnimaStart.exe" 'watchdog' $Root 'Starts Anima at login' $animaIcon
+  Ok 'Startup: Anima starts at login'
 }
 
 # ---------------------------------------------------------------- 7. Claude Code hook
@@ -206,17 +244,8 @@ if (-not $NoHook) {
 # ---------------------------------------------------------------- 8. launch
 if (-not $NoLaunch) {
   Step 'Starting Anima'
-  if (-not (Get-Process airi -ErrorAction SilentlyContinue) -and $AiriPath) {
-    # Launch through the shortcut: starting airi.exe straight from PowerShell can crash it with EPIPE.
-    Start-Process explorer.exe "`"$(Join-Path $programs 'Kotone AIRI.lnk')`""
-    Ok 'AIRI starting'
-  }
-  if ($AvatarExe -and -not (Get-Process electron -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $AvatarExe })) {
-    Start-Process explorer.exe "`"$(Join-Path $programs 'Anima.lnk')`""; Ok 'Anima avatar starting'
-  }
-  $running = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*watchdog.ps1*' }
-  if (-not $running) { Start-Process wscript.exe "`"$Root\scripts\start-watchdog.vbs`""; Ok 'watchdog started (bridge, voice, stage come up within ~30 s)' }
-  else { Ok 'watchdog already running' }
+  Start-Process "$Root\bin\AnimaStart.exe" 'watchdog'
+  Ok 'starting: the voice, glass box and Anima come up within about 30 s'
 }
 
 # ---------------------------------------------------------------- 9. Animus app
@@ -227,27 +256,16 @@ if (-not $NoAnimus) {
   catch { Warn "Animus not installed: $($_.Exception.Message). Run showcase\install.ps1 later." }
 }
 
-# ---------------------------------------------------------------- 10. AIRI settings
+# ---------------------------------------------------------------- 10. done
 Write-Host @"
 
-==> Last step: point AIRI at Anima (one time, in AIRI's Settings)
+==> Anima is installed.
 
-  1. Settings > Providers > Chat > OpenAI Compatible
-       Base URL : http://127.0.0.1:8765/v1/
-       API key  : local
-  2. Settings > Modules > Consciousness
-       Provider : OpenAI Compatible      Model : claude-relay
-  3. Settings > Providers > Speech > OpenAI Compatible
-       Base URL : http://127.0.0.1:8766/v1/
-       API key  : local
-  4. Settings > Modules > Speech
-       Provider : OpenAI Compatible      Model : kotone      Voice : kotone
-  5. Settings > Models > import  $Root\avatar\Kotone.vrm  and select it.
-
-  Then test:   powershell -File "$Root\say.ps1" "Hi! It's me, Anima!"
-  Or just talk to Claude Code - every reply is spoken.
+  Test her:      powershell -File "$Root\say.ps1" "Hi! It's me, Anima!"
+  Or just talk to Claude Code: every reply is spoken.
+  Your own avatar: tray icon > Import avatar (.vrm), or  node "$Root\avatar-app\import-avatar.js" "<file.vrm>"
   Settings (voice, monitor, talk keys, wake word, game mode):  http://127.0.0.1:8765/settings  or the tray icon.
-  Animus (the app): Start menu > Animus.
+  Animus (the app): Start menu > Animus.   Start Anima again later: Start menu > Anima.
 
 "@ -ForegroundColor Cyan
 Write-Host 'Done!' -ForegroundColor Green
