@@ -44,7 +44,7 @@ function Get-Winget { Get-Command winget -ErrorAction SilentlyContinue }
 $node = Get-Command node -ErrorAction SilentlyContinue
 if (-not $node -and (Get-Winget)) {
   Warn 'Node.js is not installed. Installing it with winget (Windows may ask you to allow it)...'
-  & winget install --id OpenJS.NodeJS.LTS -e --silent --accept-package-agreements --accept-source-agreements | Out-Host
+  & winget install --source winget --id OpenJS.NodeJS.LTS -e --silent --accept-package-agreements --accept-source-agreements | Out-Host
   RefreshPath; $node = Get-Command node -ErrorAction SilentlyContinue
 }
 if (-not $node) { Fail 'Node.js 20+ is needed. Install it from https://nodejs.org (LTS), then double-click Install Claude Animus again.' }
@@ -72,7 +72,7 @@ function Find-Py {
 if (-not $py) { $py = Find-Py }
 if (-not $py -and (Get-Winget)) {
   Warn 'Python 3.10 - 3.13 is not installed. Installing Python 3.12 for this user with winget...'
-  & winget install --id Python.Python.3.12 -e --silent --scope user --accept-package-agreements --accept-source-agreements | Out-Host
+  & winget install --source winget --id Python.Python.3.12 -e --silent --scope user --accept-package-agreements --accept-source-agreements | Out-Host
   RefreshPath; $py = Find-Py
 }
 if (-not $py) { Fail 'Python 3.12 is needed. Install it from https://www.python.org/downloads/ (tick "Add python.exe to PATH"), then double-click Install Claude Animus again.' }
