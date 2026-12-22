@@ -1,0 +1,95 @@
+/* Options: the one settings view inside the Anima window. Aero Neo glass (AERONEO, _COMMON.md section 11). Every colour comes from the tokens in hub.html. */
+
+.opt{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;color:var(--text);font:14px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  background:var(--wash),linear-gradient(var(--bg),var(--bg2));
+  transform:translateX(100%);visibility:hidden;transition:transform var(--t) var(--ease),visibility 0s linear var(--t)}
+.opt.open{transform:none;visibility:visible;transition:transform var(--t) var(--ease),visibility 0s}
+.opt *{box-sizing:border-box}
+.opt button,.opt input{font-family:inherit}
+.opt .ohead{position:relative;display:flex;align-items:center;gap:8px;padding:16px 16px 8px;-webkit-app-region:drag}
+/* one light sweep along the head when the view opens */
+.opt.open .ohead::after{content:"";position:absolute;left:16px;right:16px;bottom:2px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--gold) 35%,var(--core) 55%,transparent) no-repeat;background-size:42% 100%;animation:optSweep 900ms var(--ease) 140ms both}
+@keyframes optSweep{from{background-position:-80% 0;opacity:1}to{background-position:180% 0;opacity:0}}
+.opt .ohead b{font-weight:600;font-size:15px}
+.opt .obk{-webkit-app-region:no-drag;width:32px;height:32px;margin-left:-8px;border:0;border-radius:var(--r-ctl);background:transparent;color:var(--dim);display:grid;place-items:center;cursor:pointer;transition:background .16s,color .16s}
+.opt .obk:hover{background:var(--surface-2);color:var(--text)}
+.opt .obk svg{width:18px;height:18px}
+#optMsg{margin-left:auto;font-size:12px;color:var(--dim);opacity:0;transition:opacity .2s}
+#optMsg.show{opacity:1}#optMsg.err{color:var(--red-ink)}
+.opt .osearch{position:sticky;top:0;z-index:2;margin:0 -16px;padding:0 16px 8px;background:linear-gradient(color-mix(in srgb,var(--bg) 94%,transparent) calc(100% - 8px),color-mix(in srgb,var(--bg) 0%,transparent))}
+
+#optSearch{display:block;width:100%;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface-2);box-shadow:var(--rim);color:var(--text);font-size:14px;outline:0;-webkit-appearance:none}
+#optSearch::placeholder{color:var(--faint)}
+#optSearch::-webkit-search-cancel-button{-webkit-appearance:none}
+.opt .pages{flex:1;position:relative;overflow:hidden}
+.page{position:absolute;inset:0;overflow-y:auto;padding:0 16px 32px;transition:transform var(--t) var(--ease),opacity var(--t) var(--ease)}
+.page.off{transform:translateX(100%);pointer-events:none}
+.page.back{transform:translateX(-24%);opacity:0;pointer-events:none}
+.page::-webkit-scrollbar{width:6px}.page::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--clay) 42%,transparent);border-radius:3px}
+@media (prefers-reduced-motion:reduce){.opt.open .ohead::after{animation:none;opacity:0}.opt,.opt.open,.page{transition:opacity .2s}.opt{transform:none;opacity:0}.opt.open{opacity:1}.page.off,.page.back{transform:none;opacity:0}}
+
+.grp{margin-top:24px}.grp:first-child,.osearch+.grp{margin-top:8px}.grp.gone{display:none}
+.gh{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 8px 4px}
+.gn{font-size:12px;color:var(--faint);margin:8px 4px 0}.gn.warn{color:var(--red-ink)}.gn:empty{display:none}
+.none{display:none;text-align:center;color:var(--faint);font-size:13px;padding:32px 0}.none.show{display:block}
+.card{position:relative;background:linear-gradient(var(--surface-2),var(--lum-card) 20px,var(--lum-0) 46px),var(--surface);border:1px solid var(--line);box-shadow:var(--rim),0 8px 24px rgba(20,40,60,.06);border-radius:var(--r-card);overflow:hidden}
+/* the fine light line under the top rim */
+.card::after{content:"";position:absolute;left:14%;right:14%;top:1px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--core) 30%,var(--core) 70%,transparent)}
+.row{min-height:44px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative}
+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--tint-2)}
+.row.first::before{display:none}
+.row.hide,.row.nomatch{display:none}
+.row .l{flex:1;min-width:0;font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .v{flex:none;min-width:40px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:var(--dim)}
+.row .e{flex:none;font-size:11px;color:var(--faint)}
+.row.act{cursor:pointer;transition:background .16s}.row.act:hover{background:var(--tint)}
+.row .chev{flex:none;color:var(--faint);display:grid}
+.row .note{flex:none;font-size:12px;color:var(--dim)}
+.row.danger .l{color:var(--red-ink)}
+
+/* switch: soft rounded rectangle, soft square knob, the accent pastel when on */
+.tg{flex:none;width:40px;height:22px;padding:0;border:1px solid var(--line-strong);border-radius:9px;background:var(--tint-2);position:relative;cursor:pointer;transition:background .2s var(--ease),border-color .2s var(--ease)}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:6px;background:var(--faint);transition:transform var(--t) var(--ease),background .2s var(--ease),box-shadow .2s var(--ease)}
+.tg.on{background:linear-gradient(90deg,color-mix(in srgb,var(--clay) 30%,transparent),color-mix(in srgb,var(--gold) 60%,transparent));border-color:color-mix(in srgb,var(--clay) 85%,transparent)}
+.tg.on::after{transform:translateX(18px);background:var(--ice);box-shadow:0 0 0 1px rgba(255,255,255,.85),0 1px 3px rgba(20,40,60,.20)}
+/* segmented */
+.seg{flex:none;display:flex;height:30px;padding:2px;gap:2px;background:var(--tint);border:1px solid var(--line);border-radius:var(--r-ctl)}
+.seg button{border:0;background:transparent;color:var(--dim);font-size:13px;padding:0 10px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:background .16s,color .16s,box-shadow .16s}
+.seg button.sel{background:var(--panel);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--clay) 70%,transparent);color:var(--text)}
+/* slider: thin chrome track, small rounded-square thumb */
+.opt input[type=range]{flex:none;width:128px;height:22px;margin:0;background:transparent;-webkit-appearance:none;cursor:pointer;border-radius:6px}
+.opt input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--ice),var(--ice)) 0/var(--p,50%) 100% no-repeat,linear-gradient(var(--line-strong),var(--line-strong))}
+.opt input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5.5px;border-radius:5px;background:linear-gradient(var(--panel),var(--cream));border:1px solid color-mix(in srgb,var(--clay) 55%,var(--dim));box-shadow:0 1px 3px rgba(20,40,60,.16)}
+/* select */
+.dd{flex:none;display:flex;align-items:center;gap:6px;height:30px;max-width:190px;padding:0 8px 0 12px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface-2);color:var(--text);font-size:13px;cursor:pointer}
+.dd span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dd svg{flex:none;color:var(--faint)}
+.menu{position:fixed;z-index:40;min-width:168px;max-width:300px;max-height:60vh;overflow-y:auto;padding:4px;background:var(--pop);backdrop-filter:blur(18px) saturate(140%);border:1px solid var(--line-strong);border-radius:var(--r-card);box-shadow:var(--rim),var(--shadow-pop);animation:optIn var(--t) var(--ease)}
+@keyframes optIn{from{opacity:0;transform:translateY(8px) scale(.96)}}
+.menu div{height:34px;display:flex;align-items:center;gap:8px;padding:0 12px 0 8px;border-radius:10px;cursor:pointer;font-size:13px;white-space:nowrap}
+.menu div span{overflow:hidden;text-overflow:ellipsis}
+.menu div:hover,.menu div.kb{background:var(--surface-2)}
+.menu div i{flex:none;width:14px;height:14px;color:var(--ice);display:grid}
+.txt{flex:none;width:128px;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface-2);color:var(--text);font-size:13px;text-align:right;outline:0}
+.keyrec{flex:none;min-width:96px;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface-2);color:var(--text);font:12px "Cascadia Mono",Consolas,monospace;cursor:pointer;text-align:center;white-space:nowrap}
+.keyrec.unset{color:var(--faint)}
+.keyrec.rec{border-color:var(--ice);color:var(--clay-ink)}
+.shake{animation:optShk .3s}@keyframes optShk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.bigbtn{display:block;width:100%;height:40px;margin-top:24px;border:1px solid var(--line-strong);border-radius:var(--r-ctl);background:var(--gloss),var(--surface-2);box-shadow:var(--rim);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;transition:background-color .16s}
+.bigbtn:hover{background-color:var(--panel)}
+.confirm{flex:none;display:flex;gap:4px}
+.confirm button{height:30px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--dim);font-size:13px;cursor:pointer}
+.confirm button:hover{background:var(--surface-2)}
+.confirm button.go{color:var(--red-ink);font-weight:600}
+/* credits */
+.row.cr{display:block;padding:10px 16px}
+.row.cr b{display:block;font:12px "Cascadia Mono",Consolas,monospace;font-weight:400;color:var(--text)}
+.row.cr small{display:block;margin-top:2px;font-size:12px;color:var(--dim);overflow-wrap:anywhere}
+.page a{color:var(--clay-ink);text-decoration:none}.page a:hover{text-decoration:underline}
+.crp{font-size:12px;color:var(--dim);margin:8px 4px 0;overflow-wrap:anywhere}
+/* focus: 1 px accent ring plus a 3 px soft glow */
+.opt :focus{outline:none}
+.opt :focus-visible{outline:1px solid var(--ice);outline-offset:1px;box-shadow:var(--focus)}
+.opt:focus-visible,.opt .page:focus-visible{outline:none;box-shadow:none}
+.opt .row.act:focus-visible{outline-offset:-2px;border-radius:12px}
+.opt .seg button.sel:focus-visible{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--clay) 70%,transparent),var(--focus)}
+#optSearch:focus,.txt:focus{border-color:var(--ice);box-shadow:var(--focus)}

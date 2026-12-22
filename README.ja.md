@@ -181,7 +181,7 @@ Anima には、VTuber のモデルで広く使われている **VRM** 形式の�
 ## ご利用の前に
 
 - 開発初期のプロジェクトで、これまで 1 台の PC で作り、使ってきました。別の PC への新規インストールはまだ確認できていません。うまくいかないときは、[Issue](https://github.com/born-lucky/claude-animus/issues) で教えてください。日本語で大丈夫です。
-- Animus の中で Anima と会話する機能と[すぐに動くコマンド](anima-commands/README.md)には、まだこのリポジトリにないプログラムが必要です。「インストール」の内容は、それがなくても動きます。
+- Animus の中で Anima と会話する機能と[すぐに動くコマンド](anima-commands/README.md)は、`hub/`（Anima のチャット頭脳、ポート 8770）で動きます。あなたの Claude Code のログインで考えるため、Anima へのメッセージごとに Claude の利用枠を少し使います（すぐに動くコマンドは使いません）。
 - 実際の声に合わせて口を動かすには、Anima に音声を送るプログラムが別に必要です。ない場合は、文章に合わせて口を動かします。くわしくは [anima-lipsync](anima-lipsync/README.md)（英語）をご覧ください。
 - クラウドのチャットにカードから返事をするには、Microsoft Edge で claude.ai にサインインしておく必要があります。
 

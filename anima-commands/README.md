@@ -1,5 +1,7 @@
 # Anima instant commands
 
+> The repo's own chat brain in [`hub/`](../hub/README.md) already includes these commands. The patch scripts below are only for an older, separately installed hub.
+
 Say or type it, and it's done in well under a second. No waiting on the AI.
 
 "Hey Anima, play Espresso on Spotify", "pause", "next song", "volume 30", "open Discord", "close Notepad",

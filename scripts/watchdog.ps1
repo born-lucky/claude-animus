@@ -32,6 +32,9 @@ while ($true) {
     if ((Test-Path $watch) -and -not (Get-Process KotoneWatch -ErrorAction SilentlyContinue)) { Start-Process $watch -WorkingDirectory $root; Log "chat reader started" }
     $pointer = Join-Path $root 'bin\ClaudePointer.exe'
     if ((Test-Path $pointer) -and -not (Get-Process ClaudePointer -ErrorAction SilentlyContinue)) { Start-Process $pointer; Log "pointer started" }
+    # Anima's chat brain (hub\hub.mjs, port 8770): the Talk chat in Animus and her instant commands. Needs Claude Code signed in.
+    $hub = Join-Path $root 'hub\hub.mjs'
+    if ((Test-Path $hub) -and -not (Up 8770)) { Start-Process -WindowStyle Hidden node "`"$hub`"" -WorkingDirectory (Join-Path $root 'hub'); Log "chat hub started"; Start-Sleep 3 }
     $pyw = Join-Path $root '.venv\Scripts\pythonw.exe'
     if ((Test-Path (Join-Path $root '.venv\Lib\site-packages\faster_whisper')) -and -not (Up 8769)) { Start-Process $pyw "`"$(Join-Path $root 'listen_server.py')`"" -WorkingDirectory $root; Log "listen server started"; Start-Sleep 5 }
     $ds = Get-Item $duckState -ErrorAction SilentlyContinue

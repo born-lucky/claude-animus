@@ -1,0 +1,12 @@
+# runtime files (per user, never commit)
+history.jsonl
+hub.log
+state.json
+notify-state.json
+pc-tools.json
+dead-cloud.json
+known.json
+known.fake.json
+fake-sessions/
+cursor-shot.png
+*.tmp

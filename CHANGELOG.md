@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.2.0 (2026-12-22)
+
+- Anima's chat brain (`hub/`): Talk in Animus, her chat panel, instant commands, "what needs me" digests of all your Claude chats, sending a message to another chat for you, and spoken updates when a chat needs you or finishes. It runs Claude Code on your own login (no API key). The watchdog starts it on port 8770.
+
 ## 1.1.1 (2026-12-22)
 
 - Fix: typing on the question card could go nowhere when a second chat asked at the same moment. New questions now join as "2 of 2", an answer never waits behind a page that is still loading, and a press that doesn't go through says why and keeps your text.

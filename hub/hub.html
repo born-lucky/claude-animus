@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Animus</title><link rel="stylesheet" href="/options.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/favicon.ico">
+<style>
+/* Aero Neo (AERONEO; _COMMON.md section 11; one family with the Animus app): frosted white glass, a thin luminous white rim, one gloss sheen, soft icy light, deep slate ink. Icy is the default accent (DIRECTOR-1: Animus tokens); mint and lavender are the blocks under it. Token names are kept (clay = accent, gold = glint, amber = glow). Every colour of the app lives in these three blocks; options.css consumes these, it never redefines them. */
+:root{
+--base:#F6FAFD;--coal:#F0F4F8;--panel:#FFFFFF;--cream:#F6FAFD;--ink:#18202B;
+--clay:#2A86B8;--ember:#1F6896;--gold:#A0CEFF;--amber:#C4E2FF;--sage:#2F9E6A;--red:#C2566B;
+--clay-ink:#1F6896;--sage-ink:#1E6B49;--red-ink:#A03A50;
+--bg:var(--base);--bg2:var(--coal);--text:var(--ink);--dim:#4A5566;--faint:#7B8696;
+--ice:var(--clay);--amethyst:var(--gold);--mint:var(--sage);--rose:var(--red);
+--surface:rgba(255,255,255,.58);--surface-2:rgba(255,255,255,.82);--pop:rgba(255,255,255,.95);
+--tint:rgba(24,32,43,.045);--tint-2:rgba(24,32,43,.08);
+--line:rgba(24,32,43,.11);--line-strong:rgba(24,32,43,.22);
+--halo:#E8F4FF;--lum:rgba(232,244,255,.40);--lum-soft:rgba(196,226,255,.62);--lum-0:rgba(232,244,255,0);--lum-card:rgba(232,244,255,.26);--core:#FFFFFF;--breath:7s;
+--mark:radial-gradient(120% 120% at 50% 38%,#FFFFFF 0,#DCEEFF 62%,#A9CFF0 100%);
+--rim:inset 0 0 0 1px rgba(255,255,255,.90),inset 0 1px 0 1px rgba(255,255,255,.55),inset 0 -1px 0 1px rgba(160,206,255,.30),inset 0 0 7px var(--lum-soft);
+--gloss:linear-gradient(rgba(255,255,255,.84),var(--lum) 30%,var(--lum-0) 64%);
+--wash:radial-gradient(70% 36% at 50% 0,rgba(255,255,255,.60),rgba(232,244,255,.30) 55%,transparent),radial-gradient(120% 70% at 50% -10%,rgba(196,226,255,.28),transparent 60%),radial-gradient(80% 60% at 100% 100%,rgba(214,232,250,.20),transparent 60%);
+--focus:0 0 0 3px rgba(42,134,184,.22);--shadow:0 2px 8px rgba(20,40,60,.10);--shadow-pop:0 18px 50px rgba(20,40,60,.18),0 2px 8px rgba(20,40,60,.08);
+--r-panel:22px;--r-card:18px;--r-ctl:12px;--ease:cubic-bezier(.22,1,.36,1);--t:240ms;
+--font:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono","Cascadia Code",Consolas,monospace;}
+/* style.accent = "mint": the soft aqua and mint pastels (Aero Neo variant A) */
+:root[data-accent="mint"]{
+--base:#F5FAFA;--coal:#EDF3F4;--cream:#F5FAFA;--clay:#2FA6A3;--ember:#1B7F86;--gold:#A6E9DA;--amber:#CFF1EC;--clay-ink:#1B7F86;
+--halo:#EEFAF8;--lum:rgba(238,250,248,.40);--lum-soft:rgba(207,241,236,.62);--lum-0:rgba(238,250,248,0);--lum-card:rgba(238,250,248,.26);
+--mark:radial-gradient(120% 120% at 50% 38%,#FFFFFF 0,#DDF3EF 62%,#A9DCD4 100%);
+--rim:inset 0 0 0 1px rgba(255,255,255,.90),inset 0 1px 0 1px rgba(255,255,255,.55),inset 0 -1px 0 1px rgba(166,233,218,.30),inset 0 0 7px var(--lum-soft);
+--wash:radial-gradient(70% 36% at 50% 0,rgba(255,255,255,.60),rgba(238,250,248,.30) 55%,transparent),radial-gradient(120% 70% at 50% -10%,rgba(190,236,228,.28),transparent 60%),radial-gradient(80% 60% at 100% 100%,rgba(222,220,250,.20),transparent 60%);
+--focus:0 0 0 3px rgba(47,166,163,.22);}
+/* style.accent = "lavender": the same look with the lavender and pearl pastels (options.js sets data-accent on <html>) */
+:root[data-accent="lavender"]{
+--base:#F8F7FC;--coal:#F1F0F8;--cream:#F8F7FC;--clay:#8683D2;--ember:#5B56A8;--gold:#CFC9F6;--amber:#E4E0FA;--clay-ink:#5B56A8;
+--halo:#F6F4FE;--lum:rgba(246,244,254,.42);--lum-soft:rgba(228,224,250,.62);--lum-0:rgba(246,244,254,0);--lum-card:rgba(246,244,254,.28);
+--mark:radial-gradient(120% 120% at 50% 38%,#FFFFFF 0,#E9E6FA 62%,#BDB8EC 100%);
+--rim:inset 0 0 0 1px rgba(255,255,255,.90),inset 0 1px 0 1px rgba(255,255,255,.55),inset 0 -1px 0 1px rgba(207,201,246,.32),inset 0 0 7px var(--lum-soft);
+--wash:radial-gradient(70% 36% at 50% 0,rgba(255,255,255,.60),rgba(246,244,254,.30) 55%,transparent),radial-gradient(120% 70% at 50% -10%,rgba(214,210,248,.28),transparent 60%),radial-gradient(80% 60% at 100% 100%,rgba(206,240,234,.18),transparent 60%);
+--focus:0 0 0 3px rgba(134,131,210,.24);}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--wash),linear-gradient(var(--bg),var(--bg2)) fixed;color:var(--text);accent-color:var(--clay);font:400 14.5px/1.55 var(--font);overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font:inherit;color:inherit}
+::selection{background:color-mix(in srgb,var(--clay) 28%,transparent)}
+*{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+
+/* utility: the glass surface */
+.glass{background:var(--gloss),var(--surface);border:1px solid var(--line);box-shadow:var(--rim);backdrop-filter:blur(18px) saturate(140%)}
+/* utility: the glint. A 2 px light streak that travels along the top rim (add .under for the bottom rim, .ice for the listening colour). */
+.glint{position:relative;overflow:hidden}
+.glint::after{content:"";position:absolute;left:0;top:0;width:40%;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--amethyst) 30%,var(--halo) 58%,var(--core) 74%,var(--halo) 86%,transparent);box-shadow:0 0 6px var(--lum-soft);animation:glint 1.4s ease-in-out infinite}
+.glint.under::after{top:auto;bottom:0}
+.glint.ice::after{background:linear-gradient(90deg,transparent,var(--ice) 40%,var(--halo) 72%,var(--core) 82%,transparent)}
+/* the breath: a cool light inside the glass that slowly rises and falls (opacity only, tiny). It rests while the window is hidden or covered, and for reduced motion. */
+.app>header{position:relative}
+.app>header::before,.bar::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 130% at 50% 0,var(--lum-soft),var(--lum-0) 70%);opacity:.75;animation:breath var(--breath) ease-in-out infinite}
+@keyframes breath{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes twinkle{0%,100%{opacity:.3;transform:scale(.7)}50%{opacity:1;transform:none}}
+.away .app>header::before,.away .bar::before,.away .av::after,html:has(.opt.open,.sheet.open) .app>header::before,html:has(.opt.open,.sheet.open) .bar::before,html:has(.opt.open,.sheet.open) .app .av::after{animation-play-state:paused}
+@keyframes glint{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes in{from{opacity:0;transform:translateY(8px) scale(.985)}}
+
+.app{display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 12px;min-height:54px;border-bottom:1px solid var(--line);background:linear-gradient(var(--surface-2),var(--surface));box-shadow:var(--rim);backdrop-filter:blur(18px) saturate(140%);-webkit-app-region:drag;flex:none}
+/* Her mark: rounded square, chrome rim. The picture sits over a silver A, which stays if the picture is missing. */
+.av{width:28px;height:28px;flex:none;border-radius:8px;position:relative;overflow:hidden;display:grid;place-items:center;background:linear-gradient(var(--panel),var(--cream));border:1px solid var(--line-strong);box-shadow:var(--rim);transition:border-color .6s,box-shadow .6s}
+.av span{font:600 16px/1 "Segoe UI Variable Display","Segoe UI",sans-serif;background:linear-gradient(var(--clay),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--mark)}
+/* one tiny four-point twinkle in the corner of her mark */
+.av::after{content:"";position:absolute;right:3px;top:3px;width:7px;height:7px;pointer-events:none;background:var(--core);clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%);opacity:.85;animation:twinkle var(--breath) ease-in-out -2.6s infinite}
+.av.think{animation:rim 2.8s ease-in-out infinite}
+@keyframes rim{50%{border-color:var(--amethyst);box-shadow:var(--rim),inset 0 0 8px var(--halo),inset 0 0 3px var(--amethyst)}}
+.who{flex:1;min-width:0}.who b{display:block;font-weight:600;font-size:14.5px;line-height:19px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{display:block;color:var(--dim);font-size:12px;line-height:16px;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small:empty{display:none}
+.ib{-webkit-app-region:no-drag;width:34px;height:34px;flex:none;border-radius:var(--r-ctl);border:1px solid transparent;background:transparent;color:var(--dim);display:grid;place-items:center;cursor:pointer;transition:background var(--t) var(--ease),color var(--t) var(--ease),border-color var(--t) var(--ease)}
+.ib:hover{background:var(--surface-2);border-color:var(--line);color:var(--text)}.ib:active{background:var(--surface)}.ib.on{color:var(--clay-ink)}
+.ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+:focus{outline:none}
+.ib:focus-visible,.mic:focus-visible,.c:focus-visible,.pill:focus-visible{outline:none;border-color:var(--ice);box-shadow:var(--focus)}
+
+/* conversation: no bubbles. She is plain text on the background, the user is a quiet glass card on the right. */
+main{flex:1;overflow-y:auto;padding:14px 16px 18px;overflow-anchor:none}
+main>*,.peek>*{max-width:760px;margin-left:auto;margin-right:auto}
+.m{margin:12px auto;word-wrap:break-word;overflow-wrap:anywhere;animation:in var(--t) var(--ease)}
+.m.old{animation:none}
+.m.me{width:fit-content;max-width:min(86%,60ch);margin-right:max(0px,calc((100% - 760px)/2));white-space:pre-wrap;padding:8px 13px 9px;border-radius:var(--r-ctl);background:var(--gloss),var(--surface);border:1px solid var(--line);border-right:1px solid var(--clay);box-shadow:var(--rim)}
+.m.kotone{padding:0 2px}
+.m.kotone>*{max-width:68ch}
+.m.sys{text-align:center;color:var(--dim);font-size:12px;margin:14px auto}
+.m.sys.ok{color:var(--sage-ink)}
+.m.wait{height:18px;animation:none}
+.m.wait i{display:block;width:72px;height:2px;margin-top:9px;border-radius:1px;background:var(--tint-2)}.m.wait i::after{width:60%}
+/* COPY-1: the copy button: beside her words, left of yours. Quiet until the pointer is near. */
+.m.me,.m.kotone{position:relative;user-select:text}
+.m.kotone{padding-right:36px}
+.cp{position:absolute;top:-3px;right:0;height:26px;min-width:26px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--clay-ink);font:600 11px/1 var(--font);cursor:pointer;opacity:.42;user-select:none;transition:opacity var(--t),background var(--t),border-color var(--t)}
+.m.me>.cp{top:4px;right:calc(100% + 5px)}
+.m:hover>.cp,.cp:focus-visible,.cp.ok{opacity:1}
+.cp:hover,.cp:focus-visible,.cp.ok{background:var(--gloss),var(--surface);border-color:var(--line-strong);box-shadow:var(--rim)}
+.cp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.cp.ok{color:var(--sage-ink)}
+/* reading typography, shared by her replies and the chat transcripts */
+.md p{margin:0 0 .7em;white-space:pre-wrap}.md>:last-child{margin-bottom:0}
+.md h3,.md h4{font-weight:600;line-height:1.3;margin:1.1em 0 .45em}.md h3{font-size:16px}.md h4{font-size:14.5px}.md>:first-child{margin-top:0}
+.md ul,.md ol{margin:0 0 .7em;padding-left:1.35em}.md li{margin:.18em 0;padding-left:.15em}.md li::marker{color:var(--faint)}
+.md li.sub{margin-left:1.2em}
+.md strong{font-weight:600}
+.md a{color:var(--clay-ink);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--clay) 35%,transparent)}.md a:hover{border-bottom-color:var(--clay-ink)}
+.md code{font:12.5px/1.4 var(--mono);background:var(--tint);border:1px solid var(--tint-2);border-radius:5px;padding:1px 5px}
+.md pre{margin:.2em 0 .9em;padding:10px 12px;border-radius:var(--r-ctl);background:var(--surface-2);border:1px solid var(--line);box-shadow:var(--rim);overflow-x:auto;max-width:100%}
+.md pre code{background:none;border:0;padding:0;font-size:12.5px;line-height:1.5;white-space:pre}
+.md pre[data-lang]::before{content:attr(data-lang);display:block;font:600 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--clay-ink);margin-bottom:6px}
+.md blockquote{margin:0 0 .7em;padding:1px 0 1px 12px;border-left:2px solid var(--line-strong);color:var(--dim)}
+.md hr{border:0;height:1px;background:var(--line);margin:1em 0}
+.md table{border-collapse:collapse;margin:.2em 0 .9em;font-size:13px;display:block;overflow-x:auto;max-width:100%}
+.md th,.md td{border:1px solid var(--line);padding:4px 9px;text-align:left;white-space:pre-wrap}.md th{font-weight:600;background:var(--surface)}
+.chip{display:inline-block;font:600 10.5px/16px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--clay-ink);background:color-mix(in srgb,var(--clay) 10%,transparent);border:1px solid color-mix(in srgb,var(--clay) 40%,transparent);border-radius:6px;padding:1px 7px;margin:4px 0}
+.chip b{font-weight:600;color:var(--text)}
+
+/* sent feedback under a message */
+.st{margin:-7px max(4px,calc((100% - 760px)/2 + 4px)) 10px auto;width:max-content;max-width:86%;font-size:11.5px;line-height:16px;color:var(--dim);display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:in .2s var(--ease);transition:color .6s,opacity .6s}
+.st svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.st.sending span{padding-bottom:3px}
+.st.sent{color:var(--sage-ink)}.st.sent svg path{stroke-dasharray:16;stroke-dashoffset:16;animation:draw .35s .05s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.st.sent.rest{color:var(--faint)}.st.old svg path{animation:none;stroke-dashoffset:0}
+.st.fail{color:var(--red-ink);cursor:pointer}.st.fail u{text-underline-offset:2px}
+
+/* input bar */
+footer{padding:8px 14px 14px;flex:none}
+footer>*{max-width:760px;margin-left:auto;margin-right:auto}
+.bar{display:flex;align-items:flex-end;gap:8px;border-radius:var(--r-panel);padding:5px 5px 5px 15px;background:var(--gloss),var(--surface);border:1px solid var(--line-strong);backdrop-filter:blur(18px) saturate(140%);box-shadow:var(--rim),var(--shadow);position:relative;overflow:hidden;transition:border-color var(--t) var(--ease),box-shadow var(--t) var(--ease)}
+.bar:focus-within{border-color:var(--ice);box-shadow:var(--rim),var(--focus),var(--shadow)}
+textarea{flex:1;min-width:0;resize:none;border:0;outline:0;background:transparent;color:var(--text);font:inherit;line-height:22px;overflow-y:hidden;padding:8px 0;caret-color:var(--ice)}
+textarea::placeholder{color:var(--faint)}
+textarea.partial{color:var(--dim)}
+/* listening: Ice rim and an Ice line sweeping along the bottom rim */
+.bar.rec{border-color:var(--ice)}
+.bar.rec::after{content:"";position:absolute;left:0;bottom:0;width:40%;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--ice) 45%,var(--amber) 70%,transparent);animation:glint 1.4s ease-in-out infinite}
+.bar.rec textarea::placeholder{color:var(--clay-ink)}
+.mic{width:38px;height:38px;flex:none;border-radius:13px;cursor:pointer;display:grid;place-items:center;position:relative;color:var(--text);background:linear-gradient(var(--panel),var(--surface));border:1px solid var(--line-strong);box-shadow:var(--rim);transition:background var(--t) var(--ease),border-color var(--t) var(--ease),color var(--t) var(--ease),transform .12s var(--ease)}
+.mic:hover{border-color:var(--clay)}.mic:active{transform:scale(.96)}
+.mic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.mic svg g{display:none}.mic[data-i=mic] .gm,.mic[data-i=stop] .gs,.mic[data-i=send] .gd{display:inline}
+.mic .gs rect{fill:currentColor;stroke:none}
+.mic[data-i=send]{color:var(--panel);background:linear-gradient(var(--clay),var(--ember));border-color:var(--ember);box-shadow:inset 0 1px 0 var(--surface)}
+.mic.rec{color:var(--clay-ink);border-color:var(--ice)}
+.to{display:none;align-items:center;gap:4px;margin-bottom:7px;padding-left:4px}
+.to.show{display:flex}
+.to .chip{margin:0;max-width:calc(100% - 34px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.to button{width:24px;height:24px;border-radius:7px}.to button svg{width:13px;height:13px}
+
+/* chats sheet */
+.sheet{position:fixed;inset:0;z-index:10;background:var(--wash),color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(18px) saturate(140%);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity var(--t) var(--ease),transform var(--t) var(--ease);display:flex;flex-direction:column}
+.sheet.open{opacity:1;transform:none;pointer-events:auto}
+.sheet header{-webkit-app-region:no-drag}
+.list{flex:1;overflow-y:auto;padding:6px 12px 18px}
+.list>*{max-width:760px;margin-left:auto;margin-right:auto}
+.c{display:block;width:100%;text-align:left;padding:10px 13px 11px;margin-top:6px;border-radius:var(--r-card);cursor:pointer;position:relative;overflow:hidden;background:var(--gloss),var(--surface);border:1px solid var(--line);box-shadow:var(--rim);transition:background var(--t) var(--ease),border-color var(--t) var(--ease)}
+.c:hover{background:var(--gloss),var(--surface-2);border-color:var(--line-strong)}
+.c b{font-weight:600;font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c small{color:var(--dim);font-size:12.5px;line-height:18px;display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c .ct{display:flex;align-items:baseline;gap:10px}.c .ct b{flex:1;min-width:0}
+.c time{flex:none;color:var(--faint);font:11px var(--mono);text-transform:uppercase}
+/* a chat that needs you: rose hairline */
+.c.needs{border-left:2px solid var(--rose);padding-left:12px}
+.c.needs small{color:var(--text);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.c.work{border-left:2px solid var(--mint);padding-left:12px}
+.c.nolink b{color:var(--dim)}
+.c.more{text-align:center;color:var(--dim);font-size:13px;margin-top:12px;background:none;border-color:transparent;box-shadow:none}
+.c.more:hover{color:var(--text);background:var(--surface);border-color:var(--line)}
+.sec{display:flex;align-items:center;gap:8px;padding:16px 4px 2px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.sec:first-child{padding-top:6px}
+.sec span{color:var(--faint);letter-spacing:0}
+.sec.rose{color:var(--red-ink)}
+.peek{flex:1;overflow-y:auto;padding:12px 16px 12px}
+.peek.enter{animation:peekin var(--t) var(--ease)}
+.list.enter{animation:listin var(--t) var(--ease)}
+@keyframes peekin{from{opacity:0;transform:translateY(8px) scale(.96)}}
+@keyframes listin{from{opacity:0;transform:translateX(-10px)}}
+.peek .m{animation:none}.peek .m.new{animation:in var(--t) var(--ease)}
+#peekFoot{display:flex;justify-content:center;padding-top:6px}
+.pill{-webkit-app-region:no-drag;height:36px;padding:0 16px;border-radius:var(--r-ctl);cursor:pointer;font-size:13px;font-weight:600;color:var(--text);background:var(--gloss),var(--surface-2);border:1px solid var(--line-strong);box-shadow:var(--rim);transition:border-color var(--t) var(--ease),box-shadow var(--t) var(--ease)}
+.pill:hover{border-color:var(--clay)}
+[hidden]{display:none!important}
+@media (max-width:400px){main{padding:12px 12px 14px}footer{padding:8px 10px 12px}.m.me{max-width:90%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.glint::after,.bar.rec::after{display:none}.app>header::before,.bar::before,.av::after{animation:none!important}}
+</style>
+<script>(()=>{const r=document.documentElement,f=()=>r.classList.toggle('away',document.hidden);document.addEventListener('visibilitychange',f);f()})()</script></head>
+<body><div class="app">
+<header id="top" class="under">
+  <div class="av" id="av"><span>A</span><img id="avImg" src="/anima.png" alt=""></div>
+  <div class="who"><b id="whoName">Animus</b><small id="status"></small></div>
+  <button class="ib" id="chatsBtn" title="Chats" aria-label="Chats"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></svg></button>
+  <span id="spk" hidden><i id="w1"></i><i id="w2"></i></span>
+  <button class="ib" id="optBtn" title="Options" aria-label="Options"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><rect x="13" y="4.5" width="4" height="5" rx="1.5"/><rect x="7" y="14.5" width="4" height="5" rx="1.5"/></svg></button>
+</header>
+<main id="log"></main>
+<footer>
+  <div class="to" id="to"><span class="chip">To <b id="toName"></b></span><button class="ib" id="toX" title="Clear" aria-label="Clear"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="bar" id="bar"><textarea id="in" rows="1" placeholder="Talk to Anima" aria-label="Message"></textarea>
+  <button class="mic" id="mic" data-i="mic" aria-label="Talk or send"><svg viewBox="0 0 24 24" id="micIcon"><g class="gm"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></g><g class="gs"><rect x="7" y="7" width="10" height="10" rx="2.5"/></g><g class="gd"><path d="M12 19V5M6 11l6-6 6 6"/></g></svg></button></div>
+</footer>
+</div>
+<div class="sheet" id="sheet">
+  <header>
+  <button class="ib" id="sheetBack" title="Back" aria-label="Back" style="display:none"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="who"><b id="sheetTitle">Your chats</b><small id="sheetSub"></small></div>
+  <button class="ib" id="sheetX" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="list" id="list"></div>
+  <div class="peek md" id="peek" style="display:none"></div>
+  <footer id="peekFoot" style="display:none"><button class="pill" id="useChat">Message this chat</button></footer>
+</div>
+<script src="/hub.js"></script><script src="/options.js"></script>
+</body></html>
