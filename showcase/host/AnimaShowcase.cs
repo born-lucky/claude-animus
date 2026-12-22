@@ -354,10 +354,20 @@ class ShowcaseForm : Form {
 
   void Post(string m) { try { if (web.CoreWebView2 != null) web.CoreWebView2.PostWebMessageAsString(m); } catch { } }
 
+  // Some graphics drivers (virtual machines, remote desktop, old PCs) keep crashing the drawing part, which leaves a white window.
+  // Then Animus starts itself once more and draws without the graphics card from then on. Delete the file to try the card again.
+  public static bool StartAgain; public static bool AgainOpen;
+  string SoftFile { get { return Path.Combine(dataDir, "no-graphics-card.txt"); } }
+  bool DrawWithoutCard() {
+    if (File.Exists(SoftFile)) return false;
+    try { File.WriteAllText(SoftFile, "The graphics card kept failing on " + DateTime.Now + ". Delete this file to try it again."); } catch { return false; }
+    Log("the graphics part failed 3 times, starting again without the graphics card"); StartAgain = true; AgainOpen = !peekMode; Application.Exit(); return true;
+  }
+
   async void Init() {
     try {
       Directory.CreateDirectory(dataDir);
-      CoreWebView2EnvironmentOptions opt = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
+      CoreWebView2EnvironmentOptions opt = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required" + (File.Exists(SoftFile) ? " --disable-gpu" : ""));
       CoreWebView2Environment env = await CoreWebView2Environment.CreateAsync(null, dataDir, opt);
       await web.EnsureCoreWebView2Async(env);
       CoreWebView2 core = web.CoreWebView2;
@@ -377,13 +387,22 @@ class ShowcaseForm : Form {
         }
         else { navTries = 0; Post(glassOn ? "glass:on" : "glass:off"); if (full) Post("full:1"); if (!startClosed) { startClosed = true; if (peekMode && !hiddenMin) HideAll(); } }   // first load: closed, on the taskbar
       };
-      core.ProcessFailed += delegate {                                            // reload, at most 3 times a minute
+      core.ProcessFailed += delegate(object s, CoreWebView2ProcessFailedEventArgs f) {                                            // reload, at most 3 times a minute
         DateTime now = DateTime.UtcNow; crashes.RemoveAll(delegate(DateTime d) { return (now - d).TotalSeconds > 60; });
+        if (crashes.Count >= 2 && f.ProcessFailedKind == CoreWebView2ProcessFailedKind.GpuProcessExited && DrawWithoutCard()) return;
         if (crashes.Count >= 3) { Log("webview process failed, not reloading (3 in a minute)"); return; }
         crashes.Add(now); Log("webview process failed, reloading"); try { core.Reload(); } catch { }
       };
       core.Navigate(url);
-    } catch (Exception ex) { Log("init failed: " + ex.Message); Environment.Exit(2); }
+    } catch (Exception ex) {
+      Log("init failed: " + ex.Message);
+      // No WebView2 on this PC: show the same page in an Edge app window, or the normal browser, instead of nothing. Not at sign-in, when Animus only waits.
+      if (url.IndexOf("#open=") > 0) {
+        try { System.Diagnostics.Process.Start("msedge.exe", "--app=" + url); Log("opened in Edge instead"); }
+        catch { try { System.Diagnostics.Process.Start(url); Log("opened in the browser instead"); } catch (Exception e2) { Log("could not open a browser: " + e2.Message); } }
+      }
+      Environment.Exit(2);
+    }
   }
 
   void OnMessage(object s, CoreWebView2WebMessageReceivedEventArgs a) {
@@ -455,6 +474,11 @@ static class Program {
       if (sectionIndex > 0 && url.IndexOf('#') < 0) url += "#open=" + ShowcaseForm.Sections[sectionIndex];
       Application.EnableVisualStyles();
       Application.Run(new ShowcaseForm(url, monitor, tint, glass, sectionIndex > 0));
+    }
+    if (ShowcaseForm.StartAgain) {
+      string line = ""; foreach (string a in args) line += "\"" + a + "\" ";
+      if (ShowcaseForm.AgainOpen && sectionIndex <= 0) line += "--section=feed";
+      try { System.Diagnostics.Process.Start(Application.ExecutablePath, line.Trim()); } catch { }
     }
     return 0;
   }

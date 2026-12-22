@@ -95,7 +95,7 @@ This release is what runs on the developer's PC, packaged for everyone. Some par
 - **Works out of the box:** reading Claude Code replies aloud (Kokoro voice), talking back by voice or keyboard, the glass chat box, the avatar app with your own VRM avatar, dances, Claude Cursor, the sit-rep and question cards, Animus (feed, changes, history, settings), game mode, the self-repair doctor.
 - **Needs extra setup:** lip sync from the real voice needs a voice program that sends its audio to Anima (see `anima-lipsync/`); without one she mimes from the text. Answering cloud chats from the card needs Microsoft Edge signed in to claude.ai.
 - **Anima's chat brain** (`hub/`, port 8770) is included, so Talk in Animus and her instant commands work. She thinks with Claude Code on your own login, so each message to her uses a little of your Claude usage (instant commands use none). Voice and hearing are English only.
-- **Not tested yet:** a full install on a fresh PC, and the chat brain on a PC other than the developer's. If something fails, paste the error into Claude Code; [`CLAUDE.md`](CLAUDE.md) tells it how to fix the common problems.
+- **Tested:** a full install on a clean Windows (Windows Sandbox) and an update from 1.2.0. **Not tested yet:** the chat brain on a PC other than the developer's. If something fails, paste the error into Claude Code; [`CLAUDE.md`](CLAUDE.md) tells it how to fix the common problems.
 
 ## Your own Anima
 
@@ -198,7 +198,7 @@ If you'd rather not run `install.ps1`, here is what it does:
    & $csc /target:winexe /out:bin\Duck.exe native\Duck.cs
    & $csc /target:winexe /out:bin\AnimaSpot.exe /r:System.Windows.Forms.dll native\AnimaSpot.cs
    ```
-5. Start `scripts\start-watchdog.vbs`. To start it at login, put a shortcut to it in `shell:startup`.
+5. Compile `native\AnimaStart.cs` to `bin\AnimaStart.exe` the same way and run `bin\AnimaStart.exe watchdog`. To start it at login, put a shortcut to that (with the argument `watchdog`) in `shell:startup`.
 6. Add the hooks with `node tools\hook-setup.mjs install`. It backs up `%USERPROFILE%\.claude\settings.json` first and adds `claude-hook.mjs` on Stop, PostToolUse, PermissionRequest and UserPromptSubmit, and `scripts\bringup.ps1` on PermissionRequest and Notification. Open chats need a restart to load them.
 ## Customization
 

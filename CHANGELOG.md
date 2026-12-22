@@ -9,6 +9,10 @@
 - Updating: running the new installer stops an older install (in this folder or another one), removes its old shortcuts and switches it over. It only stops programs that run from those folders.
 - The installer installs Node.js and Python with winget when they are missing, instead of stopping.
 - Start menu "Anima" starts everything again; one watchdog runs at a time. Reading every chat aloud stays off unless you turn it on.
+- Fresh Windows installs now work end to end (tested in a clean Windows Sandbox, and updating from 1.2.0): the installer finds Python under Windows PowerShell, uses winget's own source, unpacks Electron itself when its npm step stops early, adds the Visual C++ runtime to the voice packages when Windows lacks it, and starts everything with `bin\AnimaStart.exe` instead of VBScript (which new Windows may not have).
+- Anima is drawn even where 3D fails at first (virtual machines, remote desktop, old drivers): the avatar app tries the next drawing method and remembers the one that works (`avatar-graphics.json`). The Animus window opens in Edge when WebView2 is missing.
+- The microphone is off until you turn listening on, the glass box reads its settings from the install folder, the avatar app's test hook only works in test mode, and calendar sync is off until you turn it on.
+- Uninstall stops everything that runs from its folder and removes Animus too.
 - New `native/AnimaSpot.cs` marks where the glass box stands; `avatar-app/glass-box/` is gone (the root files are the current ones).
 
 ## 1.2.0 (2026-12-22)

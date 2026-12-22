@@ -1,7 +1,7 @@
 # Claude Animus watchdog: keeps the bridge (:8765), voice server (:8766), KotoneStage (:8768), the pointer (:8767),
 # the chat brain (:8770), the listening server (:8769, only when its packages are installed) and, with anima.on,
 # Anima's avatar app and the Anima spot alive. One copy runs at a time (the Start menu "Anima" shortcut starts it too).
-# Started hidden at login by scripts\start-watchdog.vbs. Log: logs\watchdog.log
+# Started hidden at login by bin\AnimaStart.exe watchdog. Log: logs\watchdog.log
 $root = Split-Path -Parent $PSScriptRoot
 $logs = Join-Path $root 'logs'; New-Item -ItemType Directory -Force $logs | Out-Null
 $log = Join-Path $logs 'watchdog.log'
@@ -10,7 +10,7 @@ function Log($m){ "$(Get-Date -f 'yyyy-MM-dd HH:mm:ss') $m" | Add-Content $log }
 function Up($port){ [bool](Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) }
 function RestartBridge($why){
   Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*bridge.mjs*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-  Start-Sleep 1; Start-Process wscript.exe "`"$PSScriptRoot\start-bridge.vbs`""; Log "bridge restarted: $why"; Start-Sleep 10
+  Start-Sleep 1; Start-Process "$root\bin\AnimaStart.exe" 'bridge'; Log "bridge restarted: $why"; Start-Sleep 10
 }
 $one = New-Object System.Threading.Mutex($false, 'Local\ClaudeAnimusWatchdog'); if (-not $one.WaitOne(0)) { exit }   # already running
 $animaOn = { Test-Path (Join-Path $root 'anima.on') }
@@ -30,7 +30,7 @@ while ($true) {
       $st = $null; try { $st = Invoke-RestMethod http://127.0.0.1:8765/status -TimeoutSec 3 } catch {}
       if ($st -and -not $st.airi) { if (-not $airiFalseSince) { $airiFalseSince = Get-Date } elseif (((Get-Date) - $airiFalseSince).TotalSeconds -gt 45) { RestartBridge "bridge lost AIRI link"; $airiFalseSince = $null } } else { $airiFalseSince = $null }
     }
-    if (-not (Up 8766)) { Start-Process wscript.exe "`"$PSScriptRoot\start-voice.vbs`""; Log "voice server started"; Start-Sleep 20 }
+    if (-not (Up 8766)) { Start-Process "$root\bin\AnimaStart.exe" 'voice'; Log "voice server started"; Start-Sleep 20 }
     if (& $animaOn) {
       # Anima's own avatar app speaks the lines and stands on the glass box; the Anima spot gives the box its place.
       $spot = Join-Path $root 'bin\AnimaSpot.exe'

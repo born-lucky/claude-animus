@@ -10,7 +10,29 @@ $ErrorActionPreference = 'Stop'
 $d = $PSScriptRoot
 "Animus -> $d"
 
-# 1. WebView2 SDK dlls (the runtime itself ships with Windows 10/11 + Edge)
+# 0. The WebView2 runtime draws the Animus window. Most Windows 10/11 PCs have it; a very clean one may not.
+$wvId = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+function Test-WebView2 {
+  foreach ($k in "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\$wvId", "HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients\$wvId", "HKCU:\Software\Microsoft\EdgeUpdate\Clients\$wvId") {
+    $v = (Get-ItemProperty $k -ErrorAction SilentlyContinue).pv; if (-not $v -or $v -eq '0.0.0.0') { continue }
+    # the list can name a runtime whose files are gone, so look for the program itself
+    foreach ($b in ${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:LOCALAPPDATA) { if (Test-Path "$b\Microsoft\EdgeWebView\Application\$v\msedgewebview2.exe") { return $true } }
+  }
+  return $false
+}
+if (-not (Test-WebView2)) {
+  "adding Microsoft's WebView2 runtime (the Animus window needs it; this can take a minute or two)"
+  $setup = Join-Path $env:TEMP 'MicrosoftEdgeWebview2Setup.exe'
+  try {
+    Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $setup -UseBasicParsing
+    $sig = Get-AuthenticodeSignature $setup
+    if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw 'the download is not signed by Microsoft' }
+    Start-Process $setup '/silent /install' -Wait
+  } catch { "could not add it: $($_.Exception.Message)" }
+  if (Test-WebView2) { 'WebView2 runtime added' } else { 'It could not be added, so Animus will open in an Edge window instead. To get its own window: https://developer.microsoft.com/microsoft-edge/webview2' }
+}
+
+# 1. WebView2 SDK dlls
 $lib = "$d\host\lib"; New-Item -ItemType Directory -Force $lib | Out-Null
 if (-not (Test-Path "$lib\Microsoft.Web.WebView2.WinForms.dll")) {
   "fetching the WebView2 SDK from nuget.org"
@@ -39,9 +61,12 @@ if (-not $NoHook) {
     $entry = [pscustomobject]@{ matcher = 'Write|Bash'; hooks = @([pscustomobject]@{ type = 'command'; command = $cmd; timeout = 5; async = $true }) }
     $s.hooks.PostToolUse = @($s.hooks.PostToolUse) + $entry
     New-Item -ItemType Directory -Force (Split-Path $sf) | Out-Null
-    $s | ConvertTo-Json -Depth 20 | Set-Content $sf -Encoding UTF8
+    [IO.File]::WriteAllText($sf, ($s | ConvertTo-Json -Depth 20), (New-Object Text.UTF8Encoding $false))   # no hidden mark (BOM) at the start: strict programs refuse it
     "Claude Code hook added (backup: settings.json.before-showcase.bak)"
-  } else { "Claude Code hook already there" }
+  } else {
+    if ([IO.File]::ReadAllBytes($sf)[0] -eq 0xEF) { [IO.File]::WriteAllText($sf, $raw, (New-Object Text.UTF8Encoding $false)) }   # versions up to 1.2.0 left a hidden mark (BOM) here
+    "Claude Code hook already there"
+  }
 }
 
 # 4. shortcuts
