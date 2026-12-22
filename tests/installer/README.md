@@ -23,11 +23,11 @@ From a script: `powershell -File start.ps1 -Mode auto -Zip <file>`. Exit code 0 
 | update | From 1.2.0 with AIRI open, into a new folder: settings kept, only the new version runs. |
 | over | From 1.2.0, unzipped over the same folder. |
 
-It does not start while a game is running, and stops if one starts. It needs 7 GB free on drive C while it runs.
+It does not start while a game is running, and stops if one starts. It needs 4.5 GB free on drive C while it runs.
 `private-words.txt` (optional, never share it) lists names that must not be in a download, one per line.
 
 ## Set it up with Claude Code
-Needs Windows 11 Pro, Node.js 20 or newer and about 7 GB free on drive C. Paste this into Claude Code:
+Needs Windows 11 Pro, Node.js 20 or newer and about 5 GB free on drive C. Paste this into Claude Code:
 
 > Set up the installer test in this folder. Check that Windows Sandbox is turned on; if it is not, tell me which Windows
 > feature to turn on and that the PC must restart, and wait for me. Then run `node static/selftest.mjs` and

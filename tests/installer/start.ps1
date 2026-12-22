@@ -34,7 +34,7 @@ function Assert-Signed($file, $who) { $s = Get-AuthenticodeSignature $file; if (
 if (Test-Game) { Stop-With 'A game is running, so nothing was started. Try again after the game.' }
 if (-not (Test-Path "$env:WINDIR\System32\WindowsSandbox.exe")) { Stop-With 'Windows Sandbox is not turned on. Turn it on in "Turn Windows features on or off" (needs a restart).' }
 if (Get-SandboxProcs | Where-Object Name -ne 'WindowsSandboxServer') { Stop-With 'A test Windows is already open. Close its window first, then start this again.' }
-if ((Get-PSDrive C).Free -lt 7GB) { Stop-With "Drive C has only $([math]::Round((Get-PSDrive C).Free / 1GB, 1)) GB free. The test needs 7 GB while it runs, and gives it back afterwards." }
+if ((Get-PSDrive C).Free -lt 4.5GB) { Stop-With "Drive C has only $([math]::Round((Get-PSDrive C).Free / 1GB, 1)) GB free. The test needs 4.5 GB while it runs, and gives it back afterwards." }
 $freeMB = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1KB
 if ($freeMB -lt $MemoryMB + 1500) { $MemoryMB = 4096 }
 if ($freeMB -lt 5500) { Stop-With 'Not enough free memory for a test Windows right now. Close some programs and try again.' }
@@ -62,11 +62,12 @@ if ($Mode -eq 'auto') {
 
 $RunDir = "$Kit\runs\$(Get-Date -f 'yyyyMMdd-HHmmss')-$ver-$Mode"; New-Item -ItemType Directory -Force $RunDir | Out-Null
 
-# The window first, then the helper behind it: ending both at once can leave the test Windows running unseen until the next restart.
+# Only the window is ended. The helper behind it then stops the test Windows, erases its disk (about 1 GB) and closes by itself;
+# ending the helper too early leaves both behind.
 function Stop-Sandbox($since) {
   $mine = @(Get-SandboxProcs | Where-Object { $_.StartTime -gt $since })
   $mine | Where-Object Name -ne 'WindowsSandboxServer' | Stop-Process -Force -ErrorAction SilentlyContinue
-  for ($i = 0; $i -lt 15 -and (Get-Process vmmemWindowsSandbox -ErrorAction SilentlyContinue); $i++) { Start-Sleep 2 }
+  for ($i = 0; $i -lt 30 -and (Get-Process WindowsSandboxServer -ErrorAction SilentlyContinue); $i++) { Start-Sleep 2 }
   $mine | Stop-Process -Force -ErrorAction SilentlyContinue
 }
 function Start-Sandbox([string]$name) {
