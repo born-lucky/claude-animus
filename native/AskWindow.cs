@@ -7,7 +7,8 @@
 using System; using System.Collections.Generic; using System.Diagnostics; using System.IO; using System.Linq; using System.Net; using System.Runtime.InteropServices; using System.Text; using System.Text.RegularExpressions; using System.Threading; using System.Windows.Automation;
 
 public class AskItem {
-  public string Url = "", Chat = "", Project = "", Text = "", Question = "", Err = "", Context = "", Head = "", Plain = "";   // Head + Plain = the same thing explained by AskExplain
+  public string Url = "", Chat = "", Project = "", Text = "", Question = "", Err = "", Context = "", Head = "", Plain = "", Need = "", Open = "";   // Need = the request it came with, Open = how "Open the chat" gets there
+    // Head + Plain = the same thing explained by AskExplain
   public List<string> Options = new List<string>(); public bool Card;   // Card = a decision card whose own buttons are the options
   public string Where { get { return Project.Length > 0 && Project != Chat ? Chat + "  \u00b7  " + Project : Chat; } }
 }
@@ -25,7 +26,8 @@ public static class AskWindow {
   [StructLayout(LayoutKind.Sequential)] struct LII { public uint cb, t; } [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref LII p);
   static uint IdleMs(){ var l = new LII { cb = 8 }; GetLastInputInfo(ref l); return (uint)Environment.TickCount - l.t; }
 
-  static readonly object gate = new object(); static IntPtr win = IntPtr.Zero; static DateTime used = DateTime.MinValue; static Timer reaper;
+  static readonly object gate = new object(); static int sending;   // a press waits for nothing: reads step aside while sending > 0
+  static IntPtr win = IntPtr.Zero; static DateTime used = DateTime.MinValue; static Timer reaper;
   static readonly Dictionary<string, string> urls = new Dictionary<string, string>();   // chat or project name -> address
   static string HandleFile { get { return Path.Combine(Path.GetTempPath(), "animus-askwindow.txt"); } }
 
@@ -94,7 +96,7 @@ public static class AskWindow {
       if (box == null) { if (ed && rx.IsMatch(n)) box = e; continue; } if (ed || n.StartsWith("Model:")) break; if (n == "Send") send = e; if (n == "Stop") working = true; } }
 
   // ---- reading ----
-  static readonly Regex Noise = new Regex(@"^(\uFFFC|just now|\d+ ?(s|m|h|d|sec|min|hr)s? ago|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, .*\d{4}.*|([A-Z][a-z]{2} \d+, )?\d{1,2}:\d\d [AP]M|Show more|Unread|[A-Za-z]|\d+:\d\d|Seek|Playback speed: .*|Volume: \d+%|(View image|Download|Play) \S+\.\w{2,5}|\S+\.(wav|mp3|png|jpg))$");
+  static readonly Regex Noise = new Regex(@"^(\uFFFC|just now|\d+ ?(s|m|h|d|sec|min|hr)s? ago|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, .*\d{4}.*|([A-Z][a-z]{2} \d+, )?\d{1,2}:\d\d [AP]M|Show more|Unread|Claude responded:?|Show message actions.*|Or just reply in chat\.|[A-Za-z]|\d+:\d\d|Seek|Playback speed: .*|Volume: \d+%|(View image|Download|Play) \S+\.\w{2,5}|\S+\.(wav|mp3|png|jpg))$");
   static readonly Regex NotOption = new Regex(@"^(Show |Copy|Retry|Edit|Share|More|Like|Dislike|Good|Bad|Open|View|Expand|Collapse|Add |Reply|React|Pin|Unpin|Bookmark|Save|Download|Play|Pause|Mute|Volume|Stop|Read aloud|From |Sent to |Forwarded|Dismiss|Skip$|\d+ (messages|threads?))|reactions: \d+$|\.(png|jpe?g|gif|md|txt|pdf|html|wav|mp3|mp4|zip)$", RegexOptions.IgnoreCase);
   static readonly Regex YesNo = new Regex(@"^(do|does|did|should|shall|can|could|would|will|is|are|want|may|ok|okay|go ahead|ready)\b(?!.*\bor\b)", RegexOptions.IgnoreCase);
   static string TextOf(AutomationElement m){ object o; var d = Doc(); if (d == null || !d.TryGetCurrentPattern(TextPattern.Pattern, out o)) return ""; return ((TextPattern)o).RangeFromChild(m).GetText(12000) ?? ""; }
@@ -116,32 +118,40 @@ public static class AskWindow {
         var sug = u.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Suggested next actions")); if (sug != null) next.AddRange(Of(sug, ControlType.Button).Select(b => Name(b).Trim()).Where(x => x.Length > 0 && x.Length <= 80)); }
       if (skip) flush(); else { if (first == null) first = u; last = u; } }
     flush(); return Regex.Replace(Tidy(sb.ToString()), @"(?<![.!?:;\u201D""])\n(?=[a-z,.;)])", m2 => " ").Replace(" ,", ",").Replace(" .", "."); }   // a link in the middle of a sentence splits it into lines
+  static bool FromUser(string raw){ return raw.StartsWith("You said:") || raw.StartsWith("You\n") || raw.StartsWith("You\r"); }
+  static List<string> Choices(AutomationElement m){ return Of(m, ControlType.Button, ControlType.RadioButton).Where(b => b.Current.IsEnabled).Select(b => Name(b).Trim()).Where(n => n.Length > 0 && n.Length <= 300 && !NotOption.IsMatch(n)).Distinct().ToList(); }
   // Newest message first: Claude's words or a card with choices is the question; the user's own message means nothing waits.
   static bool ReadPage(AskItem it, out string why){
     why = ""; var feed = Feed(); if (feed == null) { why = "the chat's messages are not there"; return false; }
     var msgs = Of(feed, ControlType.Group).Where(g => Regex.IsMatch(Name(g), @"^Message \d+$")).ToList(); if (msgs.Count == 0) { why = "the chat has no messages"; return false; }
-    for (int i = msgs.Count - 1; i >= 0 && i >= msgs.Count - 12; i--) {
+    int cardAt = -1; for (int i = msgs.Count - 1; i >= 0 && i >= msgs.Count - 12; i--) { string r = TextOf(msgs[i]).TrimStart(); if (FromUser(r)) break; if (r.Length > 0 && !r.StartsWith("Claude responded:") && Choices(msgs[i]).Count >= 2 && Choices(msgs[i]).Count <= 6) { cardAt = i; break; } }   // an open decision card is the question, even when Claude wrote more after it
+    for (int i = cardAt >= 0 ? cardAt : msgs.Count - 1; i >= 0 && i >= msgs.Count - 12; i--) {
       string raw = TextOf(msgs[i]).TrimStart(); if (raw.Length == 0) continue;
-      if (raw.StartsWith("You said:") || raw.StartsWith("You\n") || raw.StartsWith("You\r")) { why = "you already answered this one"; return false; }
+      if (FromUser(raw)) { why = "you already answered this one"; return false; }
       if (raw.StartsWith("Claude responded:")) { bool after; var next = new List<string>(); it.Text = Prose(msgs[i], i == msgs.Count - 1, next, out after); if (after) { why = "you already answered this one"; return false; } if (it.Text.Length == 0) { why = "I could only see its file changes, not its words"; return false; } it.Card = false; it.Options = next.Distinct().Take(4).ToList(); }
-      else { var opts = Of(msgs[i], ControlType.Button, ControlType.RadioButton).Where(b => b.Current.IsEnabled).Select(b => Name(b).Trim()).Where(n => n.Length > 0 && n.Length <= 300 && !NotOption.IsMatch(n)).Distinct().ToList();
+      else { var opts = Choices(msgs[i]);
         if (opts.Count < 2 || opts.Count > 6) continue; it.Text = Tidy(raw); it.Card = true; it.Options = opts; }
       if (it.Text.Length == 0) continue;
       var before = new StringBuilder(); for (int j = Math.Max(0, i - 6); j < i; j++) { string b4 = Tidy(TextOf(msgs[j])); if (b4.Length > 0) before.Append(b4.Length > 1200 ? b4.Substring(0, 1200) + "..." : b4).Append("\n\n"); } it.Context = before.ToString();
-      var qs = Regex.Split(it.Text, @"(?<=[.!?])\s+|\n").Select(x => x.Trim()).Where(x => x.EndsWith("?") && x.Length > 3).ToList(); it.Question = it.Card ? it.Text.Split('\n')[0] : qs.Count > 0 ? qs[qs.Count - 1] : Regex.Split(it.Text, @"(?<=[.!?])\s+|\n").Select(x => x.Trim()).LastOrDefault(x => x.Length > 8 && x.Length < 260 && Regex.IsMatch(x, @"\b(tell me|let me know|pick|choose|decide|your go-ahead|the go-ahead|say (yes|which)|reply with)\b", RegexOptions.IgnoreCase)) ?? "";
+      var qs = Regex.Split(it.Text, @"(?<=[.!?])\s+|\n").Select(x => x.Trim()).Where(x => x.EndsWith("?") && x.Length > 3).ToList(); it.Question = it.Card ? it.Text.Split('\n').FirstOrDefault(l => l.EndsWith("?")) ?? it.Text.Split('\n')[0] : qs.Count > 0 ? qs[qs.Count - 1] : Regex.Split(it.Text, @"(?<=[.!?])\s+|\n").Select(x => x.Trim()).LastOrDefault(x => x.Length > 8 && x.Length < 260 && Regex.IsMatch(x, @"\b(tell me|let me know|pick|choose|decide|your go-ahead|the go-ahead|say (yes|which)|reply with)\b", RegexOptions.IgnoreCase)) ?? "";
       string ask = it.Question; if (!it.Card && ask.Length > 0 && ask.Length < 45) { var whole = it.Text.Split('\n').LastOrDefault(l => l.Contains(ask)); if (whole != null && whole.Length <= 260) it.Question = whole.TrimStart('\u2022', '-', ' '); }   // "Tell me if it should" means nothing without the words before it
       if (!it.Card && it.Options.Count == 0 && it.Question.Length > 0 && qs.Count == 1 && YesNo.IsMatch(ask)) { it.Options.Add("Yes"); it.Options.Add("No"); }
       return true; }
     why = "I found no question in its latest messages"; return false; }
-  static AskItem ReadChat(string url, string chat, string project, int waitMs){
+  static AskItem ReadChat(string url, string chat, string project, int waitMs, bool yields = false){
     var it = new AskItem { Url = url, Chat = chat, Project = project }; string why = "";
     if (!Go(url, out why)) { it.Err = why; return it; }
-    string last = null; bool ok = Until(waitMs, () => { AutomationElement b, s; bool w; Composer(out b, out s, out w); if (b == null || w) { why = w ? "Claude is still writing there" : "the chat box is not there"; return false; }
-      var t = new AskItem(); if (!ReadPage(t, out why)) { last = null; return false; } bool same = t.Text == last; last = t.Text; if (!same) { Thread.Sleep(300); return false; }
+    string last = null; bool cut = false; bool ok = Until(waitMs, () => { if (yields && sending > 0) return cut = true; AutomationElement b, s; bool w; Composer(out b, out s, out w); if (b == null) { why = "the chat box is not there"; return false; }
+      var t = new AskItem(); if (!ReadPage(t, out why)) { last = null; return false; } if (w && !t.Card) { why = "Claude is still writing there"; last = null; return false; }   // a decision card can be answered while Claude works on
+      bool same = t.Text == last; last = t.Text; if (!same) { Thread.Sleep(300); return false; }
       it.Text = t.Text; it.Question = t.Question; it.Options = t.Options; it.Card = t.Card; it.Context = t.Context; return true; });
-    if (!ok) { it.Err = why; return it; }
+    if (cut) { it.Err = Cut; return it; } if (!ok) { it.Err = why; return it; }
     string here = Here(); if (here.StartsWith("https://claude.ai/code")) it.Url = here; used = DateTime.Now; return it; }
 
+  // Reads without standing in the way: the page is given up the moment the user presses something on the card, and read again after.
+  const string Cut = "stepped aside"; static AskItem ReadShared(string url, string chat, string project, int waitMs){
+    var sw = Stopwatch.StartNew(); while (true) { AskItem it; lock (gate) using (new FocusGuard()) it = ReadChat(url, chat, project, Math.Max(3000, waitMs - (int)sw.ElapsedMilliseconds), true);
+      if (it.Err != Cut) return it; while (sending > 0) Thread.Sleep(100); } }
   static void Learn(){ foreach (var l in Of(Root, ControlType.Hyperlink)) { string v = Val(l), n = Name(l); if (v.Contains("/code/project/chan_") && !v.Contains("thread=")) n = Regex.Replace(n, @", (Unread messages|Running|\d+ threads? waiting on you).*$", ""); else if (v.Contains("/code/session_")) n = Regex.Replace(n, @"( Awaiting input| Unread response| Unread| Working| Running| Something went wrong)*( Cloud)?$", ""); else continue; lock (urls) urls[n] = v; } }
   static string AddressOf(string name, out string why){
     why = ""; string u; lock (urls) if (urls.TryGetValue(name, out u)) return u;
@@ -162,20 +172,24 @@ public static class AskWindow {
   // Everything that waits under this name: one chat, or every waiting thread of a project. onItem is called as each one is read.
   public static void Fetch(string name, string link, Action<AskItem> onItem){
     for (int i = 0; i < 40 && IdleMs() < 1500; i++) Thread.Sleep(500);   // never start a page while the user is typing
-    lock (gate) { if (InGame()) return;
-      using (new FocusGuard()) { string why; var m = Regex.Match(link ?? "", @"(session_\w+)$");
+    { if (InGame()) return;
+      { string why = ""; var m = Regex.Match(link ?? "", @"(session_\w+)$");
         try {
-          if (m.Success) { var it = ReadChat("https://claude.ai/code/" + m.Groups[1].Value, name, "", 120000); var p = Regex.Match(Alive() ? Title(win) : "", @"^(.+) - Claude Code"); if (it.Url.Contains("/project/") && p.Success) it.Project = p.Groups[1].Value; onItem(it); return; }   // a thread may call before its message is posted: wait for it
-          string u = AddressOf(name, out why); if (u == null) { onItem(new AskItem { Chat = name, Err = why }); return; }
-          if (!u.Contains("/project/")) { onItem(ReadChat(u, name, "", 25000)); return; }
-          var w = OpenWaitingList(u, out why); if (w.Count == 0) { onItem(new AskItem { Chat = name, Err = why }); return; }
-          foreach (var t in w.Take(8)) { if (InGame()) return; onItem(ReadChat(t.Value, t.Key, name, 12000)); }
+          if (m.Success) { var it = ReadShared("https://claude.ai/code/" + m.Groups[1].Value, name, "", 120000); var p = Regex.Match(Alive() ? Title(win) : "", @"^(.+) - Claude Code"); if (it.Url.Contains("/project/") && p.Success) it.Project = p.Groups[1].Value; onItem(it); return; }   // a thread may call before its message is posted: wait for it
+          string u; lock (gate) using (new FocusGuard()) u = AddressOf(name, out why); if (u == null) { onItem(new AskItem { Chat = name, Err = why }); return; }
+          if (!u.Contains("/project/")) { onItem(ReadShared(u, name, "", 25000)); return; }
+          List<KeyValuePair<string, string>> w; lock (gate) using (new FocusGuard()) w = OpenWaitingList(u, out why); if (w.Count == 0) { onItem(new AskItem { Chat = name, Err = why }); return; }
+          foreach (var t in w.Take(8)) { if (InGame()) return; onItem(ReadShared(t.Value, t.Key, name, 12000)); }
         } catch (Exception ex) { onItem(new AskItem { Chat = name, Err = ex.GetType().Name + ": " + ex.Message }); } } } }
 
   // ---- answering: "ok", "changed" (item is refreshed, nothing sent) or "fail" (nothing sent unless why says so) ----
   static string Flat(string s){ return Regex.Replace(s ?? "", @"\s+", " ").Trim(); }
   public static string Send(AskItem it, string answer, bool pick, out string why){
-    lock (gate) using (new FocusGuard()) try {
+    Interlocked.Increment(ref sending); bool mine = false;
+    try { Monitor.TryEnter(gate, 30000, ref mine); if (!mine) { why = "the background page was busy, so nothing was sent; press it again"; return "fail"; } return SendNow(it, answer, pick, out why); }
+    finally { if (mine) Monitor.Exit(gate); Interlocked.Decrement(ref sending); } }
+  static string SendNow(AskItem it, string answer, bool pick, out string why){
+    using (new FocusGuard()) try {
       var now = ReadChat(it.Url, it.Chat, it.Project, 15000); if (now.Err.Length > 0) { why = now.Err + ", so nothing was sent"; return "fail"; }
       if (Key(now.Url) != Key(it.Url)) { why = "a different chat came up, so nothing was sent"; return "fail"; }
       if (now.Text != it.Text) { it.Text = now.Text; it.Question = now.Question; it.Options = now.Options; it.Card = now.Card; it.Context = now.Context; AskExplain.Fill(it); why = "the chat has a newer message, so nothing was sent. This is it now."; return "changed"; }

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fix: typing on the question card could go nowhere when a second chat asked at the same moment. New questions now join as "2 of 2", an answer never waits behind a page that is still loading, and a press that doesn't go through says why and keeps your text.
+- The card shows an open decision card with its choices even when Claude wrote more after it.
+
 ## 1.1.0 (2026-12-22)
 
 - Import your own avatar: any VRM 0.x or 1.0 file, from the tray menu, `avatar-app/import-avatar.js` or `POST /import`. She swaps without a restart; "Use the default avatar" goes back. The setup prompt can also walk you through making one in VRoid Studio.

@@ -14,6 +14,7 @@ public static class Icy {
 public class IcePill : Control { bool hov; public bool Primary; public string Act = "";
   public IcePill(string text, bool primary){ SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true); SetStyle(ControlStyles.Selectable, false); BackColor = Color.Transparent; Text = text; Primary = primary; Font = Icy.Body(11f, true); Cursor = Cursors.Hand; }
   public Size Fit(int maxW){ var s = TextRenderer.MeasureText(Text, Font, new Size(maxW - 32, 0), TextFormatFlags.WordBreak); return new Size(Math.Min(maxW, s.Width + 34), Math.Max(38, s.Height + 16)); }
+  public void Up(){ OnMouseUp(new MouseEventArgs(MouseButtons.Left, 1, 4, 4, 0)); }
   protected override void OnMouseEnter(EventArgs e){ hov = true; Invalidate(); } protected override void OnMouseLeave(EventArgs e){ hov = false; Invalidate(); }
   protected override void OnPaint(PaintEventArgs e){ var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; var r = new RectangleF(1, 1, Width - 3, Height - 3);
     using (var p = Icy.Round(r, 11)) { bool pr = Primary && Enabled;
@@ -40,7 +41,7 @@ public class AskCard : GlassForm {
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, string l);
   readonly List<AskItem> items = new List<AskItem>(); readonly Dictionary<string, string> drafts = new Dictionary<string, string>(); int at; bool busy; string note = "";
   readonly Label chip, where, count, title, status; readonly RichTextBox msg; readonly TextBox answer; readonly Panel answerBack; readonly IcePill send, later, open, full, prev, next; bool showFull; readonly List<IcePill> opts = new List<IcePill>();
-  public string Id = ""; public Action<AskItem> OnOpen; public Action OnLater; public Action<string, string, AskItem, string, bool> OnResult;   // act, result, item, why, nothing left
+  public string Id = ""; public Action<string> OnRefuse; public Action<AskItem> OnOpen; public Action OnLater; public Action<string, string, AskItem, string, bool> OnResult;   // act, result, item, why, nothing left
   public Func<AskItem, string, bool, string[]> Sender = (it, a, pick) => { string w; string r = AskWindow.Send(it, a, pick, out w); return new[] { r, w }; };
   public AskCard(){
     chip = Lab(Icy.Body(9f, true), Color.White); chip.Text = "NEEDS YOU"; chip.BackColor = Icy.Ice; chip.TextAlign = ContentAlignment.MiddleCenter; where = Lab(Icy.Body(10.5f, true), Icy.Dim); where.AutoEllipsis = true; count = Lab(Icy.Body(10f), Icy.Dim); count.TextAlign = ContentAlignment.MiddleCenter;
@@ -48,19 +49,29 @@ public class AskCard : GlassForm {
     msg = new RichTextBox { ReadOnly = true, BorderStyle = BorderStyle.None, BackColor = Icy.Field, ForeColor = Icy.Ink, Font = Icy.Body(11f), ScrollBars = RichTextBoxScrollBars.Vertical, DetectUrls = false, TabStop = false }; Controls.Add(msg);
     answerBack = new Panel { BackColor = Color.FromArgb(0x8F, 0xC6, 0xEE) }; answer = new TextBox { Multiline = true, BorderStyle = BorderStyle.None, BackColor = Color.White, ForeColor = Icy.Ink, Font = Icy.Body(12f), ScrollBars = ScrollBars.None, AcceptsReturn = true }; answerBack.Controls.Add(answer); Controls.Add(answerBack);
     answer.HandleCreated += (s, e) => SendMessage(answer.Handle, 0x1501, (IntPtr)1, "Type your answer here"); answerBack.MouseDown += (s, e) => answer.Focus();
-    answer.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter && !e.Shift) { e.SuppressKeyPress = true; if (HardwareKey()) Submit(answer.Text, false); else Say("That Enter did not come from your keyboard. Press Send to send it."); } };
+    answer.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter && !e.Shift) { e.SuppressKeyPress = true; if (HardwareKey()) Submit(answer.Text, false); else Refuse("That Enter did not come from your keyboard, so nothing was sent. Your text is still here: press Send."); } };
     answer.TextChanged += (s, e) => { if (Cur != null) drafts[Cur.Url] = answer.Text; send.Enabled = !busy && answer.Text.Trim().Length > 0; send.Invalidate(); };
-    send = Pill("Send", true, () => Submit(answer.Text, false)); later = Pill("Later", false, () => { Hide(); if (OnLater != null) OnLater(); }); open = Pill("Open the chat", false, () => { if (Cur != null && OnOpen != null) OnOpen(Cur); });
+    send = Pill("Send", true, () => Submit(answer.Text, false)); later = Pill("Later", false, () => { PutAway(false); if (OnLater != null) OnLater(); }); open = Pill("Open the chat", false, () => { if (Cur != null && OnOpen != null) OnOpen(Cur); });
     full = Pill("Full message", false, () => { showFull = !showFull; Fill(); });
     prev = Pill("\u2039", false, () => Turn(-1)); next = Pill("\u203a", false, () => Turn(1)); }
-  IcePill Pill(string t, bool primary, Action a){ var p = new IcePill(t, primary); p.MouseUp += (s, e) => { if (e.Button != MouseButtons.Left || busy || !p.Enabled || !p.ClientRectangle.Contains(e.Location)) return; if (!RealClick()) { Say("That click did not come from your mouse, so nothing was done."); return; } a(); }; Controls.Add(p); return p; }
+  IcePill Pill(string t, bool primary, Action a){ var p = new IcePill(t, primary); p.MouseUp += (s, e) => { if (e.Button != MouseButtons.Left || !p.Enabled || !p.ClientRectangle.Contains(e.Location)) return; if (busy) { Say("Still sending your answer. One moment\u2026"); return; } if (!RealClick()) { Refuse("That click did not come from your mouse, so nothing was done. Please click it again."); return; } a(); }; Controls.Add(p); return p; }
   AskItem Cur { get { return at >= 0 && at < items.Count ? items[at] : null; } }
   public bool HasDraft { get { return busy || drafts.Any(d => d.Value.Trim().Length > 0 && items.Any(i => i.Url == d.Key)); } }
   void Turn(int by){ if (items.Count < 2) return; at = (at + by + items.Count) % items.Count; note = ""; showFull = false; Fill(); }
+  // for --test-card only: what is on the card, and a press that goes through the same checks as a mouse press
+  public string Typed { get { return answer.Text; } set { answer.Text = value; } } public string Showing { get { return Cur == null ? "" : Cur.Chat; } } public string Note { get { return status.Text; } }
+  public void Press(string pill){ foreach (var p in Controls.OfType<IcePill>()) if (p.Text == pill && p.Enabled) { p.Up(); return; } }
+  void Refuse(string s){ if (OnRefuse != null) OnRefuse(s); Say(s); }
   void Say(string s){ note = s; Arrange(); }
-  public void Begin(string id){ if (id == Id && Visible) return; Id = id; if (!HasDraft) { items.Clear(); at = 0; note = ""; } }
-  public void Put(AskItem it){ int i = items.FindIndex(x => x.Url == it.Url && x.Chat == it.Chat); if (i >= 0) { if (busy || (i == at && items[i].Text == it.Text && items[i].Err == it.Err && items[i].Plain == it.Plain)) return; items[i] = it; if (i != at) return; } else items.Add(it); if (items.Count == 1 || i >= 0) Fill(); else Arrange(); if (!Visible) { Show(); Arrange(); } }
-  void Fill(){ var it = Cur; if (it == null) return; foreach (var o in opts) { Controls.Remove(o); o.Dispose(); } opts.Clear();
+  // A new request never touches what is on the screen: its questions join as "2 of 2". Only a card that was already put away starts empty.
+  public void Begin(string id){ Id = id; live.Add(id); if (!Visible && !HasDraft) { items.Clear(); at = 0; note = ""; } }
+  public bool Has(string need){ return items.Any(i => i.Need == need); }
+  public string[] Needs { get { return items.Select(i => i.Need).Distinct().ToArray(); } }
+  readonly HashSet<string> live = new HashSet<string>();   // requests that still want their questions shown
+  public void PutAway(bool all){ if (all) live.Clear(); else foreach (var n in Needs) live.Remove(n); Hide(); }
+  public void Drop(string need){ live.Remove(need); var cur = Cur; if (busy || cur == null) return; string d; items.RemoveAll(i => i.Need == need && !(drafts.TryGetValue(i.Url, out d) && d.Trim().Length > 0)); if (items.Count == 0) { Hide(); return; } int k = items.IndexOf(cur); at = k >= 0 ? k : 0; if (k < 0) { note = ""; Fill(); } else Arrange(); }
+  public void Put(AskItem it){ if (it.Need.Length > 0 && !live.Contains(it.Need)) return; int i = items.FindIndex(x => x.Url == it.Url && x.Chat == it.Chat); if (i >= 0) { if (busy || (i == at && items[i].Text == it.Text && items[i].Err == it.Err && items[i].Plain == it.Plain)) return; items[i] = it; if (i != at) return; } else items.Add(it); if (items.Count == 1 || i >= 0) Fill(); else Arrange(); if (!Visible) { Show(); Arrange(); } }
+  void Fill(){ var it = Cur; if (it == null) return; chip.Text = "NEEDS YOU"; foreach (var o in opts) { Controls.Remove(o); o.Dispose(); } opts.Clear();
     if (it.Err.Length == 0) foreach (var o in it.Options) { string v = o; bool pick = it.Card; opts.Add(Pill(v, !pick && v == "Yes", () => Submit(v, pick))); }
     where.Text = it.Where; bool err = it.Err.Length > 0; bool plain = !err && it.Plain.Length > 0; title.Text = err ? "I could not read this question" : plain ? it.Head : it.Question.Length > 0 ? (it.Question.Length > 260 ? it.Question.Substring(0, 257) + "\u2026" : it.Question) : "It did not ask a question. It left this for you to read";
     msg.Text = err ? "What went wrong: " + it.Err + "." : plain && !showFull ? it.Plain + (it.Question.Length > 0 ? "\n\nIn its own words: \u201C" + it.Question + "\u201D" : "") : it.Text; full.Visible = plain; full.Text = showFull ? "Short version" : "Full message"; msg.SelectionStart = 0; msg.ScrollToCaret(); string d; answer.Text = drafts.TryGetValue(it.Url, out d) ? d : ""; answer.SelectionStart = answer.TextLength; Arrange(); }
@@ -74,9 +85,9 @@ public class AskCard : GlassForm {
     int sw = left - In - 8, sh = status.Text.Length > 0 ? H(status.Text, status.Font, sw) : 0; status.SetBounds(In - 2, y + (sh > 26 ? 0 : 8), sw, Math.Max(24, sh + 4)); y += Math.Max(38, sh + 12) + 20;
     ResumeLayout(); if (IsHandleCreated) Place(y); }
   public void Shift(int top){ if (top != TopOffset) { TopOffset = top; if (Visible) Arrange(); } }
-  void Submit(string text, bool pick){ var it = Cur; text = text.Trim(); if (it == null || busy || text.Length == 0) return; busy = true; Say("Sending to " + it.Chat + "\u2026");
+  void Submit(string text, bool pick){ var it = Cur; text = text.Trim(); if (busy) { Say("Still sending your answer. One moment\u2026"); return; } if (text.Length == 0) { Say("Type your answer first, then press Enter or Send."); return; } if (it == null) { Refuse("There is no question on this card any more, so nothing was sent."); return; } busy = true; Say("Sending to " + it.Chat + "\u2026");
     var t = new Thread(() => { var r = Sender(it, text, pick); try { BeginInvoke((Action)(() => { busy = false;
-        if (r[0] == "ok") { drafts.Remove(it.Url); items.Remove(it); if (at >= items.Count) at = 0; bool done = items.Count == 0; if (done) { chip.Text = "SENT"; Say("Sent to " + it.Chat + "."); status.Text = note = "Sent to " + it.Chat + "."; Hide(); chip.Text = "NEEDS YOU"; } else { note = "Sent to " + it.Chat + ". Next one:"; Fill(); } if (OnResult != null) OnResult(pick ? "pick" : "answer", "ok", it, r[1], done); }
+        if (r[0] == "ok") { drafts.Remove(it.Url); items.Remove(it); if (at >= items.Count) at = 0; bool done = items.Count == 0; if (done) { chip.Text = "SENT"; note = ""; answer.Text = ""; status.Text = "Sent to " + it.Chat + "."; var bye = new System.Windows.Forms.Timer { Interval = 1800 }; bye.Tick += (s2, e2) => { bye.Dispose(); if (items.Count == 0) Hide(); }; bye.Start(); } else { note = "Sent to " + it.Chat + ". Next one:"; Fill(); } if (OnResult != null) OnResult(pick ? "pick" : "answer", "ok", it, r[1], done); }
         else { note = r[1].Substring(0, 1).ToUpper() + r[1].Substring(1) + (r[1].EndsWith(".") ? "" : "."); if (r[0] == "changed") { string keep = answer.Text; drafts[it.Url] = keep; Fill(); } else Arrange(); if (OnResult != null) OnResult(pick ? "pick" : "answer", r[0], it, r[1], false); } })); } catch { } });
     t.SetApartmentState(ApartmentState.MTA); t.IsBackground = true; t.Start(); }
 }

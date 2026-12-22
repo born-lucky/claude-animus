@@ -70,6 +70,7 @@ public class ClaudePointer : Form {
   CardLayer card = new CardLayer(); Layer frame = new Layer(), mark = new Layer(); bool frameDrawn = false; string frameKey = "", cardKey = ""; Bitmap cardBmp; System.Windows.Forms.Timer t;
   [STAThread] public static void Main(string[] args){ SetProcessDPIAware();
     if (args.Length >= 2 && args[0] == "--render-ask") { RenderAsk(args[1]); return; }
+    if (args.Length >= 2 && args[0] == "--test-card") { TestCard(args[1]); return; }
     if (args.Length >= 2 && args[0] == "--render") { try { RenderProof(args[1]); } catch (Exception ex) { try { System.IO.File.WriteAllText(args[1] + ".error.txt", ex.ToString()); } catch { } Environment.Exit(1); } return; }
     Application.EnableVisualStyles(); var f = new ClaudePointer(); var fh = f.Handle; f.MakeCards(); f.Listen(); Application.Run(f); }
   public ClaudePointer(){ FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; Opacity = 0; Size = new Size(1, 1); StartPosition = FormStartPosition.Manual; Location = new Point(-32000, -32000);
@@ -102,19 +103,20 @@ public class ClaudePointer : Form {
     th.IsBackground = true; th.SetApartmentState(ApartmentState.MTA); th.Start();
   }
   // ---- the question card and the signature card ----
-  AskCard askCard; SignCard signCard; volatile string askOpen = ""; DateTime askUntil = DateTime.MinValue;
+  AskCard askCard; SignCard signCard; DateTime askUntil = DateTime.MinValue;
   bool RealClick(){ return !downInjected && (DateTime.Now - downAt).TotalSeconds <= 2; }
   void MakeCards(){ askCard = new AskCard { RealClick = RealClick }; signCard = new SignCard { RealClick = RealClick };
-    askCard.OnLater = () => { lock (snooze) snooze[askCard.Id] = DateTime.Now.AddMinutes(10); Done("later", "ok", askCard.Id, "", "question", "snoozed 10 min"); };
-    askCard.OnOpen = it => { string spec = it.Url.Length > 0 && !it.Url.Contains("thread=") ? "link:" + it.Url.Replace("https://", "claude://") : askOpen; var th = new Thread(() => { string why, res; try { res = Act("open", IntPtr.Zero, spec, out why); } catch (Exception ex) { res = "fail"; why = ex.Message; } AppLog("OPEN " + res + " | " + it.Where + " | " + why); }); th.SetApartmentState(ApartmentState.MTA); th.IsBackground = true; th.Start(); };
-    askCard.OnResult = (act, res, it, why, last) => { AppLog(act.ToUpper() + " " + res + " | " + it.Where + " | " + why); if (last) lastAction = Json(askCard.Id, act, res, why); }; }
+    askCard.OnLater = () => { lock (snooze) foreach (var nid in askCard.Needs) snooze[nid] = DateTime.Now.AddMinutes(10); Done("later", "ok", askCard.Id, "", "question", "snoozed 10 min"); };
+    askCard.OnRefuse = s => AppLog("REFUSED on the question card | " + s);
+    askCard.OnOpen = it => { string spec = it.Url.Length > 0 && !it.Url.Contains("thread=") ? "link:" + it.Url.Replace("https://", "claude://") : it.Open; var th = new Thread(() => { string why, res; try { res = Act("open", IntPtr.Zero, spec, out why); } catch (Exception ex) { res = "fail"; why = ex.Message; } AppLog("OPEN " + res + " | " + it.Where + " | " + why); }); th.SetApartmentState(ApartmentState.MTA); th.IsBackground = true; th.Start(); };
+    askCard.OnResult = (act, res, it, why, last) => { AppLog(act.ToUpper() + " " + res + " | " + it.Where + " | " + why); if (res == "ok" && !askCard.Has(it.Need)) lastAction = Json(it.Need, act, res, why); }; }
   static string Json(string id, string act, string res, string why){ return "{\"id\":" + J(id) + ",\"action\":" + J(act) + ",\"result\":" + J(res) + ",\"why\":" + J(why) + ",\"at\":" + J(DateTime.Now.ToString("o")) + "}"; }
   void AskFlow(string id, string name, string open, double secs){
-    askOpen = open; askUntil = DateTime.Now.AddSeconds(secs); BeginInvoke((Action)(() => askCard.Begin(id)));
-    var th = new Thread(() => AskWindow.Fetch(name, open.StartsWith("link:") ? open.Substring(5) : "", it => {
+    askUntil = DateTime.Now.AddSeconds(secs); BeginInvoke((Action)(() => askCard.Begin(id)));
+    var th = new Thread(() => AskWindow.Fetch(name, open.StartsWith("link:") ? open.Substring(5) : "", it => { it.Need = id; it.Open = open;
       if (it.Err.Length > 0) AppLog("READ fail | " + it.Where + " | " + it.Err);
       if (it.Err == "you already answered this one" || AskWindow.InGame() || DateTime.Now > askUntil) return;
-      ThreadPool.QueueUserWorkItem(_ => { AskExplain.Fill(it); if (AskWindow.InGame() || DateTime.Now > askUntil) return; BeginInvoke((Action)(() => { if (askCard.Id == id) askCard.Put(it); })); }); }));
+      ThreadPool.QueueUserWorkItem(_ => { AskExplain.Fill(it); if (AskWindow.InGame() || DateTime.Now > askUntil) return; BeginInvoke((Action)(() => { askCard.Put(it); })); }); }));
     th.SetApartmentState(ApartmentState.MTA); th.IsBackground = true; th.Start(); }
   void Done(string act, string res, string id, string ch, string tt, string why){
     AppLog(act.ToUpper() + " " + res + " | " + ch + " | " + tt + " | " + why);
@@ -227,7 +229,7 @@ public class ClaudePointer : Form {
     bool need = now < needUntil && title.Length > 0;
     if (need) { needOff = now; DrawCard((now - needAt).TotalMilliseconds, 1, p); DrawFrame(Ease((now - needAt).TotalMilliseconds / 420.0)); }
     else { double gone = (now - needOff).TotalMilliseconds; if (gone < 260 && title.Length > 0) { DrawCard(9999, 1 - gone / 260.0, p); DrawFrame(1 - gone / 260.0); } else { if (card.Visible) card.Hide(); if (frame.Visible) frame.Hide(); frameDrawn = false; } }
-    if (askCard != null) { askCard.Shift(need ? cardAt.Bottom - Pad + 8 : 18); if (askCard.Visible && now > askUntil && !askCard.HasDraft) askCard.Hide(); }
+    if (askCard != null) { askCard.Shift(need ? cardAt.Bottom - Pad + 8 : 18); if (askCard.Visible && now > askUntil && !askCard.HasDraft) askCard.PutAway(false); }
     if (now < until) DrawMark((now - pointAt).TotalMilliseconds, p); else if (mark.Visible) mark.Hide();
   }
 
@@ -365,20 +367,29 @@ public class ClaudePointer : Form {
   }
 
   // --render-ask <png>: the question card with sample text, drawn off screen.
+  // --test-card <txt>: the card's own rules with a fake sender: nothing is read, sent or shown on the screen
+  static void TestCard(string file){ Application.EnableVisualStyles(); var o = new List<string>(); Action<string, bool> t = (n, ok) => o.Add((ok ? "PASS " : "FAIL ") + n);
+    var sent = new List<string>(); string reply = "ok"; var log = new List<string>(); bool real = true; var k = new AskCard { TopOffset = -5000, RealClick = () => real, OnRefuse = log.Add }; k.Sender = (i, a, p) => { sent.Add(i.Chat + "=" + a); return new[] { reply, reply == "ok" ? "sent" : "the chat box is not there" }; };
+    Func<string, AskItem> mk = n => new AskItem { Url = n, Chat = n, Need = n, Question = "Q " + n + "?", Text = "Text " + n }; Action pump = () => { for (int i = 0; i < 25; i++) { Application.DoEvents(); Thread.Sleep(10); } };
+    k.Begin("a"); k.Put(mk("a")); k.Typed = "half an answer"; k.Begin("b"); t("typing survives a second request", k.Visible && k.Typed == "half an answer" && k.Showing == "a"); k.Put(mk("b")); t("second question joins", k.Typed == "half an answer" && k.Showing == "a" && k.Has("b"));
+    real = false; k.Press("Send"); pump(); t("refused click says so, keeps text, is logged", sent.Count == 0 && k.Note.Length > 0 && k.Typed == "half an answer" && log.Count == 1); real = true;
+    reply = "fail"; k.Press("Send"); pump(); t("failed send says so and keeps text", sent.Count == 1 && k.Note.Contains("chat box") && k.Typed == "half an answer"); reply = "ok"; k.Press("Send"); pump(); t("send goes to the right chat, next one shows", sent.Last() == "a=half an answer" && k.Showing == "b" && k.Typed == "");
+    k.Press("Later"); pump(); k.Put(mk("b")); t("put away stays away", !k.Visible); k.Begin("c"); k.Put(mk("c")); t("next request opens fresh", k.Visible && k.Showing == "c" && !k.Has("b")); k.Begin("d"); k.Drop("c"); t("finished request leaves", !k.Visible); k.Put(mk("d")); t("a request still being read is not lost", k.Visible && k.Showing == "d");
+    k.Typed = "yes"; k.Press("Send"); pump(); t("last one confirms before it closes", k.Visible && k.Note.StartsWith("Sent to")); for (int i = 0; i < 10; i++) pump(); t("then closes", !k.Visible); System.IO.File.WriteAllLines(file, o.ToArray()); }
   static void RenderAsk(string file){ Application.EnableVisualStyles(); var k = new AskCard { TopOffset = -5000 }; var it = new AskItem { Url = "x", Chat = "Trip planner", Project = "Summer", Question = "Which city should I plan around first?", Head = "Which city should your summer trip start in?", Plain = "This chat is planning your summer trip and has compared the three routes you gave it. It needs you to choose the first city, because the flights and dates depend on it. Lisbon has the cheapest flights and Kyoto has to be booked now. Once you answer, it will plan the days and show you the cost.", Text = "I compared the three routes you gave me.\n\u2022 Lisbon: cheapest flights, warm by May\n\u2022 Kyoto: best in early April, needs booking now\nWhich city should I plan around first?" }; k.Put(it); k.Put(new AskItem { Url = "y", Chat = "Other" }); Application.DoEvents(); using (var b = new Bitmap(k.Width, k.Height)) { k.DrawToBitmap(b, new Rectangle(0, 0, k.Width, k.Height)); b.Save(file, ImageFormat.Png); } }
 
   static System.Collections.Specialized.NameValueCollection Q(string raw){ var o = new System.Collections.Specialized.NameValueCollection(); int i = raw.IndexOf('?'); if (i < 0) return o;
     foreach (var kv in raw.Substring(i + 1).Split('&')) { int e = kv.IndexOf('='); if (e <= 0) continue; try { o[Uri.UnescapeDataString(kv.Substring(0, e))] = Uri.UnescapeDataString(kv.Substring(e + 1).Replace('+', ' ')); } catch { } } return o; }
   void Listen(){ var thr = new Thread(() => { var l = new HttpListener(); l.Prefixes.Add("http://127.0.0.1:" + (Environment.GetEnvironmentVariable("KOTONE_POINTER_PORT") ?? "8767") + "/"); l.Start();
     while (true) { try { var c = l.GetContext(); var q = Q(c.Request.RawUrl); string path = c.Request.Url.AbsolutePath;
-      if (path == "/hide") { until = DateTime.MinValue; needUntil = DateTime.MinValue; BeginInvoke((Action)(() => { askCard.Hide(); signCard.Hide(); })); }
+      if (path == "/hide") { until = DateTime.MinValue; needUntil = DateTime.MinValue; BeginInvoke((Action)(() => { askCard.PutAway(true); signCard.Hide(); })); }
       else if (path == "/need") { double ns = 60; double.TryParse(q["secs"], out ns); if (ns <= 0) ns = 60; string tt = q["title"] ?? ""; if (tt.Length == 0) tt = q["text"] ?? "";
         string id = q["id"] ?? ""; bool snoozed = false; lock (snooze) { DateTime u; snoozed = id.Length > 0 && snooze.TryGetValue(id, out u) && DateTime.Now < u; }
         string ask = q["ask"] ?? ""; if (ask.Length > 0) { if (!snoozed) AskFlow(id, ask, q["open"] ?? "", ns); }
         else if (!snoozed) { if (DateTime.Now >= needUntil || tt != title || id != cid) { needAt = DateTime.Now; note = ""; }
           title = tt; chat = q["chat"] ?? ""; sub = q["sub"] ?? ""; steps = q["steps"] ?? ""; also = q["also"] ?? ""; cid = id; actions = q["actions"] ?? ""; openSpec = q["open"] ?? "";
           int hw; int.TryParse(q["hwnd"], out hw); chwnd = hw; int tp; int.TryParse(q["pid"], out tp); cpid = tp; needUntil = DateTime.Now.AddSeconds(ns); } }
-      else if (path == "/done") { string id = q["id"] ?? ""; if (id.Length == 0 || id == cid) needUntil = DateTime.MinValue; if (id.Length == 0 || id == askCard.Id) BeginInvoke((Action)(() => { if (AskWindow.InGame() || !askCard.HasDraft) askCard.Hide(); })); }
+      else if (path == "/done") { string id = q["id"] ?? ""; if (id.Length == 0 || id == cid) needUntil = DateTime.MinValue; bool game = AskWindow.InGame(); BeginInvoke((Action)(() => { if (game || (id.Length == 0 && !askCard.HasDraft)) askCard.PutAway(true); else if (id.Length > 0) askCard.Drop(id); })); }
       else if (path == "/ask") { string an = q["name"] ?? "", al = q["link"] ?? ""; var ctx = c; var at = new Thread(() => { var got = new List<AskItem>(); try { AskWindow.Fetch(an, al, got.Add); if (q["plain"] == "1") foreach (var g in got) AskExplain.Fill(g); } catch { }
           try { ctx.Response.ContentType = "application/json; charset=utf-8"; var ab = System.Text.Encoding.UTF8.GetBytes("[" + string.Join(",", got.Select(i => "{\"chat\":" + J(i.Chat) + ",\"project\":" + J(i.Project) + ",\"url\":" + J(i.Url) + ",\"question\":" + J(i.Question) + ",\"options\":" + J(string.Join("|", i.Options.ToArray())) + ",\"card\":" + (i.Card ? "true" : "false") + ",\"head\":" + J(i.Head) + ",\"plain\":" + J(i.Plain) + ",\"text\":" + J(i.Text) + ",\"error\":" + J(i.Err) + "}").ToArray()) + "]"); ctx.Response.OutputStream.Write(ab, 0, ab.Length); ctx.Response.Close(); } catch { } });
         at.SetApartmentState(ApartmentState.MTA); at.IsBackground = true; at.Start(); continue; }
