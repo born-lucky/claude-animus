@@ -3,45 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>Kotone Settings</title>
+<meta name="color-scheme" content="light">
+<title>Animus Settings</title>
 <link rel="icon" href="data:,">
 <style>
   :root {
-    --accent: #ff5fa2;
-    --accent-soft: rgba(255, 95, 162, .14);
-    --bg: #f2f2f7;
-    --card: #ffffff;
-    --text: #1c1c1e;
-    --muted: #6e6e73;
-    --sep: rgba(60, 60, 67, .14);
-    --track: #e5e5ea;
-    --knob: #ffffff;
-    --field: #f2f2f7;
-    --warn: #d4380d;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 1px 1px rgba(0, 0, 0, .02);
+    /* Aero Neo shapes, icy colour (DIRECTOR-1; Animus tokens): frosted white glass, soft icy light, deep slate ink. Every colour of this page is in this block and the mint and lavender blocks under it. */
+    --accent: #2A86B8;
+    --accent-ink: #1F6896;
+    --accent-soft: rgba(42, 134, 184, .14);
+    --bg: #F6FAFD;
+    --bg2: #F0F4F8;
+    --wash: radial-gradient(70% 36% at 50% 0, rgba(255, 255, 255, .60), rgba(232, 244, 255, .30) 55%, transparent), radial-gradient(120% 70% at 50% -10%, rgba(196, 226, 255, .28), transparent 60%), radial-gradient(80% 60% at 100% 100%, rgba(214, 232, 250, .20), transparent 60%);
+    --card: linear-gradient(rgba(255, 255, 255, .88), rgba(232, 244, 255, .26) 20px, rgba(232, 244, 255, 0) 46px), rgba(255, 255, 255, .62);
+    --text: #18202B;
+    --muted: #4A5566;
+    --sep: rgba(24, 32, 43, .08);
+    --track: #CBD7E4;
+    --knob: #FFFFFF;
+    --field: rgba(24, 32, 43, .05);
+    --warn: #C2556A;
+    --shadow: inset 0 0 0 1px rgba(255, 255, 255, .90), inset 0 1px 0 1px rgba(255, 255, 255, .55), inset 0 -1px 0 1px rgba(160, 206, 255, .30), inset 0 0 7px rgba(196, 226, 255, .60), 0 0 0 1px rgba(24, 32, 43, .10), 0 10px 30px rgba(20, 40, 60, .07);
+    --lift: 0 1px 3px rgba(20, 40, 60, .20);
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #000000;
-      --card: #1c1c1e;
-      --text: #f5f5f7;
-      --muted: #98989f;
-      --sep: rgba(84, 84, 88, .5);
-      --track: #3a3a3c;
-      --knob: #f5f5f7;
-      --field: #2c2c2e;
-      --warn: #ff7a59;
-      --accent-soft: rgba(255, 95, 162, .2);
-      --shadow: none;
-    }
-  }
+  :root[data-accent="mint"] {
+    --accent: #2FA6A3; --accent-ink: #1B7F86; --accent-soft: rgba(47, 166, 163, .14); --bg: #F5FAFA; --bg2: #EDF3F4; --track: #CBD8DA;
+    --wash: radial-gradient(70% 36% at 50% 0, rgba(255, 255, 255, .60), rgba(238, 250, 248, .30) 55%, transparent), radial-gradient(120% 70% at 50% -10%, rgba(190, 236, 228, .28), transparent 60%), radial-gradient(80% 60% at 100% 100%, rgba(222, 220, 250, .20), transparent 60%);
+    --card: linear-gradient(rgba(255, 255, 255, .88), rgba(238, 250, 248, .26) 20px, rgba(238, 250, 248, 0) 46px), rgba(255, 255, 255, .62);
+    --shadow: inset 0 0 0 1px rgba(255, 255, 255, .90), inset 0 1px 0 1px rgba(255, 255, 255, .55), inset 0 -1px 0 1px rgba(166, 233, 218, .30), inset 0 0 7px rgba(207, 241, 236, .60), 0 0 0 1px rgba(24, 32, 43, .10), 0 10px 30px rgba(20, 40, 60, .07);  }
+  :root[data-accent="lavender"] {
+    --accent: #8683D2; --accent-ink: #5B56A8; --accent-soft: rgba(134, 131, 210, .16); --bg: #F8F7FC; --bg2: #F1F0F8; --track: #D3D1E4;
+    --wash: radial-gradient(70% 36% at 50% 0, rgba(255, 255, 255, .60), rgba(246, 244, 254, .30) 55%, transparent), radial-gradient(120% 70% at 50% -10%, rgba(214, 210, 248, .28), transparent 60%), radial-gradient(80% 60% at 100% 100%, rgba(206, 240, 234, .18), transparent 60%);
+    --card: linear-gradient(rgba(255, 255, 255, .88), rgba(246, 244, 254, .28) 20px, rgba(246, 244, 254, 0) 46px), rgba(255, 255, 255, .62);
+    --shadow: inset 0 0 0 1px rgba(255, 255, 255, .90), inset 0 1px 0 1px rgba(255, 255, 255, .55), inset 0 -1px 0 1px rgba(207, 201, 246, .32), inset 0 0 7px rgba(228, 224, 250, .60), 0 0 0 1px rgba(24, 32, 43, .10), 0 10px 30px rgba(20, 40, 60, .07);  }
   * { box-sizing: border-box; }
+  ::selection { background: var(--accent-soft); }
   html, body { margin: 0; }
   body {
     font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
     font-size: 14px; line-height: 1.35;
-    background: var(--bg); color: var(--text);
+    background: var(--wash), linear-gradient(var(--bg), var(--bg2)) fixed; color: var(--text); accent-color: var(--accent);
     -webkit-font-smoothing: antialiased;
     user-select: none;
   }
@@ -56,7 +57,7 @@
 
   h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
        color: var(--muted); margin: 20px 16px 7px; }
-  .card { background: var(--card); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+  .card { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
   .row { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 8px 16px; position: relative; }
   .row + .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--sep); transform: scaleY(.6); }
   .row label, .row .lbl { flex: 1; min-width: 0; }
@@ -66,29 +67,28 @@
   .val { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; min-width: 44px; text-align: right; }
 
   /* toggle */
-  .tg { appearance: none; -webkit-appearance: none; width: 42px; height: 26px; border-radius: 13px; margin: 0;
+  .tg { appearance: none; -webkit-appearance: none; width: 42px; height: 26px; border-radius: 10px; margin: 0;
         background: var(--track); position: relative; cursor: pointer; flex: none; transition: background .18s ease; outline: none; }
-  .tg::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%;
-               background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .18s ease; }
+  .tg::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 7px;
+               background: var(--knob); box-shadow: var(--lift); transition: transform .18s ease; }
   .tg:checked { background: var(--accent); }
-  .tg:checked::after { transform: translateX(16px); }
+  .tg:checked::after { transform: translateX(16px); background: var(--knob); }
   .tg:focus-visible, select:focus-visible, .seg button:focus-visible, .hk:focus-visible, .btn:focus-visible, input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* slider */
   input[type=range] { -webkit-appearance: none; appearance: none; flex: 0 0 180px; height: 22px; background: transparent; margin: 0; cursor: pointer; }
   input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px;
     background: linear-gradient(to right, var(--accent) 0 var(--p, 50%), var(--track) var(--p, 50%) 100%); }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; margin-top: -8px;
-    background: var(--knob); border: .5px solid rgba(0,0,0,.08); box-shadow: 0 1px 4px rgba(0,0,0,.28); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 6px; margin-top: -8px;
+    background: var(--knob); border: .5px solid var(--muted); box-shadow: var(--lift); }
   input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--track); }
   input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
-  input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: none; background: var(--knob); box-shadow: 0 1px 4px rgba(0,0,0,.28); }
+  input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 6px; border: none; background: var(--knob); box-shadow: var(--lift); }
 
   /* segmented */
-  .seg { display: inline-flex; background: var(--field); border-radius: 8px; padding: 2px; flex: none; }
-  .seg button { font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--text); padding: 4px 16px; border-radius: 6px; cursor: pointer; }
-  .seg button[aria-pressed=true] { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.14); font-weight: 600; }
-  @media (prefers-color-scheme: dark) { .seg button[aria-pressed=true] { background: #636366; } }
+  .seg { display: inline-flex; background: var(--field); border-radius: 10px; padding: 2px; flex: none; }
+  .seg button { font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--text); padding: 4px 16px; border-radius: 8px; cursor: pointer; }
+  .seg button[aria-pressed=true] { background: var(--knob); box-shadow: var(--lift); font-weight: 600; }
 
   select { font: inherit; font-size: 13px; color: var(--text); background: var(--field); border: 0; border-radius: 8px;
            padding: 5px 28px 5px 10px; max-width: 220px; cursor: pointer; appearance: none; -webkit-appearance: none;
@@ -97,34 +97,33 @@
 
   .hk { font: inherit; font-size: 13px; min-width: 130px; text-align: center; padding: 5px 12px; border-radius: 8px;
         background: var(--field); color: var(--text); border: 1px solid transparent; cursor: pointer; font-variant-numeric: tabular-nums; }
-  .hk.listening { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .hk.listening { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
   .note { font-size: 12px; color: var(--muted); margin: 7px 16px 0; min-height: 0; }
   .note.warn { color: var(--warn); }
   .note:empty { display: none; }
 
   .btn { font: inherit; font-size: 13px; font-weight: 600; border: 0; border-radius: 8px; padding: 6px 14px; cursor: pointer;
-         background: var(--accent-soft); color: var(--accent); flex: none; }
+         background: var(--accent-soft); color: var(--accent-ink); flex: none; }
   .btn:active { transform: scale(.98); }
   .btn[disabled] { opacity: .5; cursor: default; }
 
   footer { text-align: center; margin-top: 26px; }
   footer a { color: var(--muted); font-size: 12px; text-decoration: none; cursor: pointer; }
-  footer a:hover { color: var(--accent); }
+  footer a:hover { color: var(--accent-ink); }
   .row .lbl, .row label { cursor: default; }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>Kotone <span>Settings</span></h1>
+    <h1>Animus <span>Settings</span></h1>
     <div id="status" role="status" aria-live="polite"></div>
   </header>
 
   <h2>Pop-up</h2>
   <div class="card">
     <div class="row"><label for="gameMode">Game mode<span class="sub">While a full-screen game is in front she stays hidden and silent and uses no shortcuts, then catches you up</span></label><input type="checkbox" class="tg" id="gameMode"></div>
-<div class="row"><label for="readChats">Read chats on screen<span class="sub">Also speaks Claude replies she can see in the Claude app or a claude.ai browser tab, for chats that have no hook on this PC. Uses no AI</span></label><input type="checkbox" class="tg" id="readChats"></div>
-    <div class="row"><label for="popupEnabled">Show Kotone<span class="sub">Off keeps her voice but hides her and the subtitles</span></label><input type="checkbox" class="tg" id="popupEnabled"></div>
+    <div class="row"><label for="popupEnabled">Show avatar<span class="sub">Off keeps her voice but hides her and the subtitles</span></label><input type="checkbox" class="tg" id="popupEnabled"></div>
     <div class="row"><span class="lbl">Monitor</span>
       <select id="monitor" aria-label="Monitor"><option value="primary">Primary (follows Windows)</option></select></div>
     <div class="row"><span class="lbl">Side</span>
@@ -134,6 +133,14 @@
     <div class="row"><label for="subtitles">Subtitles</label><input type="checkbox" class="tg" id="subtitles"></div>
     <div class="row" data-dep="subtitles"><label for="subtitleSize">Subtitle size</label>
       <input type="range" id="subtitleSize" min="14" max="36" step="1"><span class="val" data-for="subtitleSize"></span></div>
+    <div class="row"><span class="lbl">Home monitor</span>
+      <div class="seg" id="homeMonitor" role="group" aria-label="Home monitor"><button data-v="cursor">Cursor</button><button data-v="left">Left</button><button data-v="primary">Main</button><button data-v="right">Right</button></div></div>
+    <div class="row"><span class="lbl">Box place</span>
+      <div class="seg" id="boxPlace" role="group" aria-label="Box place"><button data-v="top">Top</button><button data-v="bottom">Bottom</button></div></div>
+    <div class="row"><label for="hoverPlatform">Box on hover</label><input type="checkbox" class="tg" id="hoverPlatform"></div>
+    <div class="row"><label for="followDelay">Box delay</label>
+      <input type="range" id="followDelay" min="0" max="5" step="0.5"><span class="val" data-for="followDelay"></span></div>
+    <div class="row"><label for="veil">Hide chat names</label><input type="checkbox" class="tg" id="veil"></div>
   </div>
 
   <h2>Reply</h2>
@@ -142,7 +149,7 @@
     <div class="row" data-dep="replyEnabled"><span class="lbl">Hotkey<span class="sub">Click, then press a shortcut</span></span>
       <button type="button" class="hk" id="hotkey" aria-label="Reply hotkey"></button></div>
     <div class="row" data-dep="replyEnabled"><label for="autoSend">Auto-send in terminal<span class="sub">Presses Enter after pasting your reply</span></label><input type="checkbox" class="tg" id="autoSend"></div>
-    <div class="row" data-dep="replyEnabled"><label for="showSource">Show which chat is talking<span class="sub">A small pink label under the subtitles</span></label><input type="checkbox" class="tg" id="showSource"></div>
+    <div class="row" data-dep="replyEnabled"><label for="showSource">Show which chat is talking<span class="sub">A small label by the subtitles</span></label><input type="checkbox" class="tg" id="showSource"></div>
   </div>
   <p class="note" id="hkNote"></p>
 
@@ -153,11 +160,11 @@
     <div class="row" data-dep="listenHold"><span class="lbl">Talk key</span>
       <select id="listenHoldKey" aria-label="Talk key"><option value="RControlKey">Right Ctrl</option><option value="RMenu">Right Alt</option><option value="F8">F8</option><option value="F9">F9</option><option value="F10">F10</option><option value="Pause">Pause</option><option value="Ctrl+Alt+Space">Ctrl + Alt + Space</option></select></div>
     <div class="row"><label for="listenWake">Wake word<span class="sub">Say "Hey <span id="wakeName">Anima</span>" and then what you want. This keeps your mic open on this PC all the time</span></label><input type="checkbox" class="tg" id="listenWake"></div>
-    <div class="row" data-dep="listenWake"><label for="listenWakeWord">Her wake name</label>
+    <div class="row" data-dep="listenWake"><label for="listenWakeWord">Name</label>
       <input type="text" id="listenWakeWord" maxlength="16" spellcheck="false" autocomplete="off" style="font:inherit;font-size:13px;color:var(--text);background:var(--field);border:0;border-radius:8px;padding:7px 10px;width:130px"></div>
     <div class="row"><label for="listenAuto">Send by itself<span class="sub">On: sends what it heard after 3 seconds. Off: shows it and waits for Enter</span></label><input type="checkbox" class="tg" id="listenAuto"></div>
     <div class="row"><span class="lbl">Microphone</span>
-      <select id="listenMic" aria-label="Microphone"><option value="">Default microphone</option></select></div>
+      <select id="listenMic" aria-label="Microphone"><option value="">Windows default</option></select></div>
   </div>
   <p class="note">Listening needs the reply button on and is always off while a full-screen game is in front. Speech is turned into text on this PC and goes only to the chat that spoke last. With the wake word on, anything that does not start with "Hey" and her name is thrown away. Click the box or press Esc to stop a send.</p>
 
@@ -166,7 +173,7 @@
     <div class="row"><label for="chime">Pop-up chime</label><input type="checkbox" class="tg" id="chime"></div>
     <div class="row" data-dep="chime"><label for="chimeVolume">Chime volume</label>
       <input type="range" id="chimeVolume" min="0" max="1" step="0.01"><span class="val" data-for="chimeVolume"></span></div>
-    <div class="row"><label for="duck">Lower other apps<span class="sub">While Kotone is speaking</span></label><input type="checkbox" class="tg" id="duck"></div>
+    <div class="row"><label for="duck">Lower other apps<span class="sub">While she is speaking</span></label><input type="checkbox" class="tg" id="duck"></div>
     <div class="row" data-dep="duck"><label for="duckLevel">Other apps' volume</label>
       <input type="range" id="duckLevel" min="0" max="0.5" step="0.01"><span class="val" data-for="duckLevel"></span></div>
   </div>
@@ -188,8 +195,8 @@
   </div>
   <p class="note" id="mixNote"></p>
 
-  <h2>Fun</h2>
-  <div class="card">
+  <h2 hidden>Fun</h2>
+  <div class="card" hidden><!-- these acted on the older external VTuber app; kept so older settings files still load -->
     <div class="row"><label for="dances">Dances<span class="sub">When a reply is happy or thankful</span></label><input type="checkbox" class="tg" id="dances"></div>
     <div class="row"><label for="sadPose">Sad pose<span class="sub">When a reply apologizes</span></label><input type="checkbox" class="tg" id="sadPose"></div>
     <div class="row"><label for="canProp">Energy can prop</label><input type="checkbox" class="tg" id="canProp"></div>
@@ -209,13 +216,15 @@
   const $ = id => document.getElementById(id)
   const RESERVED = { 'Ctrl+Alt+D': 'Ctrl+Alt+D is reserved for voice input.' }
   const FALLBACK = {
-    stage: { enabled: true, monitor: 'primary', side: 'right', scale: 1, subtitles: true, subtitleSize: 22 },
+    stage: { enabled: true, monitor: 'primary', side: 'right', scale: 1, subtitles: true, subtitleSize: 22, homeMonitor: 'cursor', boxPlace: 'top', hoverPlatform: true, veil: false },
+    hud: { followDelay: 0, raceMs: 600, hoverGrace: 1.5 },
     reply: { enabled: true, hotkey: 'Ctrl+Alt+R', autoSendTerminal: true, showSource: true },
-    listen: { enabled: false, ctrlTalk: true, hold: true, holdKey: 'RControlKey', wake: false, wakeWord: 'anima', autoSend: true, waitSecs: 6, mic: '', model: 'small.en' },
+    assistant: { name: 'Anima' },
+    listen: { enabled: false, ctrlTalk: true, hold: false, holdKey: 'RControlKey', wake: false, wakeWord: 'anima', autoSend: true, waitSecs: 6, mic: '', model: 'small.en' },
     sound: { chime: true, chimeVolume: 0.3, duck: true, duckLevel: 0.08 },
     voice: { mix: { af_heart: 0.5, af_bella: 0.3, af_nicole: 0.2 }, pitch: 1.06, speed: 1.05 },
     fun: { dances: true, sadPose: true, canProp: true },
-    style: { simplify: true }
+    style: { simplify: true, accent: 'icy' }
   }
   let S = JSON.parse(JSON.stringify(FALLBACK))
   let saveTimer = null, saving = null, statusTimer = null
@@ -223,9 +232,9 @@
   // ---- bindings: element id -> [path, kind] ----
   const B = {
     scale: ['stage.scale', 'range'], subtitles: ['stage.subtitles', 'bool'], subtitleSize: ['stage.subtitleSize', 'range'],
-    popupEnabled: ['stage.enabled', 'bool'],
+    popupEnabled: ['stage.enabled', 'bool'], hoverPlatform: ['stage.hoverPlatform', 'bool'], veil: ['stage.veil', 'bool'], followDelay: ['hud.followDelay', 'range'],
     replyEnabled: ['reply.enabled', 'bool'], autoSend: ['reply.autoSendTerminal', 'bool'], showSource: ['reply.showSource', 'bool'],
-    listenCtrl: ['listen.ctrlTalk', 'bool'], listenHold: ['listen.hold', 'bool'], listenWake: ['listen.wake', 'bool'], listenAuto: ['listen.autoSend', 'bool'], gameMode: ['stage.gameMode', 'bool'], readChats: ['reader.enabled', 'bool'],
+    listenCtrl: ['listen.ctrlTalk', 'bool'], listenHold: ['listen.hold', 'bool'], listenWake: ['listen.wake', 'bool'], listenAuto: ['listen.autoSend', 'bool'], gameMode: ['stage.gameMode', 'bool'],
     chime: ['sound.chime', 'bool'], chimeVolume: ['sound.chimeVolume', 'range'], duck: ['sound.duck', 'bool'], duckLevel: ['sound.duckLevel', 'range'],
     af_heart: ['voice.mix.af_heart', 'range'], af_bella: ['voice.mix.af_bella', 'range'], af_nicole: ['voice.mix.af_nicole', 'range'],
     pitch: ['voice.pitch', 'range'], speed: ['voice.speed', 'range'],
@@ -237,7 +246,7 @@
 
   const pct = v => Math.round(v * 100) + '%'
   const FMT = {
-    scale: v => pct(v), subtitleSize: v => Math.round(v) + ' px',
+    scale: v => pct(v), subtitleSize: v => Math.round(v) + ' px', followDelay: v => +v === 0 ? 'Attached' : (+v).toFixed(1) + ' s',
     chimeVolume: pct, duckLevel: pct,
     pitch: v => (+v).toFixed(2) + '×', speed: v => (+v).toFixed(2) + '×'
   }
@@ -263,6 +272,7 @@
     document.querySelectorAll('[data-dep]').forEach(r => r.classList.toggle('disabled', !$(r.dataset.dep).checked))
   }
   function render() {
+    document.documentElement.dataset.accent = S.style && (S.style.accent === 'lavender' || S.style.accent === 'mint') ? S.style.accent : 'icy'
     for (const [id, [p, kind]] of Object.entries(B)) {
       const el = $(id), v = get(p)
       if (kind === 'bool') el.checked = !!v; else el.value = v
@@ -272,12 +282,14 @@
       const o = new Option('Display ' + (+S.stage.monitor + 1) + ' (not connected)', String(S.stage.monitor)); $('monitor').add(o); $('monitor').value = o.value
     }
     document.querySelectorAll('#side button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.stage.side)))
+    document.querySelectorAll('#homeMonitor button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === ((S.stage.homeMonitor === 'middle' ? 'primary' : S.stage.homeMonitor) || 'cursor'))))
+    document.querySelectorAll('#boxPlace button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === (S.stage.boxPlace === 'bottom' ? 'bottom' : 'top'))))
     $('hotkey').textContent = S.reply.hotkey
     const mic = $('listenMic'), want = (S.listen && S.listen.mic) || ''
     if (![...mic.options].some(o => o.value === want)) mic.add(new Option(want, want))
     mic.value = want
     $('listenHoldKey').value = (S.listen && S.listen.holdKey) || 'RControlKey'
-    const ww = (S.listen && S.listen.wakeWord) || 'anima'; $('listenWakeWord').value = ww[0].toUpperCase() + ww.slice(1); $('wakeName').textContent = ww[0].toUpperCase() + ww.slice(1)
+    const ww = (S.assistant && S.assistant.name) || 'Anima'; $('listenWakeWord').value = ww; $('wakeName').textContent = ww
     updateVals(); updateDeps()
   }
 
@@ -291,7 +303,7 @@
   function queueSave() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 300) }
   async function flush() {
     clearTimeout(saveTimer); saveTimer = null
-    const body = JSON.stringify(S)
+    const body = JSON.stringify(S, (k, v) => (k === 'posX' || k === 'posY' || k === 'posMonitor') ? undefined : v)
     const p = (async () => {
       try {
         const r = await fetch('/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
@@ -311,8 +323,10 @@
   }
   $('monitor').addEventListener('change', e => { const v = e.target.value; S.stage.monitor = v === 'primary' ? 'primary' : +v; queueSave() })
   $('listenHoldKey').addEventListener('change', e => { S.listen = S.listen || {}; S.listen.holdKey = e.target.value; queueSave() })
-  $('listenWakeWord').addEventListener('change', e => { const w = e.target.value.trim().toLowerCase(); if (!/^[a-z]{3,16}$/.test(w)) { e.target.value = $('wakeName').textContent; return } S.listen = S.listen || {}; S.listen.wakeWord = w; $('wakeName').textContent = w[0].toUpperCase() + w.slice(1); e.target.value = $('wakeName').textContent; queueSave() })
+  $('listenWakeWord').addEventListener('change', e => { let w = e.target.value.trim(); if (!/^[A-Za-z]{3,16}$/.test(w)) { e.target.value = $('wakeName').textContent; return } w = w[0].toUpperCase() + w.slice(1); S.assistant = { name: w }; S.listen = S.listen || {}; S.listen.wakeWord = w.toLowerCase(); $('wakeName').textContent = w; e.target.value = w; queueSave() })
   $('listenMic').addEventListener('change', e => { S.listen = S.listen || {}; S.listen.mic = e.target.value; queueSave() })
+  $('homeMonitor').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.stage.homeMonitor = b.dataset.v; render(); queueSave() })
+  $('boxPlace').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.stage.boxPlace = b.dataset.v; render(); queueSave() })
   $('side').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return
     S.stage.side = b.dataset.v; render(); queueSave()
@@ -365,13 +379,13 @@
   // reset
   $('reset').addEventListener('click', async e => {
     e.preventDefault()
-    if (!confirm('Reset all Kotone settings to defaults?')) return
+    if (!confirm('Reset all settings to defaults?')) return
     try { const r = await fetch('/settings/defaults'); if (r.ok) S = await r.json(); else throw 0 } catch { S = JSON.parse(JSON.stringify(FALLBACK)) }
     note(''); render(); flush()
   })
 
   // save before closing
-  window.addEventListener('pagehide', () => { if (saveTimer) { clearTimeout(saveTimer); navigator.sendBeacon('/settings', new Blob([JSON.stringify(S)], { type: 'application/json' })) } })
+  window.addEventListener('pagehide', () => { if (saveTimer) { clearTimeout(saveTimer); navigator.sendBeacon('/settings', new Blob([JSON.stringify(S, (k, v) => (k === 'posX' || k === 'posY' || k === 'posMonitor') ? undefined : v)], { type: 'application/json' })) } })
 
   // ---- load ----
   async function loadMonitors() {
@@ -388,7 +402,7 @@
   }
   async function loadMics() {
     try {
-      const r = await fetch('http://127.0.0.1:8769/mics'); if (!r.ok) return
+      const r = await fetch((new URLSearchParams(location.search).get('ear') || 'http://127.0.0.1:8769') + '/mics'); if (!r.ok) return
       const list = await r.json(), sel = $('listenMic')
       sel.length = 0
       for (const n of list) sel.add(new Option(n, n))
