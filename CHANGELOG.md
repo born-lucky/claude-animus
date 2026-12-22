@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Animus: change Anima's avatar by uploading a .vrm (Change avatar in her room, Upload .vrm in Settings, or drop the file on the window). She changes on the desktop and in Animus at once; Undo and Go back put the old one back.
+
 ## 1.3.0 (2026-12-22)
 
 - The installer sets up and starts only Anima's own avatar app. It no longer looks for, downloads, starts or mentions the external VTuber app older versions used, and the bridge no longer needs its package.
