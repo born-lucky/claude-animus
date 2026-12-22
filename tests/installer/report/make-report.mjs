@@ -6,13 +6,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const KNOWN = ['static', 'bare', 'ready', 'update'];
+const KNOWN = ['static', 'bare', 'ready', 'update', 'over', 'last'];
 const NAMES = {
   static: 'The download file',
   bare: 'Fresh PC, nothing installed',
   ready: 'PC with the needed programs already there',
   update: 'Updating from 1.2.0, new folder',
   over: 'Updating from 1.2.0, unzipped over the same folder',
+  last: 'Updating from the version that is public now',
   try: 'Tried by hand',
 };
 const GROUPS = ['Download', 'Fresh PC', 'Install', 'Starts', 'Works', 'No old version', 'Update', 'Uninstall'];

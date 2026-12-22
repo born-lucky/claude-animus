@@ -16,7 +16,8 @@ param(
   [string]$App = 'C:\Users\WDAGUtilityAccount\claude-animus',
   [string]$Out = 'C:\out',
   [ValidateSet('bare', 'ready', 'update', 'over')][string]$Scenario = 'ready',
-  [string]$OldApp = ''
+  [string]$OldApp = '',
+  [string]$OldVersion = '1.2.0'
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -35,6 +36,9 @@ $App = $App.TrimEnd('\')
 $OldApp = $OldApp.TrimEnd('\')
 $ClaudeSettings = "$env:USERPROFILE\.claude\settings.json"
 
+$HasCursor = (Test-Path "$App\scripts\watchdog.ps1") -and [bool](Select-String -Path "$App\scripts\watchdog.ps1" -Pattern 'claude_cursor\.py' -Quiet)   # from 1.3.1 on
+$OldAiri = [version]$OldVersion -lt [version]'1.3.0'   # versions before 1.3.0 worked through the AIRI app
+
 # Everything the product keeps running. text = what its command line holds; exe = process name.
 $ServiceTable = @(
   @{ name = 'watchdog';      exe = 'powershell.exe';    text = 'watchdog.ps1' },
@@ -49,6 +53,7 @@ $ServiceTable = @(
   @{ name = 'Animus window'; exe = 'AnimaShowcase.exe'; text = '' },
   @{ name = 'avatar';        exe = 'electron.exe';      text = 'avatar-app' }
 )
+if ($HasCursor) { $ServiceTable += @{ name = 'Claude Cursor'; exe = 'python*.exe'; text = 'claude_cursor.py' } }
 
 # ================================================================ pure helpers (no Windows calls)
 function Pass($d, $e) { @{ status = 'pass'; detail = $d; evidence = $e } }
@@ -372,6 +377,7 @@ $Parts = @(
   @{ id = 'avatar';        name = 'the avatar app (port 8778)';               test = { [bool](Get-AvatarBase) } },
   @{ id = 'avatar-window'; name = 'the avatar on the screen';                 test = { $p = @(Get-AvatarPids); $p.Count -and @(Get-ScreenWindows $p).Count } }
 )
+if ($HasCursor) { $Parts += @{ id = 'cursor'; name = "Claude Cursor, Claude's own pointer"; test = { [bool]@(Get-Processes | Where-Object { $_.Name -like 'python*.exe' -and (Test-Under $_.CommandLine $App) -and $_.CommandLine -like '*claude_cursor.py*' }).Count } } }
 # Waits for all of them together. Returns id -> seconds until it was there (missing = never).
 function Wait-Parts([string]$ShotName) {
   $t = [Diagnostics.Stopwatch]::StartNew(); $seen = @{}; $script:AvatarShot = ''; $script:AvatarShotNote = ''
@@ -462,6 +468,26 @@ function Test-Claude([string]$prefix, [string]$group) {
   Check "${prefix}claude-settings-kept" $group "The person's own Claude Code settings are untouched" {
     $d = @(Compare-UserSettings $Seed (Read-ClaudeSettings))
     if ($d.Count) { Fail "Changed: $($d -join ', ')." } else { Pass 'Their setting, permissions, non-English text and own hook are all still there.' }
+  }
+}
+
+# Claude Cursor and Anima's tools, as Claude Code itself sees them. 'list' also starts each one and says whether it answers.
+function Test-ClaudeTools([string]$prefix, [string]$group) {
+  if (-not $HasCursor) { return }
+  Check "${prefix}claude-tools" $group "Claude Code has Claude Cursor and Anima's tools, from this version" {
+    if (-not (Get-Command claude -ErrorAction SilentlyContinue)) { return (Skip 'Claude Code is not on this test Windows.') }
+    $bad = @(); $l = ''
+    for ($i = 0; $i -lt 2; $i++) { $bad = @(); $r = Invoke-Logged 'claude mcp list' "${prefix}claude-tools.log" $env:USERPROFILE 120
+      foreach ($n in 'claude-cursor', 'anima-tools') { $l = "$(@($r.text -split "\r?\n" | Where-Object { $_ -match "^\s*$n\s*:" })[0])"
+        if (-not $l) { $bad += "$n is not there" } elseif (-not (Test-Under $l $App)) { $bad += "$n points somewhere else: $l" } elseif ($l -notmatch 'Connected') { $bad += "$n does not answer: $l" } }
+      if (-not $bad.Count) { break }; Start-Sleep 5 }
+    if ($bad.Count) { Fail ($bad -join '; ') $r.log } else { Pass 'Both are there, come from the installed folder and answer.' $r.log }
+  }
+}
+function Test-NoErrorWindows([string]$prefix, [string]$when) {
+  Check "${prefix}no-error-windows" 'Starts' "No Windows error message pops up$when" {
+    $w = @([KitNative]::Visible() | Where-Object { $_.W -gt 50 -and $_.Title } | ForEach-Object { $n = (Get-Process -Id $_.Pid -ErrorAction SilentlyContinue).ProcessName; if ($n -match '^(wscript|cscript|WerFault)$' -or $_.Title -match '(?i)\berror\b|Script Host|has stopped') { "$($_.Title) ($n)" } })
+    if ($w.Count) { Fail "On the screen: $($w -join ', ')." (Save-Screen "${prefix}error-window") } else { Pass 'None.' }
   }
 }
 
@@ -685,6 +711,7 @@ function Test-Login([string]$prefix, [string]$group) {
   Check "${prefix}login-once" $group 'After signing in, nothing runs twice' {
     $p = @(Get-Doubles); if ($p.Count) { Fail "Running twice: $((@($p | ForEach-Object { "$($_.name) x$($_.copies)" })) -join ', ')." } else { Pass 'Everything runs once.' }
   }
+  Test-NoErrorWindows "${prefix}login-" ' after signing in'
 }
 
 function Test-Uninstall {
@@ -700,6 +727,10 @@ function Test-Uninstall {
     $p = @(Get-Ours); $names = @(Get-ServiceCopies $p | Where-Object { $_.copies } | ForEach-Object { $_.name })
     if ($p.Count) { Fail "Still running: $(if ($names.Count) { $names -join ', ' } else { Format-Procs $p })." (Format-Procs $p) } else { Pass 'Nothing.' $pic }
   }
+  if ($HasCursor -and (Get-Command claude -ErrorAction SilentlyContinue)) { Check 'uninstall-no-claude-tools' $g "After uninstalling, Claude Code no longer has its tools" {
+    $r = Invoke-Logged 'claude mcp list' 'uninstall-claude-tools.log' $env:USERPROFILE 120; $l = @($r.text -split "\r?\n" | Where-Object { $_ -match '^\s*(claude-cursor|anima-tools)\s*:' })
+    if ($l.Count) { Fail "Left: $($l -join ' | ')" $r.log } else { Pass 'Both are gone.' $r.log }
+  } }
   Check 'uninstall-no-shortcuts' $g 'After uninstalling, its shortcuts are gone' {
     $l = @(Get-OurLinks); if ($l.Count) { Fail "Left: $((@($l | ForEach-Object { "$($_.name)$(if ($_.startup) { ' (starts at sign-in)' })" })) -join ', ')." (@($l | ForEach-Object { $_.file }) -join ' | ') } else { Pass 'All gone.' }
   }
@@ -758,10 +789,8 @@ function Invoke-Ready {
   Test-Shortcuts '' 'Install'
   Test-Started $up '' 'Starts'
   Test-Avatar $up ''
-  Check 'no-error-windows' 'Starts' 'No Windows error message pops up' {
-    $w = @([KitNative]::Visible() | Where-Object { $_.W -gt 50 -and $_.Title } | ForEach-Object { $n = (Get-Process -Id $_.Pid -ErrorAction SilentlyContinue).ProcessName; if ($n -match '^(wscript|cscript|WerFault)$' -or $_.Title -match '(?i)\berror\b|Script Host|has stopped') { "$($_.Title) ($n)" } })
-    if ($w.Count) { Fail "On the screen: $($w -join ', ')." (Save-Screen 'error-window') } else { Pass 'None.' }
-  }
+  Test-NoErrorWindows '' ''
+  Test-ClaudeTools '' 'Install'
   Check 'runs-once' 'Starts' 'Everything runs exactly once' { $p = @(Get-Doubles); if ($p.Count) { Fail "Running twice: $((@($p | ForEach-Object { "$($_.name) x$($_.copies)" })) -join ', ')." } else { Pass 'Nothing runs twice.' } }
   Step 'works' { Test-Works }
   Step 'animus' { Test-Animus }
@@ -781,6 +810,7 @@ function Invoke-Update {
   }
   Set-SeedSettings
 
+  if ($OldAiri) {
   # A stand-in for the old AIRI app: same place, same name, a small window. Without it the old AIRI steps would not run.
   $airi = "$env:LOCALAPPDATA\Programs\airi\airi.exe"
   New-Item -ItemType Directory -Force (Split-Path $airi) | Out-Null
@@ -794,6 +824,7 @@ function Invoke-Update {
   $oi = Read-Shared "$OldApp\install.ps1"; $bad = "'import sys;print(`"%d.%d`" % sys.version_info[:2])'"
   if ($oi.Contains($bad)) { [IO.File]::WriteAllText("$OldApp\install.ps1", $oi.Replace($bad, "`"import sys;print('%d.%d' % sys.version_info[:2])`""), (New-Object Text.UTF8Encoding $true)) }
 
+  }
   # The old version the old way: install.ps1 by hand, which finds AIRI (its double-click file already skipped it).
   $old = Invoke-Logged "powershell -NoProfile -ExecutionPolicy Bypass -File `"$OldApp\install.ps1`"" 'install-old.log' $OldApp $InstallLimitSec
   Wait-Until 120 { (Test-Http 'http://127.0.0.1:8765/status' 'pending') -and (Test-Http 'http://127.0.0.1:8774/api/ping' 'ok') } | Out-Null
@@ -801,11 +832,12 @@ function Invoke-Update {
   $oldLinks = @(Get-AiriLinks)
   Check 'update-old-in-place' $g 'The old version was really there first, with its AIRI shortcuts' {
     if ($old.timedOut -or -not (Test-SaysDone $old.text)) { Skip "The old version did not install completely, so the update was tested on top of half of it. Last line: $(Get-Tail "$Out\$($old.log)" 1)" $old.log }
+    elseif (-not $OldAiri) { Pass "Version $OldVersion installed." $pic }
     elseif (-not $oldLinks.Count) { Skip 'The old version made no AIRI shortcuts, so cleaning them up could not be tested.' $old.log }
     else { Pass "Old version installed, with $($oldLinks.Count) AIRI shortcuts." $pic }
   }
   # On most real PCs the old version was running (it needs VBScript, which this Windows lacks): start its programs directly instead.
-  if (-not (Test-Path "$env:WINDIR\System32\vbscript.dll")) {
+  if ($OldAiri -and -not (Test-Path "$env:WINDIR\System32\vbscript.dll")) {
     New-Item -ItemType Directory -Force "$OldApp\logs" | Out-Null
     Start-Process cmd.exe "/c cd /d `"$OldApp`" && node bridge.mjs >> logs\bridge.log 2>&1" -WindowStyle Hidden
     Start-Process powershell.exe "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$OldApp\scripts\watchdog.ps1`"" -WindowStyle Hidden
@@ -813,7 +845,8 @@ function Invoke-Update {
   }
   Check 'update-old-was-running' $g 'The old version was really running when the update started' {
     $n = @(Get-ServiceCopies (Get-Processes) | Where-Object { $_.copies } | ForEach-Object { $_.name }); $air = @(Get-Process airi -ErrorAction SilentlyContinue).Count
-    if ($n.Count -ge 3 -and $air) { Pass "Running: $($n -join ', '), and the AIRI stand-in." } else { Skip "Only this was running: $($n -join ', '); AIRI stand-in: $([bool]$air). So switching off the old version was only partly tested." }
+    if ($n.Count -ge 3 -and -not $OldAiri) { Pass "Running: $($n -join ', ')." }
+    elseif ($n.Count -ge 3 -and $air) { Pass "Running: $($n -join ', '), and the AIRI stand-in." } else { Skip "Only this was running: $($n -join ', '); AIRI stand-in: $([bool]$air). So switching off the old version was only partly tested." }
   }
   # the person's own choices in the old version
   $vf = "$OldApp\voice.json"; try { $v = Read-Shared $vf | ConvertFrom-Json; $v | Add-Member speed 1.11 -Force; Write-Utf8 $vf ($v | ConvertTo-Json -Depth 8) } catch { }
@@ -828,6 +861,7 @@ function Invoke-Update {
   Test-InstallOutput $run 'update-' $g
   Test-Built 'update-' $g
   Test-Claude 'update-' $g
+  Test-ClaudeTools 'update-' $g
   Test-Shortcuts 'update-' $g
   Test-Started $up 'update-' $g
   Test-Avatar $up 'update-'

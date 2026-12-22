@@ -1,14 +1,14 @@
 <#
   Tests a Claude Animus download in Windows Sandbox: a clean, throwaway Windows, separate from this PC.
     -Mode try    opens it on screen for a person. Closing the window erases everything in it.
-    -Mode auto   runs every check out of sight (static, bare, ready, update, over) and writes runs\<time>\report.html.
+    -Mode auto   runs every check out of sight (static, bare, ready, update, over, last) and writes runs\<time>\report.html.
                  Exit code 0 = ready to release, 1 = something must be fixed, 2 = a check did not finish.
-  -Zip <file>    the build to test. Without it: the newest version among candidates\ and the public release.
+  -Zip <file>    the build to test. Without it: try = the public release, auto = the newest among candidates\ and the public release.
 #>
 param(
   [ValidateSet('try', 'auto')][string]$Mode = 'try',
   [string]$Zip,
-  [string]$Scenario = 'static,bare,ready,update,over',
+  [string]$Scenario = 'static,bare,ready,update,over,last',
   [string]$OldVersion = '1.2.0',
   [int]$MemoryMB = 6144,
   [int]$LimitMin = 75,
@@ -34,14 +34,15 @@ function Assert-Signed($file, $who) { $s = Get-AuthenticodeSignature $file; if (
 if (Test-Game) { Stop-With 'A game is running, so nothing was started. Try again after the game.' }
 if (-not (Test-Path "$env:WINDIR\System32\WindowsSandbox.exe")) { Stop-With 'Windows Sandbox is not turned on. Turn it on in "Turn Windows features on or off" (needs a restart).' }
 if (Get-SandboxProcs | Where-Object Name -ne 'WindowsSandboxServer') { Stop-With 'A test Windows is already open. Close its window first, then start this again.' }
-if ((Get-PSDrive C).Free -lt 4.5GB) { Stop-With "Drive C has only $([math]::Round((Get-PSDrive C).Free / 1GB, 1)) GB free. The test needs 4.5 GB while it runs, and gives it back afterwards." }
+$needGB = if ($Mode -eq 'try') { 6 } else { 7 }
+if ((Get-PSDrive C).Free -lt $needGB * 1GB) { Stop-With "Drive C has only $([math]::Round((Get-PSDrive C).Free / 1GB, 1)) GB free, so nothing was started. The test asks for $needGB GB free, so that it can never fill the drive. What it uses is given back afterwards." }
 $freeMB = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1KB
 if ($freeMB -lt $MemoryMB + 1500) { $MemoryMB = 4096 }
 if ($freeMB -lt 5500) { Stop-With 'Not enough free memory for a test Windows right now. Close some programs and try again.' }
 
 # ---- which build
 if (-not $Zip) {
-  $local = Get-ChildItem "$Kit\candidates\*.zip" -ErrorAction SilentlyContinue | Sort-Object { Get-Ver $_.Name }, LastWriteTime | Select-Object -Last 1
+  $local = if ($Mode -eq 'auto') { Get-ChildItem "$Kit\candidates\*.zip" -ErrorAction SilentlyContinue | Sort-Object { Get-Ver $_.Name }, LastWriteTime | Select-Object -Last 1 }
   $asset = $null; try { $asset = (Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/latest").assets | Where-Object { $_.name -like '*windows.zip' } | Select-Object -First 1 } catch { Say 'could not ask GitHub for the public release' }
   if ($asset -and (-not $local -or (Get-Ver $asset.name) -ge (Get-Ver $local.Name))) { $Zip = Fetch $asset.browser_download_url "$Cache\public-$($asset.name)" }
   elseif ($local) { $Zip = $local.FullName } else { Stop-With 'There is no build to test.' }
@@ -57,6 +58,10 @@ if ($Mode -eq 'auto') {
   if (-not (Test-Path "$Cache\node.msi")) { $null = Fetch "https://nodejs.org/dist/$($lts.version)/node-$($lts.version)-x64.msi" "$Cache\node.msi" }
   $null = Fetch 'https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe' "$Cache\python.exe"
   Assert-Signed "$Cache\node.msi" 'OpenJS'; Assert-Signed "$Cache\python.exe" 'Python Software Foundation'
+  if ($Scenario -match 'last') {   # the version people have today
+    $l = (Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/latest").assets | Where-Object { $_.name -like '*windows.zip' } | Select-Object -First 1
+    $LastZip = Fetch $l.browser_download_url "$Cache\public-$($l.name)"
+  }
   if ($Scenario -match 'update|over') { $null = Fetch "https://github.com/$Repo/releases/download/v$OldVersion/ClaudeAnimus-$OldVersion-windows.zip" "$Cache\old-$OldVersion.zip" }
 }
 
@@ -75,8 +80,9 @@ function Start-Sandbox([string]$name) {
   Copy-Item $Zip "$in\new.zip"; Copy-Item "$Kit\guest\*" $in -Recurse
   Copy-Item "$Cache\winget.msixbundle", "$Cache\winget-deps.zip" $in
   if ($name -ne 'try') { Copy-Item "$Cache\node.msi", "$Cache\python.exe" $in }
+  if ($name -eq 'last') { Copy-Item $LastZip "$in\old.zip" }
   if ($name -in 'update', 'over') { Copy-Item "$Cache\old-$OldVersion.zip" "$in\old.zip" }
-  Save-Json "$in\job.json" @{ scenario = $name; version = $ver; zip = (Split-Path $Zip -Leaf); sha256 = $sha }
+  Save-Json "$in\job.json" @{ scenario = $name; version = $ver; zip = (Split-Path $Zip -Leaf); sha256 = $sha; oldVersion = $(if ($name -eq 'last') { "$(Get-Ver (Split-Path $LastZip -Leaf))" } elseif ($name -in 'update', 'over') { $OldVersion } else { '' }) }
   $esc = { param($s) [Security.SecurityElement]::Escape($s) }
   $wsb = "$RunDir\$name.wsb"
   Set-Content $wsb -Encoding UTF8 @"
@@ -132,7 +138,9 @@ foreach ($s in $list) {
     continue
   }
   if (Test-Game) { Say "a game started, so '$s' was not run"; continue }
+  if ((Get-PSDrive C).Free -lt $needGB * 1GB) { Say "drive C has less than $needGB GB free, so '$s' and the rest were not run"; break }
   Say "starting a clean Windows: $s"
+  $low = $false; $cStart = (Get-PSDrive C).Free; $cMin = $cStart
   $front = [Kit.Win]::GetForegroundWindow(); $t = Get-Date; $again = $false
   Start-Sandbox $s
   while (-not (Test-Path "$out\done.json")) {
@@ -148,13 +156,15 @@ foreach ($s in $list) {
     if ($age -gt $LimitMin * 60) { Say "$s took too long"; break }
     if ($age -gt $(if (Test-Path "$out\setup.log") { 60 } else { 230 }) -and -not (Get-SandboxProcs | Where-Object Name -ne 'WindowsSandboxServer')) { Say "$s : the test Windows was closed early"; break }
     if (Test-Game) { Say "a game started, so '$s' was stopped"; break }
-    if ((Get-PSDrive C).Free -lt 1.5GB) { Say "drive C is almost full, so '$s' was stopped"; break }
+    $c = (Get-PSDrive C).Free; if ($c -lt $cMin) { $cMin = $c }
+    if ($c -lt 3GB) { $low = $true; Say "drive C is down to $([math]::Round($c / 1GB, 1)) GB, so '$s' was stopped"; break }
   }
   # The test Windows shuts itself down. If it can't, end the session windows this script opened.
   for ($i = 0; $i -lt 30 -and (Get-SandboxProcs | Where-Object Name -ne 'WindowsSandboxServer'); $i++) { Start-Sleep 2 }
   Stop-Sandbox $t; Start-Sleep 8
   Remove-Item "$RunDir\in-$s" -Recurse -Force -ErrorAction SilentlyContinue
-  Say "$s finished after $([int]((Get-Date) - $t).TotalMinutes) minutes"
+  Say "$s finished after $([int]((Get-Date) - $t).TotalMinutes) minutes (free on drive C: $([math]::Round($cStart / 1GB, 1)) GB before, $([math]::Round($cMin / 1GB, 1)) at the lowest, $([math]::Round((Get-PSDrive C).Free / 1GB, 1)) now)"
+  if ($low) { Say 'the rest was not run, because drive C is short of space'; break }
   if (Get-SandboxProcs | Where-Object Name -ne 'WindowsSandboxServer') { Say 'the test Windows did not close, so the rest was not run'; break }
 }
 & $node "$Kit\report\make-report.mjs" $RunDir --expect ($list -join ',') | Out-Host; $code = $LASTEXITCODE

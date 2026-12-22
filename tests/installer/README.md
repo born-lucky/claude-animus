@@ -5,7 +5,7 @@ from this PC. Nothing in it can reach the live Anima, the Claude chats, calendar
 
 ## Try it yourself
 Double-click **Test the installer**. A window with a clean Windows opens and shows what to do.
-Close that window to reset. The newest build is used: the public release, or a newer one in `candidates\`.
+Close that window to reset. It is always the real public download, the one a stranger gets.
 
 ## Before every release
 1. Put the exact zip that will be published in `candidates\` as `ClaudeAnimus-<version>-windows.zip`.
@@ -22,12 +22,13 @@ From a script: `powershell -File start.ps1 -Mode auto -Zip <file>`. Exit code 0 
 | ready | Install, start, speak, Animus window, second install, sign-in, uninstall. |
 | update | From 1.2.0 with AIRI open, into a new folder: settings kept, only the new version runs. |
 | over | From 1.2.0, unzipped over the same folder. |
+| last | From the version that is public now, into a new folder. |
 
-It does not start while a game is running, and stops if one starts. It needs 4.5 GB free on drive C while it runs.
+It does not start while a game is running, and stops if one starts. It asks for 7 GB free on drive C (6 GB to try it by hand) and stops itself if less than 3 GB is left.
 `private-words.txt` (optional, never share it) lists names that must not be in a download, one per line.
 
 ## Set it up with Claude Code
-Needs Windows 11 Pro, Node.js 20 or newer and about 5 GB free on drive C. Paste this into Claude Code:
+Needs Windows 11 Pro, Node.js 20 or newer and about 7 GB free on drive C. Paste this into Claude Code:
 
 > Set up the installer test in this folder. Check that Windows Sandbox is turned on; if it is not, tell me which Windows
 > feature to turn on and that the PC must restart, and wait for me. Then run `node static/selftest.mjs` and

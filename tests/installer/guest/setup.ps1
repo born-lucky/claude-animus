@@ -1,6 +1,6 @@
 # Runs at logon inside the throwaway Windows. Makes it look like an ordinary new PC, then starts the checks or hands over to the person.
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
-$job = Get-Content C:\kit\job.json -Raw | ConvertFrom-Json; $s = $job.scenario; $try = $s -eq 'try'
+$job = Get-Content C:\kit\job.json -Raw | ConvertFrom-Json; $s = $job.scenario; $try = $s -eq 'try'; $asUpdate = $s -in 'update', 'last'
 $App = "$env:USERPROFILE\claude-animus"; $log = 'C:\out\setup.log'
 function Note($m) { "$(Get-Date -f HH:mm:ss) $m" | Add-Content $log; if ($try) { Write-Host "  $m" } }
 function Save($f, $o) { [IO.File]::WriteAllText($f, ($o | ConvertTo-Json), (New-Object Text.UTF8Encoding $false)) }
@@ -30,7 +30,7 @@ public static class Quiet { public static int Mute() { IDev d; int r = ((IEnum)n
   Add-Type -A System.IO.Compression.FileSystem
   function Unpack($zip, $to) { $t = "$env:TEMP\u$(Get-Random)"; [IO.Compression.ZipFile]::ExtractToDirectory($zip, $t); Move-Item (Get-ChildItem $t -Directory | Select-Object -First 1).FullName $to; Remove-Item $t -Recurse -Force }
   Unpack $(if ($s -eq 'over') { 'C:\kit\old.zip' } else { 'C:\kit\new.zip' }) $App
-  if ($s -eq 'update') { Unpack 'C:\kit\old.zip' "$env:USERPROFILE\claude-animus-old" }
+  if ($asUpdate) { Unpack 'C:\kit\old.zip' "$env:USERPROFILE\claude-animus-old" }
   if ($try -or $s -eq 'bare') {   # every ordinary Windows 11 has winget; the sandbox leaves it out
     Note 'adding the Windows package installer (winget)'
     try {
@@ -44,6 +44,9 @@ public static class Quiet { public static int Mute() { IDev d; int r = ((IEnum)n
     $p = Start-Process C:\kit\python.exe '/quiet InstallAllUsers=0 PrependPath=1 Include_test=0' -Wait -PassThru; Note "python: $($p.ExitCode)"
   }
   $env:Path = "$([Environment]::GetEnvironmentVariable('Path', 'Machine'));$([Environment]::GetEnvironmentVariable('Path', 'User'))"
+  if (-not $try -and $s -ne 'bare') {   # like a person who already uses Claude Code (not signed in)
+    cmd /c 'npm install -g @anthropic-ai/claude-code >nul 2>&1'; Note "Claude Code: $(cmd /c 'claude --version 2>&1')"
+  }
   if ($try) {
     Copy-Item C:\kit\speak.cmd "$env:USERPROFILE\Desktop\Make Anima speak.cmd"
     Start-Process explorer.exe "/select,`"$App\Install Claude Animus.cmd`""
@@ -82,8 +85,9 @@ public static class Quiet { public static int Mute() { IDev d; int r = ((IEnum)n
       Start-Sleep 1
     }
   } else {
-    $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'C:\kit\checks.ps1', '-App', $App, '-Out', 'C:\out', '-Scenario', $s)
-    if ($s -eq 'update') { $a += '-OldApp', "$env:USERPROFILE\claude-animus-old" }
+    $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'C:\kit\checks.ps1', '-App', $App, '-Out', 'C:\out', '-Scenario', $(if ($asUpdate) { 'update' } else { $s }))
+    if ($job.oldVersion) { $a += '-OldVersion', $job.oldVersion }
+    if ($asUpdate) { $a += '-OldApp', "$env:USERPROFILE\claude-animus-old" }
     & powershell.exe @a *>> C:\out\checks.log
     Note "checks ended: $LASTEXITCODE"
     $r = if (Test-Path C:\out\run.json) { Get-Content C:\out\run.json -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
