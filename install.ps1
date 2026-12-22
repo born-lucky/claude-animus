@@ -10,6 +10,7 @@
     -NoListen    skip the speech-to-text packages (no voice replies; saves about 400 MB)
     -NoLaunch    do not start everything at the end
     -NoAnimus    skip the Animus app window (Anima still speaks replies)
+    -NoCursor    skip Claude Cursor (Claude's own pointers) and Anima's tools in your Claude chats
 #>
 param(
   [switch]$NoStartup,
@@ -17,6 +18,7 @@ param(
   [switch]$NoListen,
   [switch]$NoLaunch,
   [switch]$NoAnimus,
+  [switch]$NoCursor,   # skip Claude Cursor and Anima's tools for Claude chats
   [switch]$NoAiri   # accepted for older shortcuts and prompts; it changes nothing (there is only one setup now)
 )
 $ErrorActionPreference = 'Stop'
@@ -239,6 +241,18 @@ if (-not $NoHook) {
   Step 'Adding the Claude Code hooks (~/.claude/settings.json, backed up first)'
   & node (Join-Path $Root 'tools\hook-setup.mjs') install
   if ($LASTEXITCODE) { Warn 'Hooks not added. Add them by hand - see README "Manual setup".' }
+}
+
+# ---------------------------------------------------------------- 7b. Claude Cursor and Anima's tools
+if (-not $NoCursor) {
+  Step "Adding Claude Cursor and Anima's tools to Claude Code"
+  try {
+    $basePy = (& $venvPy -c "import sys;print(sys._base_executable)").Trim()
+    & (Join-Path $Root 'claude-cursor\install.ps1') -Python $basePy -NoStart | Out-Host
+    Ok 'Claude Cursor: every Claude chat gets its own pointer (the watchdog keeps it running; Ctrl+Alt+End pauses it)'
+  } catch { Warn "Claude Cursor not set up: $($_.Exception.Message). Run claude-cursor\install.ps1 later." }
+  try { & (Join-Path $Root 'anima-tools\install.ps1') | Out-Host; Ok "Anima's tools: Claude chats can speak, ask for you, show results and use the cursor" }
+  catch { Warn "Anima's tools not added: $($_.Exception.Message). Run anima-tools\install.ps1 later." }
 }
 
 # ---------------------------------------------------------------- 8. launch

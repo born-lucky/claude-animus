@@ -25,6 +25,10 @@ if (-not $claude) {
   $null = & claude mcp get anima-tools 2>&1
   $registered = ($LASTEXITCODE -eq 0)
   $ErrorActionPreference = 'Stop'
+  if ($registered -and -not ((& claude mcp get anima-tools 2>&1 | Out-String) -like "*$script*")) {
+    # registered from another folder (an older install): point it at this one
+    $ErrorActionPreference = 'Continue'; & claude mcp remove --scope user anima-tools 2>&1 | Out-Null; $ErrorActionPreference = 'Stop'; $registered = $false
+  }
   if ($registered) {
     Write-Output "Claude Code: anima-tools already registered (skipped)."
   } else {

@@ -43,6 +43,9 @@ while ($true) {
     $readAll = $false; try { $readAll = ((Get-Content (Join-Path $root 'settings.json') -Raw | ConvertFrom-Json).assistant.readEveryMessage -eq $true) } catch {}   # reading every chat aloud is a setting, off by default
     if ($readAll -and (Test-Path $watch) -and -not (Get-Process KotoneWatch -ErrorAction SilentlyContinue)) { Start-Process $watch -WorkingDirectory $root; Log "chat reader started" }
     elseif (-not $readAll) { Get-Process KotoneWatch -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $watch } | Stop-Process -Force -ErrorAction SilentlyContinue }
+    # Claude Cursor (claude-cursor\, set up by install.ps1): Claude's own pointers for every chat.
+    $ccPy = Join-Path $root 'claude-cursor\.venv\Scripts\pythonw.exe'
+    if ((Test-Path $ccPy) -and -not (Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object { $_.CommandLine -like "*$root\claude-cursor\claude_cursor.py*" })) { Start-Process $ccPy "`"$root\claude-cursor\claude_cursor.py`"" -WorkingDirectory (Join-Path $root 'claude-cursor'); Log "Claude Cursor started" }
     $pointer = Join-Path $root 'bin\ClaudePointer.exe'
     if ((Test-Path $pointer) -and -not (Get-Process ClaudePointer -ErrorAction SilentlyContinue)) { Start-Process $pointer; Log "pointer started" }
     # Anima's chat brain (hub\hub.mjs, port 8770): the Talk chat in Animus and her instant commands. Needs Claude Code signed in.

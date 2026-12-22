@@ -29,8 +29,12 @@ const VTEST = has('--vtest')   // VTUBER-1: hidden test instance: offscreen wind
 function log(...a) {
   const line = new Date().toLocaleTimeString() + ' ' + a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ')
   try { fs.appendFileSync(LOG_FILE, line + '\n') } catch {}
-  if (!app.isPackaged) console.log(line)
+  if (!app.isPackaged && consoleOk) { try { console.log(line) } catch { consoleOk = false } }
 }
+// EPIPE-1: started by the watchdog there is no console; a write to the closed pipe threw "EPIPE: broken pipe" and Electron showed
+// "A JavaScript error occurred in the main process". The log file above is the real log; console output is only a convenience.
+var consoleOk = true   // var: log() may run before this line
+for (const s of [process.stdout, process.stderr]) s && s.on && s.on('error', () => { consoleOk = false })
 const readJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')) } catch { return null } }
 
 // GRAPHICS-1: on some PCs (virtual machines, remote desktop, old graphics drivers) the default way of drawing 3D fails and she

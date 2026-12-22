@@ -15,6 +15,8 @@ else { Write-Host '    Node.js not found - remove the claude-hook.mjs and bringu
 
 Write-Host "`n==> Stopping Anima" -ForegroundColor Magenta
 & (Join-Path $Root 'scripts\stop-install.ps1') -Root $Root
+foreach ($u in 'claude-cursor\uninstall.ps1', 'anima-tools\uninstall.ps1') { $p = Join-Path $Root $u; if (Test-Path $p) { try { & $p | Out-Null } catch {} } }
+Ok 'Claude Cursor and Anima''s tools removed from Claude Code'
 $su = Join-Path $Root 'showcase\uninstall.ps1'; if (Test-Path $su) { try { & $su | Out-Null; Ok 'Animus removed (its shortcuts and hook)' } catch {} }
 
 Write-Host "`n==> Removing shortcuts" -ForegroundColor Magenta

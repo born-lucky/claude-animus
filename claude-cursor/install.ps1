@@ -7,12 +7,13 @@
 
   -DesktopApp also adds the server to the Claude desktop app (claude_desktop_config.json; restart the app).
 #>
-param([switch]$Startup, [switch]$DesktopApp)
+param([switch]$Startup, [switch]$DesktopApp, [string]$Python, [switch]$NoStart)   # -Python: the python.exe to build .venv with; -NoStart: the Claude Animus watchdog starts it
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $py = 'python'; if (Get-Command py -ErrorAction SilentlyContinue) { $py = 'py' }
 if (-not (Test-Path "$here\.venv\Scripts\python.exe")) {
-  if ($py -eq 'py') { & py -3 -m venv "$here\.venv" } else { & python -m venv "$here\.venv" }
+  if ($Python) { & $Python -m venv "$here\.venv" }
+  elseif ($py -eq 'py') { & py -3 -m venv "$here\.venv" } else { & python -m venv "$here\.venv" }
 }
 $vpy = "$here\.venv\Scripts\python.exe"
 & $vpy -m pip install -q --upgrade pip
@@ -44,5 +45,7 @@ if ($Startup) {
   $l.TargetPath = "$here\.venv\Scripts\pythonw.exe"; $l.Arguments = "`"$here\claude_cursor.py`""; $l.WorkingDirectory = $here; $l.Save()
   Write-Host "Starts at login."
 }
-Start-Process "$here\.venv\Scripts\pythonw.exe" -ArgumentList "`"$here\claude_cursor.py`"" -WorkingDirectory $here
-Write-Host "Claude Cursor is running. Ctrl+Alt+End pauses it."
+if (-not $NoStart) {
+  Start-Process "$here\.venv\Scripts\pythonw.exe" -ArgumentList "`"$here\claude_cursor.py`"" -WorkingDirectory $here
+  Write-Host "Claude Cursor is running. Ctrl+Alt+End pauses it."
+}
