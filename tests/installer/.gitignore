@@ -1,0 +1,6 @@
+cache/
+runs/
+candidates/
+private-words.txt
+last-*.log
+last-run.err
