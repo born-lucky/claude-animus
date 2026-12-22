@@ -1,0 +1,17 @@
+name: Fix the Japanese / 日本語の修正
+description: Point out unnatural or wrong Japanese. 不自然な日本語や誤訳を教えてください。
+labels: [documentation]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where is it? / 場所
+      placeholder: README.ja.md
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: Current text and a better version / 今の文と、直した文
+    validations:
+      required: true

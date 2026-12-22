@@ -1,5 +1,7 @@
 <div align="center">
 
+**English** · [日本語](README.ja.md)
+
 <img src="media/animus-icon.png" width="96" alt="Claude Animus icon">
 
 # Claude Animus
@@ -284,6 +286,10 @@ Logs are in `logs\`: `bridge.log`, `watchdog.log`, `listen.log`, `reply.log`, `b
 powershell -ExecutionPolicy Bypass -File .\uninstall.ps1          # hook, shortcuts, processes
 powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -Purge   # also delete node_modules, .venv, models, bin
 ```
+
+## Contributing
+
+Ideas, fixes and avatars are welcome, in English or Japanese. See [CONTRIBUTING.md](CONTRIBUTING.md) ([日本語](CONTRIBUTING.ja.md)). Japanese voice and listening are the biggest gap.
 
 ## Credits & licenses
 

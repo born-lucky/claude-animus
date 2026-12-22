@@ -4,6 +4,8 @@
 
 - Fix: typing on the question card could go nowhere when a second chat asked at the same moment. New questions now join as "2 of 2", an answer never waits behind a page that is still loading, and a press that doesn't go through says why and keeps your text.
 - The card shows an open decision card with its choices even when Claude wrote more after it.
+- Japanese README and contributing guide, and issue forms in English and Japanese. Voice, listening and the app itself are still English only.
+- Fix: the Animus installer and uninstaller keep Japanese and other non-English text in Claude Code's `settings.json` intact.
 
 ## 1.1.0 (2026-12-22)
 

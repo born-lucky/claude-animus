@@ -1,0 +1,35 @@
+name: Something is broken / 不具合の報告
+description: Report a problem in English or Japanese. 日本語でも英語でも書けます。
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / 何が起きましたか？
+      description: What did you do, and what did you expect? / 何をして、どうなると思っていましたか？
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part? / どの部分ですか？
+      options:
+        - Installer / インストーラー
+        - Anima's voice or avatar / Anima の声やアバター
+        - Listening / 音声認識
+        - Animus window / Animus のウィンドウ
+        - Approve card / 承認カード
+        - Not sure / わからない
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and display language / Windows のバージョンと表示言語
+      placeholder: Windows 11, Japanese / Windows 11、日本語
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error text or log / エラーやログ
+      description: Logs are in the logs folder. Remove names, paths and keys first. / logs フォルダーにあります。名前、パス、キーは消してから貼ってください。
+      render: text

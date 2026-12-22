@@ -29,8 +29,8 @@ Get-Process AnimaShowcase -ErrorAction SilentlyContinue | Stop-Process -Force
 # 3. Claude Code hook (PostToolUse on Write and Bash); backs up settings.json first
 if (-not $NoHook) {
   $sf = "$env:USERPROFILE\.claude\settings.json"
-  $s = if (Test-Path $sf) { Get-Content $sf -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
-  $raw = if (Test-Path $sf) { Get-Content $sf -Raw } else { '' }
+  $s = if (Test-Path $sf) { Get-Content $sf -Raw -Encoding UTF8 | ConvertFrom-Json } else { [pscustomobject]@{} }
+  $raw = if (Test-Path $sf) { Get-Content $sf -Raw -Encoding UTF8 } else { '' }
   if ($raw -notmatch 'anima-showcase|showcase[\\/]+tools[\\/]+claude-hook') {
     if (Test-Path $sf) { Copy-Item $sf "$sf.before-showcase.bak" -Force }
     if (-not $s.PSObject.Properties['hooks']) { $s | Add-Member hooks ([pscustomobject]@{}) }
