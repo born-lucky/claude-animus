@@ -20,6 +20,8 @@
 </div>
 
 
+> **Heads up (Dec 22):** the current download (v1.2.0) does not install correctly on a new PC: it can't find Python, and Anima stays silent. A fixed installer is coming soon. Please wait for it before installing.
+
 > Claude Animus is a community project. It is not made by, endorsed by or affiliated with Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic.
 
 ---
