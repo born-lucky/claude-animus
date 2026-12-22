@@ -636,7 +636,7 @@ function serve() {
         if (j.wake) { popBox(); send('wake', { chime: false }) }
         if (typeof j.ear === 'string') { earState = j.ear; pushEar() }
         if (typeof j.heard === 'string') send('heard', j.heard)
-        if (typeof j.eval === 'string') return out(200, JSON.stringify(await win.webContents.executeJavaScript(j.eval)), 'application/json')
+        if (typeof j.eval === 'string' && (VTEST || cfg.mode === 'test') && !req.headers.origin) return out(200, JSON.stringify(await win.webContents.executeJavaScript(j.eval)), 'application/json')
         return out(200, 'ok')
       }
       if (req.method === 'POST' && p === '/dock') { let j = null; try { j = JSON.parse(await body(req)) } catch {} const d = dock.parseDock(j); if (!d) return out(400, 'bad'); onDock(d, 'post'); return out(200, JSON.stringify(dockStatus()), 'application/json') }

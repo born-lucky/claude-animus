@@ -16,7 +16,7 @@
 #>
 param([switch]$Test, [switch]$Plan, [string]$Json = '', [string]$PlanOut = '', [string]$Chat = '', [string]$Link = '', [string]$Cli = '', [string]$Open = '')
 $ErrorActionPreference = 'SilentlyContinue'
-$ktDir       = if ($env:KOTONE_HOME)         { $env:KOTONE_HOME }                       else { "$env:USERPROFILE\kotone" }
+$ktDir       = if ($env:KOTONE_HOME)         { $env:KOTONE_HOME }                       else { Split-Path -Parent $PSScriptRoot }   # the install folder
 $stageUrl    = if ($env:KOTONE_STAGE_URL)    { $env:KOTONE_STAGE_URL.TrimEnd('/') }     else { 'http://127.0.0.1:8768' }
 $pointerUrl  = if ($env:KOTONE_POINTER_URL)  { $env:KOTONE_POINTER_URL.TrimEnd('/') }   else { 'http://127.0.0.1:8767' }
 $sessionsDir = if ($env:KOTONE_SESSIONS_DIR) { $env:KOTONE_SESSIONS_DIR }               else { "$env:USERPROFILE\.claude\sessions" }
@@ -28,7 +28,7 @@ $planLog = New-Object System.Collections.ArrayList
 function Log($m){ if ($Plan) { [void]$planLog.Add("$m"); return }; Add-Content "$ktDir\bringup.log" ((Get-Date).ToString('HH:mm:ss ') + $m) }
 function Hit($u){
   try { Invoke-RestMethod $u -TimeoutSec 2 | Out-Null }
-  catch { if (-not $env:KOTONE_POINTER_URL) { Start-Process "$ktDir\ClaudePointer.exe"; Start-Sleep 1; try { Invoke-RestMethod $u -TimeoutSec 2 | Out-Null } catch {} } }
+  catch { if (-not $env:KOTONE_POINTER_URL) { $cp = if (Test-Path "$ktDir\bin\ClaudePointer.exe") { "$ktDir\bin\ClaudePointer.exe" } else { "$ktDir\ClaudePointer.exe" }; Start-Process $cp; Start-Sleep 1; try { Invoke-RestMethod $u -TimeoutSec 2 | Out-Null } catch {} } }
 }
 # Step 1 (the hook itself): save the event and hand off to a hidden copy, so the chat never waits on this script.
 # The hub path is already started hidden and detached, so it runs right here.

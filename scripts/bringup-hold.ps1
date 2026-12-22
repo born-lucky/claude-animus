@@ -2,7 +2,7 @@
 # Stops early when: the window is gone, the user had it in front and then left it, or a game starts. Log: kotone\bringup.log
 param([long]$Hwnd = 0, [double]$Secs = 20, [switch]$Fg, [string]$Tag = 'need')
 $ErrorActionPreference = 'SilentlyContinue'
-$ktDir = if ($env:KOTONE_HOME) { $env:KOTONE_HOME } else { "$env:USERPROFILE\kotone" }
+$ktDir = if ($env:KOTONE_HOME) { $env:KOTONE_HOME } else { Split-Path -Parent $PSScriptRoot }
 $stageUrl = if ($env:KOTONE_STAGE_URL) { $env:KOTONE_STAGE_URL.TrimEnd('/') } else { 'http://127.0.0.1:8768' }
 . "$PSScriptRoot\bringw.ps1"
 function Log($m) { Add-Content "$ktDir\bringup.log" ((Get-Date).ToString('HH:mm:ss ') + $m) }

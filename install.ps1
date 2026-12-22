@@ -56,7 +56,7 @@ foreach ($c in @(@('py', '-3'), @('python'), @('python3'))) {
   $cmd = Get-Command $c[0] -ErrorAction SilentlyContinue
   if (-not $cmd -or $cmd.Source -like '*WindowsApps*') { continue }
   $pyArgs = @($c | Select-Object -Skip 1)
-  try { $ver = & $c[0] @pyArgs -c 'import sys;print("%d.%d" % sys.version_info[:2])' 2>$null } catch { continue }
+  try { $ver = & $c[0] @pyArgs -c "import sys;print('%d.%d' % sys.version_info[:2])" 2>$null } catch { continue }
   if ($ver -and [version]$ver -ge [version]'3.10' -and [version]$ver -lt [version]'3.14') { $py = $c; break }
 }
 function Find-Py {
@@ -64,7 +64,7 @@ function Find-Py {
     $cmd = Get-Command $c[0] -ErrorAction SilentlyContinue
     if (-not $cmd -or $cmd.Source -like '*WindowsApps*') { continue }
     $pyArgs = @($c | Select-Object -Skip 1)
-    try { $v = & $c[0] @pyArgs -c 'import sys;print("%d.%d" % sys.version_info[:2])' 2>$null } catch { continue }
+    try { $v = & $c[0] @pyArgs -c "import sys;print('%d.%d' % sys.version_info[:2])" 2>$null } catch { continue }
     if ($v -and [version]$v -ge [version]'3.10' -and [version]$v -lt [version]'3.14') { $script:ver = $v; return ,$c }
   }
   return $null
@@ -104,7 +104,13 @@ foreach ($n in 'Claude Animus.lnk', 'Kotone.lnk') {
   }
 }
 & $stopper -Root $Root -Quiet -OldVtuber
-if ($oldRoot) { & $stopper -Root $oldRoot -Quiet; Ok "older install in $oldRoot stopped (its files are left there; delete that folder when you like)" }
+if ($oldRoot) {
+  & $stopper -Root $oldRoot -Quiet; Ok "older install in $oldRoot stopped (its files are left there; delete that folder when you like)"
+  # Keep the user's settings, voice and speech style, and an imported avatar.
+  foreach ($f in 'settings.json', 'voice.json', 'style.json') { $src = Join-Path $oldRoot $f; if (Test-Path $src) { Copy-Item $src (Join-Path $Root $f) -Force } }
+  $oldAv = Join-Path $oldRoot 'avatar'; Get-ChildItem $oldAv -Filter *.vrm -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne 'Kotone.vrm' } | Copy-Item -Destination (Join-Path $Root 'avatar') -Force
+  Ok 'settings, voice and imported avatars copied from the older install'
+}
 $gone = 0
 foreach ($p in @((Join-Path $startup 'Kotone AIRI.lnk'), (Join-Path $programs 'Kotone AIRI.lnk'), (Join-Path $startup 'Anima.lnk'))) { if (Test-Path $p) { Remove-Item $p -Force; $gone++ } }
 if ($gone) { Ok "removed $gone old shortcut(s): Anima now runs on her own avatar app" } else { Ok 'nothing old to switch over' }

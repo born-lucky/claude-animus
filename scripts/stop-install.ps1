@@ -10,7 +10,7 @@ param([Parameter(Mandatory)][string]$Root, [switch]$Quiet, [switch]$OldVtuber)
 $ErrorActionPreference = 'SilentlyContinue'
 $r = (Resolve-Path $Root).Path.TrimEnd('\')
 $under = { param($s) $s -and ($s.IndexOf($r + '\', [StringComparison]::OrdinalIgnoreCase) -ge 0) }
-$names = 'powershell.exe', 'wscript.exe', 'cmd.exe', 'node.exe', 'python.exe', 'pythonw.exe', 'electron.exe', 'KotoneStage.exe', 'KotoneWatch.exe', 'ClaudePointer.exe', 'AnimaSpot.exe', 'Duck.exe', 'airi.exe'
+$names = 'powershell.exe', 'wscript.exe', 'cmd.exe', 'node.exe', 'python.exe', 'pythonw.exe', 'electron.exe', 'KotoneStage.exe', 'KotoneWatch.exe', 'ClaudePointer.exe', 'AnimaSpot.exe', 'Duck.exe', 'AnimaShowcase.exe', 'airi.exe'
 $n = 0
 foreach ($p in @(Get-CimInstance Win32_Process)) {
   if ($p.ProcessId -eq $PID -or $names -notcontains $p.Name) { continue }   # only our kinds of program: an editor with a file of this folder open is left alone
