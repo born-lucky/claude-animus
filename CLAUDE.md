@@ -19,11 +19,8 @@ Internal file names (KotoneStage, kotone-*.js, avatar/Kotone.vrm, the "Kotone AI
 
 ## Install (what to do when the user asks you to set this up)
 1. Check prerequisites: `node -v` (>= 20) and `py -3 --version` (3.10 to 3.13). Install any that are missing with `winget install OpenJS.NodeJS.LTS` / `winget install Python.Python.3.12`. A new terminal may be needed after that.
-2. Run `powershell -ExecutionPolicy Bypass -File install.ps1 -InstallAiri` from the repo root. It's idempotent, so re-run it after fixing anything.
-3. Guide the user through the AIRI settings the installer prints (README "AIRI settings"). These are GUI clicks the user does in AIRI. Give them one step at a time:
-   - Chat provider "OpenAI Compatible": base URL `http://127.0.0.1:8765/v1/`, key `local`. Consciousness model `claude-relay`.
-   - Speech provider "OpenAI Compatible": base URL `http://127.0.0.1:8766/v1/`, key `local`. Speech model `kotone`, voice `kotone`.
-   - Models: import `avatar\Kotone.vrm`.
+2. Run `powershell -ExecutionPolicy Bypass -File install.ps1 -NoAiri` from the repo root. It's idempotent, so re-run it after fixing anything. It sets up Anima's own avatar app (`avatar-app/`, Start menu "Anima"). Use `-InstallAiri` only if the user asks for the older AIRI setup, then guide them through README "AIRI settings".
+3. Ask which avatar the user wants: the default (`avatar\Kotone.vrm`), their own .vrm (`node avatar-app\import-avatar.js "<path>"`), or one made with you in VRoid Studio step by step (export VRM 1.0, then import it). See avatar-app/README.md.
 4. Test with `powershell -File say.ps1 "Hi! It's me, Anima!"` and ask the user whether they can hear and see her.
 
 ## Troubleshooting checklist
