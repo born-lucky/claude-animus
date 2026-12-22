@@ -1,6 +1,6 @@
 // Spotify for Anima's instant lane: search a track and start it on your Spotify (app or web player) in ~0.5 s.
 // Uses the official Web API with Authorization Code + PKCE (no client secret). Needs Spotify Premium for playback control.
-// One-time setup:  node spotify.mjs login <clientId>   (opens the Spotify consent page; redirect http://127.0.0.1:8791/callback)
+// One-time setup: say "connect Spotify" (or node spotify.mjs setup), or  node spotify.mjs login <clientId>   (opens the Spotify consent page; redirect http://127.0.0.1:8791/callback)
 // Token file: <KOTONE_HOME>/spotify.json { client_id, access_token, refresh_token, expires_at }
 //   node spotify.mjs status | search "<q>" | play "<q>" | devices
 import http from 'node:http'
@@ -94,10 +94,61 @@ export function login(clientId) {
   })
 }
 
+// One-step connect from inside Anima ("connect Spotify"): a small local page walks through it. Spotify only lets
+// an app control playback for its own developer, so each person makes a free "app" on their account once (Spotify
+// requires Premium for that, Feb 2026), pastes its Client ID here, and approves. Returns the page URL, '' if already open.
+let setupSrv = null
+const PAGE = (msg = '') => `<!doctype html><meta charset="utf-8"><title>Connect Spotify to Anima</title>
+<style>body{font:15px "Segoe UI",sans-serif;background:#eef6fb;color:#123;margin:0;display:grid;place-items:center;min-height:100vh}
+.c{background:rgba(255,255,255,.75);border:1px solid #cfe6f3;border-radius:14px;padding:28px 32px;max-width:560px;box-shadow:0 8px 30px #9cc8e033}
+h1{font-size:20px;margin:0 0 6px}ol{padding-left:20px;line-height:1.7}code{background:#e3f1f9;padding:2px 6px;border-radius:5px}
+input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #b9dcef;border-radius:8px;font:inherit;margin:8px 0}
+button{background:#5fb4e0;color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;cursor:pointer}a{color:#2a86b8}.m{color:#b24}.s{color:#567;font-size:13px}</style>
+<div class="c"><h1>Connect Spotify to Anima</h1><p class="s">Needs Spotify Premium. Without Premium, Anima plays your songs on YouTube Music instead.</p>
+<ol><li><a href="https://developer.spotify.com/dashboard/create" target="_blank">Open the Spotify dashboard</a> and sign in.</li>
+<li>App name: <code>Anima</code>. Redirect URI: <code>${REDIRECT}</code> <button type="button" onclick="navigator.clipboard.writeText('${REDIRECT}')">Copy</button>. Tick <b>Web API</b>, agree, Save.</li>
+<li>Copy the <b>Client ID</b> from the app page and paste it here:</li></ol>
+<form method="post" action="/start"><input name="id" placeholder="Client ID" pattern="[0-9a-fA-F]{32}" required autofocus><button>Connect</button></form>
+<p class="m">${msg}</p></div>`
+export function setup() {
+  if (setupSrv) return Promise.resolve('')
+  let pend = null
+  return new Promise(res => {
+    const srv = setupSrv = http.createServer(async (rq, rs) => {
+      const u = new URL(rq.url, REDIRECT)
+      const html = (code, body) => { rs.writeHead(code, { 'content-type': 'text/html; charset=utf-8' }); rs.end(body) }
+      if (u.pathname === '/' && rq.method === 'GET') return html(200, PAGE())
+      if (u.pathname === '/start' && rq.method === 'POST') {
+        let b = ''; for await (const d of rq) { b += d; if (b.length > 2000) break }
+        const id = (new URLSearchParams(b).get('id') || '').trim()
+        if (!/^[0-9a-fA-F]{32}$/.test(id)) return html(400, PAGE('That does not look like a Client ID (32 letters and numbers).'))
+        const verifier = randomBytes(48).toString('base64url'), state = randomBytes(12).toString('hex')
+        pend = { id, verifier, state }
+        rs.writeHead(302, { location: 'https://accounts.spotify.com/authorize?' + form({ client_id: id, response_type: 'code', redirect_uri: REDIRECT, code_challenge_method: 'S256', code_challenge: createHash('sha256').update(verifier).digest('base64url'), scope: SCOPES, state }) })
+        return rs.end()
+      }
+      if (u.pathname === '/callback') {
+        const code = u.searchParams.get('code')
+        if (!pend || !code || u.searchParams.get('state') !== pend.state) return html(400, PAGE('Spotify said: ' + String(u.searchParams.get('error') || 'try again').replace(/[<>&"]/g, '') + '. Check the Redirect URI matches exactly.'))
+        const r = await req('POST', 'https://accounts.spotify.com/api/token', { headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: form({ grant_type: 'authorization_code', code, redirect_uri: REDIRECT, client_id: pend.id, code_verifier: pend.verifier }) })
+        if (!(r.status === 200 && r.json && r.json.refresh_token)) return html(500, PAGE('Spotify did not accept it (' + r.status + '). Try Connect again.'))
+        store({ client_id: pend.id, access_token: r.json.access_token, refresh_token: r.json.refresh_token, expires_at: Date.now() + r.json.expires_in * 1e3 })
+        html(200, '<body style="font:16px Segoe UI;padding:40px;background:#eef6fb">Spotify is connected. Say "Hey Anima, play ... on Spotify". You can close this tab.</body>')
+        setTimeout(() => { try { srv.close() } catch {} ; setupSrv = null }, 500); return
+      }
+      rs.writeHead(404); rs.end()
+    })
+    srv.on('error', () => { setupSrv = null; res('') })
+    srv.listen(PORT, '127.0.0.1', () => res(`http://127.0.0.1:${PORT}/`))
+    setTimeout(() => { try { srv.close() } catch {} ; setupSrv = null }, 15 * 60e3).unref()
+  })
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [cmd, ...rest] = process.argv.slice(2); const arg = rest.join(' ')
   const out = o => { console.log(JSON.stringify(o)); process.exit(0) }
   if (cmd === 'login') login(arg).then(ok => out({ ok }))
+  else if (cmd === 'setup') setup().then(u => console.log(u || 'already open'))
   else if (cmd === 'status') out({ configured: configured() })
   else if (cmd === 'search') search(arg).then(out)
   else if (cmd === 'devices') devices().then(out)

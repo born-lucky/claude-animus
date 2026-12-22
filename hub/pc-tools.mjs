@@ -21,7 +21,7 @@ const TOOLS = [
     run: a => /^https?:\/\//i.test(a.url || '') ? { intent: 'web', url: a.url, say: 'Opened.' } : null },
   { name: 'web_search', description: 'Open a Google search in the browser.', inputSchema: S({ query: str('Search terms') }, ['query']),
     run: a => ({ intent: 'web', url: 'https://www.google.com/search?q=' + encodeURIComponent(a.query), say: 'Searching.' }) },
-  { name: 'open_app', description: 'Open (or bring forward) an app from the Start menu, or a known site like Gmail.', inputSchema: S({ name: str('App name') }, ['name']), run: a => ({ intent: 'open', name: String(a.name).toLowerCase() }) },
+  { name: 'open_app', description: 'Open (or bring forward) an app from the Start menu, an installed game (Steam, Epic) by name, or a known site like Gmail.', inputSchema: S({ name: str('App name') }, ['name']), run: a => ({ intent: 'open', name: String(a.name).toLowerCase() }) },
   { name: 'close_app', description: 'Close an app window. Games, Steam, Discord, G HUB and Claude are never closed.', inputSchema: S({ name: str('App name') }, ['name']), run: a => ({ intent: 'close', name: String(a.name).toLowerCase() }) },
   { name: 'remind', description: 'Set a reminder or timer; she says it aloud when due.', inputSchema: S({ what: str('What to remind about'), minutes: { type: 'number', description: 'Minutes from now' } }, ['what', 'minutes']),
     run: a => ({ intent: 'remind', what: a.what, at: Date.now() + Math.max(0.1, +a.minutes || 1) * 60e3 }) },

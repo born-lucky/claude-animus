@@ -1,7 +1,5 @@
 # Anima instant commands
 
-> The repo's own chat brain in [`hub/`](../hub/README.md) already includes these commands. The patch scripts below are only for an older, separately installed hub.
-
 Say or type it, and it's done in well under a second. No waiting on the AI.
 
 "Hey Anima, play Espresso on Spotify", "pause", "next song", "volume 30", "open Discord", "close Notepad",
@@ -16,6 +14,12 @@ Say or type it, and it's done in well under a second. No waiting on the AI.
 - **Safe by default**: shut down, restart, sleep and emptying the recycle bin ask "are you sure?" first; games, Steam, Discord and Claude are never closed by voice.
 - **Stop words**: "stop", "shh", "never mind" hush her at once.
 - **Talk to Anima** button in every Animus section (`talkbtn.js`).
+
+## Games, apps and Spotify on any PC
+
+- **Games:** Anima finds installed Steam games (every library folder) and Epic games by herself. "Open Elden Ring", "play Counter-Strike" and "start Fortnite" launch them by name. Editors and demos only open when you name them.
+- **Apps:** anything in the Start menu, by name.
+- **Spotify:** say "connect Spotify". A small local page walks you through it in about a minute: make a free Spotify developer app, paste its Client ID, approve. Since February 2026 Spotify only allows this for **Premium** accounts. Without Premium, or before you connect, "play X" plays on YouTube Music. "Play X on Spotify" opens Spotify's search so the song is one click away.
 
 ## Quick start
 ```powershell
@@ -44,9 +48,6 @@ with redirect URI http://127.0.0.1:8791/callback and run node spotify.mjs login 
 | --- | --- |
 | `commands.mjs` | Matcher and actions; CLI for tests |
 | `spotify.mjs` | Spotify Web API (PKCE login, search, play) |
-| `pc-tools.mjs` | PC tools for her chat brain (MCP over stdio, no dependencies): music, video, apps, volume, web, reminders; pre-approved so she acts at once |
-| `rescue.mjs` | Claude Haiku rewrites a near-miss command into one the lane knows |
-| `patch-ears.mjs`, `patch-ears2.mjs`, `test-gpu-ears.py` | Speech-to-text on the GPU, with a CPU re-read and a GPU vs CPU replay test |
 | `talkbtn.js` | "Talk to Anima" header button for Animus |
 | `patch-hub.mjs`, `patch-animus.mjs` | Idempotent installers for a live Anima/Animus |
 | `test-commands.mjs` | Matcher tests |

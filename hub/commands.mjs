@@ -12,7 +12,7 @@
 // Seams: ANIMA_CMD_DRY=1 (run() describes the action, does nothing), KOTONE_HOME (reminders.json, commands.json),
 //        KOTONE_STAGE_URL (stop words hush the box; game check).
 import { spawn } from 'node:child_process'
-import { readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import http from 'node:http'
 import { fileURLToPath } from 'node:url'
@@ -147,6 +147,7 @@ export function match(text) {
     if ((m = tv.match(/^(?:find|show|get|open|pull up|put on|play|search for|look up|bring up)(?: me| us)?(?: up)?\s+(?:a |an |some |the |another )?(?:(?:youtube )?videos? (?:of|about|on|with)\s+(.+)|(.+?)\s+(?:youtube )?videos?)$/)))
       { const q = (m[1] || m[2] || '').replace(/^(?:a|an|some|the)\s+/, '').trim(); if (q && q.length <= 100) return { intent: 'video', query: q } }
   }
+  if (/^(?:connect|link|set ?up|sign (?:in|into)|log ?in(?: to)?|hook up)\s+(?:my\s+)?spotify(?: account)?$/.test(t)) return { intent: 'spotify-setup' }
   // "what's playing" / "what song is this"
   if (/^(?:what(?:'s| is) (?:playing|this song|this track|this playlist|the song|the song playing|on)(?: (?:right )?now)?|what song is (?:this|playing|that)|what(?:'s| is) this|what am i (?:listening to|playing)|what playlist is (?:this|playing|on)|name (?:this|that) song)$/.test(t)) return { intent: 'nowplaying' }
   // playlists: "play my X playlist", "play the playlist X", "play X playlist on youtube music"
@@ -254,7 +255,7 @@ const titleCase = s => s.replace(/\b\w/g, c => c.toUpperCase())
 // Start-menu apps, cached 10 min: [{ name, id }]
 let apps = null, appsAt = 0
 export async function startApps() {
-  if (!apps) warmMusic()
+  if (!apps) { warmMusic(); setTimeout(() => installedGames().catch(() => {}), 0) }
   if (apps && Date.now() - appsAt < 600e3) return apps
   const out = await psRun("Get-StartApps | ForEach-Object { $_.Name + [char]9 + $_.AppID }", 15000)
   if (out) { apps = out.split(/\r?\n/).map(l => l.split('\t')).filter(a => a[0] && a[1]).map(([name, id]) => ({ name: name.trim(), id: id.trim() })); appsAt = Date.now() }
@@ -263,6 +264,58 @@ export async function startApps() {
 const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
 const ALIAS = { 'vs code': 'visual studio code', vscode: 'visual studio code', 'file explorer': 'file explorer', explorer: 'file explorer', files: 'file explorer', settings: 'settings', terminal: 'terminal', cmd: 'command prompt', 'g hub': 'logitech g hub', ghub: 'logitech g hub', cs: 'counter-strike 2', cs2: 'counter-strike 2', 'counter strike': 'counter-strike 2', browser: 'microsoft edge', edge: 'microsoft edge', chrome: 'google chrome', calculator: 'calculator', notepad: 'notepad', claude: 'claude', animus: 'animus' }
 const SITES = { youtube: 'https://www.youtube.com', 'youtube music': 'https://music.youtube.com', 'yt music': 'https://music.youtube.com', gmail: 'https://mail.google.com', 'google docs': 'https://docs.google.com', github: 'https://github.com', twitter: 'https://x.com', x: 'https://x.com', reddit: 'https://www.reddit.com', netflix: 'https://www.netflix.com', twitch: 'https://www.twitch.tv', chatgpt: 'https://chatgpt.com', 'google maps': 'https://maps.google.com', maps: 'https://maps.google.com', 'google calendar': 'https://calendar.google.com', calendar: 'https://calendar.google.com', 'spotify web': 'https://open.spotify.com', amazon: 'https://www.amazon.com', wikipedia: 'https://www.wikipedia.org' }
+// installed games, found by herself on any PC: Steam (every library folder) and Epic. [{ name, url, kind }], cached 10 min
+let games = null, gamesAt = 0
+const STEAM_SKIP = /^(?:steamworks common redistributables|steam linux runtime|proton|steamvr|spacewar|steam controller configs|wallpaper engine)/i
+export async function installedGames() {
+  if (games && Date.now() - gamesAt < 600e3) return games
+  const out = []
+  try {
+    let root = process.env.ANIMA_STEAM_DIR || ''
+    if (!root && !DRY()) root = (await psRun("(Get-ItemProperty 'HKCU:\\Software\\Valve\\Steam').SteamPath", 4000)) || ''
+    if (!root) root = 'C:/Program Files (x86)/Steam'
+    const libs = new Set([root.replace(/\//g, '\\')])
+    try { for (const m of readFileSync(join(root, 'steamapps', 'libraryfolders.vdf'), 'utf8').matchAll(/"path"\s+"([^"]+)"/g)) libs.add(m[1].replace(/\\\\/g, '\\')) } catch {}
+    for (const lib of libs) {
+      let files = []; try { files = readdirSync(join(lib, 'steamapps')).filter(f => /^appmanifest_\d+\.acf$/.test(f)) } catch {}
+      for (const f of files) {
+        try { const t = readFileSync(join(lib, 'steamapps', f), 'utf8'); const id = (t.match(/"appid"\s+"(\d+)"/) || [])[1], name = (t.match(/"name"\s+"([^"]+)"/) || [])[1]
+          if (id && name && !STEAM_SKIP.test(name)) out.push({ name, url: 'steam://rungameid/' + id, kind: 'steam' }) } catch {}
+      }
+    }
+  } catch {}
+  try {
+    const dir = process.env.ANIMA_EPIC_DIR || join(process.env.ProgramData || 'C:\\ProgramData', 'Epic', 'EpicGamesLauncher', 'Data', 'Manifests')
+    for (const f of readdirSync(dir).filter(f => f.endsWith('.item'))) {
+      try { const j = JSON.parse(readFileSync(join(dir, f), 'utf8')); if (j.DisplayName && j.AppName && !(j.bIsApplication === false && j.bIsExecutable === false))
+        out.push({ name: j.DisplayName, url: 'com.epicgames.launcher://apps/' + encodeURIComponent(j.CatalogNamespace + ':' + j.CatalogItemId + ':' + j.AppName) + '?action=launch&silent=true', kind: 'epic' }) } catch {}
+    }
+  } catch {}
+  const seen = new Set(); games = out.filter(g => !seen.has(g.url) && seen.add(g.url)); gamesAt = Date.now(); return games
+}
+// how well a name fits an entry: 100 exact ... 20 loose; used for apps and games alike
+const ROMAN = { ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8' }
+const numfix = s => s.replace(/\b(ii|iii|iv|v|vi|vii|viii)\b/g, r => ROMAN[r]).replace(/\b(two|three|four|five)\b/g, w => ({ two: '2', three: '3', four: '4', five: '5' })[w])
+export function fit(list, name) {
+  const want = numfix(norm(ALIAS[norm(name)] || name)); if (!want) return { item: null, score: 0 }
+  let best = null, score = 0
+  for (const a of list) {
+    const n = numfix(norm(a.name)); let s = 0
+    if (n === want) s = 100
+    else if (n.startsWith(want + ' ') || n.startsWith(want)) s = 80 - (n.length - want.length) * 0.5
+    else if (n.split(' ').includes(want)) s = 60 - (n.length - want.length) * 0.3
+    else if (want.length >= 4 && n.includes(want)) s = 40 - (n.length - want.length) * 0.3
+    else if (want.split(' ').length > 1 && want.split(' ').every(w => n.includes(w))) s = 35
+    if (/uninstall|readme|help|documentation|release notes|website/.test(n)) s -= 30
+    if (/\b(?:editor|unreal engine|dedicated server|sdk|benchmark|demo)\b/.test(n) && !want.includes('editor') && !want.includes('demo')) s -= 45   // the game, not its tools
+    if (s > score) { score = s; best = a }
+  }
+  return { item: score >= 20 ? best : null, score }
+}
+async function launchGame(g) {
+  if (!DRY()) await open(g.url)
+  return { ok: true, say: 'Starting ' + g.name + '.', game: g.name, how: g.kind }
+}
 export function bestApp(list, name) {
   const want = norm(ALIAS[norm(name)] || name); if (!want) return null
   let best = null, score = 0
@@ -365,6 +418,9 @@ async function nowPlaying() {
 // "play X": Spotify when it is connected (spotify.mjs login) or asked for by name; otherwise YouTube Music, which can always start the song.
 async function playMusic(m) {
   const s = settings(); const asked = m.where || ''
+  if (!asked && m.kind !== 'playlist' && !/\bby\b|\bsong\b|\bmusic\b|\balbum\b/.test(m.query)) {
+    const g = fit(await installedGames(), m.query); if (g.item && g.score >= 70) return launchGame(g.item)   // "play counter strike" starts the game
+  }
   let where = asked === 'youtube music' ? 'youtube-music' : asked === 'youtube' ? 'youtube' : asked === 'spotify' ? 'spotify' : s.music
   if (where === 'auto') where = spotify.configured() ? 'spotify' : 'youtube-music'
   if (where === 'youtube-music' || where === 'youtube' || m.kind === 'playlist') return playYouTube(m.query, where !== 'youtube', m.kind)
@@ -375,10 +431,12 @@ async function playMusic(m) {
     const r = await spotify.play(m.query, player)
     if (r.ok) return { ok: true, say: 'Playing ' + r.track.name + ' by ' + r.track.artist + '.', how: 'api', device: r.device }
     if (r.why === 'not found') return { ok: true, say: "I couldn't find " + m.query + ' on Spotify.', how: 'api' }
+    if (/403/.test(r.why || '') && !asked) return playYouTube(m.query, true)   // no Premium: Spotify can't be started remotely, YouTube Music can
   }
+  if (!spotify.configured() && !asked) return playYouTube(m.query, true)
   // Spotify asked for but not connected: its search page, one click from playing
   await open(app ? 'spotify:search:' + m.query : 'https://open.spotify.com/search/' + encodeURIComponent(m.query))
-  return { ok: true, say: "Here's " + m.query + ' on Spotify.', how: 'search' }
+  return { ok: true, say: "Here's " + m.query + " on Spotify. Say connect Spotify and I can start songs myself.", how: 'search' }
 }
 
 // ---------- reminders (kotone\reminders.json, survive restarts) ----------
@@ -437,6 +495,12 @@ export async function run(m) {
       }
       case 'music': return await playMusic(m)
       case 'nowplaying': return await nowPlaying()
+      case 'spotify-setup': {
+        if (dry) return { ok: true, say: 'Opening Spotify setup.' }
+        const url = await spotify.setup()
+        if (!url) return { ok: true, say: "Spotify setup is already open." }
+        await open(url); return { ok: true, say: "I opened a short Spotify setup page. It takes about a minute." }
+      }
       case 'video': {
         const v = await lookup(m.query, 'video')
         if (!v) { await open('https://www.youtube.com/results?search_query=' + encodeURIComponent(m.query)); return { ok: true, say: "Here are " + m.query + ' videos.' } }
@@ -463,6 +527,8 @@ export async function run(m) {
       case 'open': {
         const n = norm(m.name)
         if (SITES[n] && !(n === 'youtube' && false)) { await open(SITES[n]); return { ok: true, say: 'Opening ' + titleCase(m.name) + '.' } }
+        { const [ga, ap] = await Promise.all([installedGames(), startApps()]); const g = fit(ga, m.name), p = fit(ap, m.name)
+          if (g.item && g.score >= 40 && g.score >= p.score) return await launchGame(g.item) }   // installed games (Steam, Epic) by name
         const a = bestApp(await startApps(), m.name)
         if (!a) { if (n === 'spotify') { await open('https://open.spotify.com'); return { ok: true, say: 'Opening Spotify.' } } return { ok: false, say: '' } }
         if (!dry) {
@@ -511,5 +577,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   else if (cmd === 'track') spotify.search(text).then(out)
   else if (cmd === 'video') findVideo(text).then(out)
   else if (cmd === 'playlist') findPlaylist(text).then(out)
+  else if (cmd === 'games') installedGames().then(g => out(g.map(x => x.kind + ': ' + x.name)))
   else { console.log('node commands.mjs match|dry|run|apps|reminders|track "<text>"'); process.exit(1) }
 }

@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.3.1 (2026-12-22)
 
 - Animus: change Anima's avatar by uploading a .vrm (Change avatar in her room, Upload .vrm in Settings, or drop the file on the window). She changes on the desktop and in Animus at once; Undo and Go back put the old one back.
+- Fix: Anima's app could stop with "A JavaScript error occurred in the main process" (EPIPE) when it had no console to write to. It now only writes its log file then.
+- The installer now also sets up Claude Cursor (every Claude chat gets its own pointer; the watchdog keeps it running) and Anima's tools for Claude chats (speak, ask for you, show results, use the cursor). Skip both with -NoCursor. Uninstall removes them, and an update points them at the new folder.
+- Anima opens your installed games by name on any PC (Steam with every library folder, and Epic), and Start-menu apps. "Connect Spotify" opens a short local setup page (Spotify needs Premium for this; free accounts play on YouTube Music).
 
 ## 1.3.0 (2026-12-22)
 
