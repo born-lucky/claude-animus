@@ -63,8 +63,8 @@ Claude に作業を頼んで、画面から目を離す。終わると Anima が
 
 - Windows 10 または 11（管理者権限は不要）
 - [Claude Code](https://claude.com/claude-code)（インストールとサインインを済ませておいてください。今のログインをそのまま使うので、別の API キーは不要です）
-- Node.js 20 以降: `winget install OpenJS.NodeJS.LTS`
-- Python 3.10〜3.13: `winget install Python.Python.3.12`
+- Node.js 20 以降（ない場合はインストーラーが winget で入れます）
+- Python 3.10〜3.13（ない場合はインストーラーが 3.12 を winget で入れます）
 - 約 2.5 GB の空き容量
 - マイク（声で返事をする場合のみ）
 
@@ -75,14 +75,14 @@ PowerShell で次を実行します。
 ```powershell
 git clone https://github.com/born-lucky/claude-animus "$env:USERPROFILE\claude-animus"
 cd "$env:USERPROFILE\claude-animus"
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -NoAiri
+powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 Git を使わない場合は、[最新リリース](https://github.com/born-lucky/claude-animus/releases/latest)の zip をダウンロードし、今後も残しておくフォルダーに展開して、**Install Claude Animus.cmd** をダブルクリックしてください。
 
 これで Anima のアバターアプリ（スタートメニューの **Anima**）と Animus（同じく **Animus**）が入ります。ほかの設定は不要です。音声入力が不要なら `-NoListen`、Anima だけを使うなら `-NoAnimus` を付けてください。
 
-以前からある [AIRI](https://github.com/moeru-ai/airi) で Anima を表示したい場合は、`-NoAiri` の代わりに `-InstallAiri` を付け、[AIRI の設定](#airi-の設定)を行ってください。
+**古いバージョンからの更新:** 新しいリリースの zip を展開し、もう一度 **Install Claude Animus.cmd** をダブルクリックしてください。古いコピーを止め、古いショートカットを消して、新しい Anima に切り替えます（別の VTuber アプリを使う古い構成からも切り替わります）。古いフォルダーは、あとで削除してかまいません。
 
 ## Claude Code に任せる
 
@@ -95,13 +95,9 @@ Git を使わない場合は、[最新リリース](https://github.com/born-luck
    （すでにある場合は git pull する）。始める前に CLAUDE.md と avatar-app/README.md を読む。
 2. Node.js 20 以降と Python 3.10〜3.13 があるか確認する。なければ winget で入れる
    （OpenJS.NodeJS.LTS、Python.Python.3.12）。新しいターミナルが必要なら教える。
-3. powershell -ExecutionPolicy Bypass -File install.ps1 -NoAiri を実行し、
-   終わるまで待って、エラーが出たら直す。
-4. Anima のアバターアプリを準備する。avatar-app で npm install を実行し、
-   node avatar-app\test\test-unit.mjs で確認してから、
-   powershell -ExecutionPolicy Bypass -File avatar-app\glass-box\build.ps1 でチャット欄をビルドする。
-   すでに bridge.mjs、settings.mjs、listen_server.py、KotoneStage.exe がある場合は、
-   置き換える前にバックアップを取る。
+3. powershell -ExecutionPolicy Bypass -File install.ps1 を実行し、
+   終わるまで待って、エラーが出たら直す。Anima のアバターアプリもこれで入る。
+4. node avatar-app\test\test-unit.mjs を実行し、最後の行を見せる。
 5. どのアバターを使うか私に聞いてから進める。
    a) 標準の Anima（avatar\Kotone.vrm）を使う。何もしなくてよい。
    b) 自分のアバターを読み込む。.vrm ファイルの場所を私に聞き、
@@ -112,7 +108,7 @@ Git を使わない場合は、[最新リリース](https://github.com/born-luck
       VRM 1.0 での書き出しまでを 1 つずつ案内する。私が終えるまで次に進まない。
       できたら b) と同じように読み込む。
    自分で作ったものでなければ、アバターの利用条件を確認するよう私に伝える。
-6. avatar-app で npm start を実行し、チャット欄の上に立つ Anima が見えるか私に確認する。
+6. Anima は 30 秒ほどで自動的に起動する（スタートメニューの Anima からも起動できる）。チャット欄の上に立つ Anima が見えるか私に確認する。
 7. powershell -File say.ps1 "Hi! It's me, Anima!" でテストし、声が聞こえたか私に確認する。
    次にスタートメニューから Animus を開き、ウィンドウが表示されるか確認する。
    だめなら CLAUDE.md の Troubleshooting に従う。
@@ -127,20 +123,6 @@ Anima には、VTuber のモデルで広く使われている **VRM** 形式の�
 - **手持ちのアバターを読み込む:** タスクトレイの Anima のアイコンを右クリックし、**Import avatar (.vrm)…** を選びます。`node avatar-app\import-avatar.js "C:\path\to\you.vrm"` でも読み込めます。元に戻すときは、同じメニューの **Use the default avatar** を選びます。
 - **新しく作る:** 無料の [VRoid Studio](https://vroid.com/studio) で作り、VRM 1.0 で書き出します。上の文章を使えば、Claude Code が手順を案内します。
 - **利用条件を確認する:** VRoid Hub や BOOTH で入手したアバターには、それぞれの利用条件があります。この使い方ができるか、先に確認してください。
-
-## AIRI の設定
-
-`-InstallAiri` でインストールした場合だけ必要です。`-NoAiri` の場合は読み飛ばしてください。AIRI の設定画面（歯車のアイコン）で、一度だけ行います。項目名は AIRI の表示言語やバージョンによって少し違うことがあります。
-
-| 場所 | 項目 | 値 |
-|---|---|---|
-| Providers → Chat → **OpenAI Compatible** | Base URL | `http://127.0.0.1:8765/v1/` |
-| | API key | `local` |
-| Modules → **Consciousness** | Provider / Model | OpenAI Compatible / `claude-relay` |
-| Providers → Speech → **OpenAI Compatible** | Base URL | `http://127.0.0.1:8766/v1/` |
-| | API key | `local` |
-| Modules → **Speech** | Provider / Model / Voice | OpenAI Compatible / `kotone` / `kotone` |
-| **Models** | VRM model | `avatar\Kotone.vrm` を読み込んで選択 |
 
 `Kotone` / `kotone` は Anima の以前の名前で、一部のファイル名に残っています。
 
@@ -161,11 +143,9 @@ Anima には、VTuber のモデルで広く使われている **VRM** 形式の�
 
 | 症状 | 対処 |
 |---|---|
-| Anima の姿が見えない | スタートメニューの **Anima** を開いてください。開かないときは、`avatar-app` フォルダーで `npm install` を実行してから `npm start` を試してください。 |
-| 起動してすぐ AIRI が落ちる（EPIPE） | ターミナルからではなく、スタートメニューの **Kotone AIRI** から起動してください。 |
-| Anima は出るが声がしない | `http://127.0.0.1:8766/v1/models` をブラウザーで開けるか確認します。AIRI を使っている場合は、[AIRI の設定](#airi-の設定)の Speech も確認してください。 |
+| Anima の姿が見えない | スタートメニューの **Anima** を開いてください。それでも出ないときは、インストールしたフォルダーの `anima.log` と `logs\watchdog.log` を確認してください。 |
+| Anima は出るが声がしない | `http://127.0.0.1:8766/v1/models` をブラウザーで開けるか確認します。開けない場合は、インストーラーをもう一度実行してください。 |
 | 返事のあとに何も起きない | `node tools\hook-setup.mjs status` を実行します。`http://127.0.0.1:8765/status` も開けるか確認してください。 |
-| AIRI で、声は出るが姿が見えない | AIRI を閉じ、**Kotone AIRI** のショートカットから開き直してください。 |
 | 日本語の返事の読み上げがおかしい | 日本語の音声にはまだ対応していません。 |
 
 このほかの対処方法は[英語の README](README.md#troubleshooting)にあります。Claude Code でこのフォルダーを開き、日本語で「Anima の声が出ない。直して」と頼むこともできます。
@@ -196,6 +176,6 @@ powershell -ExecutionPolicy Bypass -File .\showcase\uninstall.ps1 # Animus ア�
 
 ## クレジットとライセンス
 
-コードは [MIT ライセンス](LICENSE)です。同梱のアバターは VRoid Studio で制作したもので、**別の利用条件**があります。個人の非営利利用に限り、クレジット表記が必要です。3D 表示は Moeru AI の AIRI、声は Kokoro-82M、ダンスは CMU のモーションキャプチャーデータベースと、Bandai Namco Research のモーションデータセット（CC BY-NC 4.0、非営利のみ）を利用しています。詳細は [THIRD_PARTY.md](THIRD_PARTY.md)（英語）をご覧ください。
+コードは [MIT ライセンス](LICENSE)です。同梱のアバターは VRoid Studio で制作したもので、**別の利用条件**があります。個人の非営利利用に限り、クレジット表記が必要です。3D 表示は Anima 自身のアバターアプリ（Electron と three-vrm）、声は Kokoro-82M、ダンスは CMU のモーションキャプチャーデータベースと、Bandai Namco Research のモーションデータセット（CC BY-NC 4.0、非営利のみ）を利用しています。詳細は [THIRD_PARTY.md](THIRD_PARTY.md)（英語）をご覧ください。
 
 Claude Animus は独立したプロジェクトです。Anthropic が開発、承認、後援するものではありません。「Claude」と「Claude Code」は Anthropic の商標です。

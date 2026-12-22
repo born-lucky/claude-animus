@@ -1,4 +1,4 @@
-"""Kotone voice server: OpenAI-compatible /v1/audio/speech on 127.0.0.1:8766 for AIRI.
+"""Anima voice server: OpenAI-compatible /v1/audio/speech on 127.0.0.1:8766 (the avatar app plays it).
 Engine: Kokoro via kokoro-onnx (local, free, CPU). Voice settings in voice.json next to this file.
 Model files (kokoro-v1.0.onnx, voices-v1.0.bin) live in models/ (install.ps1 downloads them),
 or in the folder named by the KOTONE_MODELS environment variable."""

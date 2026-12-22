@@ -11,7 +11,7 @@ You don't need to be an expert, and you don't need to write code. Issues and pul
 | Job | Where to start |
 |---|---|
 | Give Anima a Japanese voice | `voice_server.py` always speaks as `en-us`. Kokoro has Japanese voices, but the text needs Japanese pronunciation first. VOICEVOX is another option. |
-| Understand spoken Japanese | `listen_server.py` and `avatar-app/glass-box/listen_server.py` tell Whisper the language is `en` in several places. The wake word matching is also written for English. |
+| Understand spoken Japanese | `listen_server.py` tells Whisper the language is `en` in several places. The wake word matching is also written for English. |
 | Translate the app | Text is in `showcase/ui/`, `settings.html` and `install.ps1`. There is no translation system yet, so please open an issue first. |
 | Test on Japanese Windows | Check the installer, a user folder with Japanese characters, and Japanese chat names on the approve card. |
 | Fix unnatural Japanese | Any page ending in `.ja.md`. Small fixes are welcome. |

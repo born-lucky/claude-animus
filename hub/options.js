@@ -289,7 +289,6 @@ function build() {
   const fi = E('input'); fi.type = 'file'; fi.accept = '.json,application/json'; fi.hidden = true; fi.id = 'optImport'
   fi.onchange = () => { const f = fi.files && fi.files[0]; fi.value = ''; if (!f) return; if (f.size > 90000) return say('Wrong file', true); f.text().then(importText).catch(() => say('Wrong file', true)) }
   adv.append(
-    group('Avatar', [row('Tidy AIRI windows', toggle('stage.closeAiriWindows'))]),
     group('Settings', [act('Export settings', exportS), act('Import', () => fi.click()), confirmRow('Reset to defaults', 'Reset everything?', 'Reset', resetS, { cls: 'danger' })]),
     group('About', [link('Credits', 'pCredits', { kw: 'sounds licences' }), row('Version', T('span', 'note', buildId ? buildText(buildId) : 'Unknown'))]),
     fi,

@@ -23,7 +23,7 @@ $locked = Test-Path (Join-Path $dir 'deploy.lock')
 
 # name, port (0 = none), http probe, process exe filter, command-line text, start block
 $svc = @(
-  @{ n='Bridge (AIRI link)'; port=8765; url='http://127.0.0.1:8765/status'; exe='node.exe';    cmd='bridge.mjs';        start={ Start-Process wscript.exe "`"$dir\start-bridge.vbs`"" } },
+  @{ n='Bridge'; port=8765; url='http://127.0.0.1:8765/status'; exe='node.exe';    cmd='bridge.mjs';        start={ Start-Process wscript.exe "`"$dir\start-bridge.vbs`"" } },
   @{ n='Voice';              port=8766; url='';                              exe='python%';     cmd='voice_server.py';   start={ Start-Process wscript.exe "`"$dir\start-voice.vbs`"" } },
   @{ n='Stage (avatar)';     port=0;    url='http://127.0.0.1:8768/game';    exe='KotoneStage%';cmd='KotoneStage.exe';start={ Start-Process "$dir\KotoneStage.exe" } },
   @{ n='Listen (mic)';       port=8769; url='';                              exe='python%';     cmd='listen_server.py';  start={ Start-Process "$dir\listen-venv\Scripts\pythonw.exe" "`"$dir\listen_server.py`"" -WorkingDirectory $dir } },

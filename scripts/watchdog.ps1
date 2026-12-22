@@ -1,5 +1,6 @@
-# Kotone watchdog: keeps the bridge (:8765), voice server (:8766), KotoneStage (:8768), the pointer (:8767)
-# and the listening server (:8769, only when its packages are installed) alive.
+# Claude Animus watchdog: keeps the bridge (:8765), voice server (:8766), KotoneStage (:8768), the pointer (:8767),
+# the chat brain (:8770), the listening server (:8769, only when its packages are installed) and, with anima.on,
+# Anima's avatar app and the Anima spot alive. One copy runs at a time (the Start menu "Anima" shortcut starts it too).
 # Started hidden at login by scripts\start-watchdog.vbs. Log: logs\watchdog.log
 $root = Split-Path -Parent $PSScriptRoot
 $logs = Join-Path $root 'logs'; New-Item -ItemType Directory -Force $logs | Out-Null
@@ -11,11 +12,15 @@ function RestartBridge($why){
   Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*bridge.mjs*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
   Start-Sleep 1; Start-Process wscript.exe "`"$PSScriptRoot\start-bridge.vbs`""; Log "bridge restarted: $why"; Start-Sleep 10
 }
+$one = New-Object System.Threading.Mutex($false, 'Local\ClaudeAnimusWatchdog'); if (-not $one.WaitOne(0)) { exit }   # already running
+$animaOn = { Test-Path (Join-Path $root 'anima.on') }
+$avatarExe = Join-Path $root 'avatar-app\node_modules\electron\dist\electron.exe'
+function AvatarUp { [bool](Get-CimInstance Win32_Process -Filter "Name='electron.exe'" | Where-Object { $_.CommandLine -like "*$root\avatar-app*" -and $_.CommandLine -notlike '*--type=*' }) }
 $lastAiri = $null; $airiFalseSince = $null
 Log "watchdog started"
 while ($true) {
   try {
-    $airi = Get-Process airi -ErrorAction SilentlyContinue | Sort-Object StartTime | Select-Object -First 1
+    $airi = if (& $animaOn) { $null } else { Get-Process airi -ErrorAction SilentlyContinue | Sort-Object StartTime | Select-Object -First 1 }   # with anima.on no external VTuber app is involved
     $airiStart = if ($airi) { $airi.StartTime } else { $null }
     # AIRI restarted -> its plugin channel is new, so reconnect the bridge.
     if ($airiStart -and $lastAiri -and $airiStart -ne $lastAiri) { Start-Sleep 15; RestartBridge "AIRI restarted"; $lastAiri = $airiStart; continue }
@@ -26,10 +31,18 @@ while ($true) {
       if ($st -and -not $st.airi) { if (-not $airiFalseSince) { $airiFalseSince = Get-Date } elseif (((Get-Date) - $airiFalseSince).TotalSeconds -gt 45) { RestartBridge "bridge lost AIRI link"; $airiFalseSince = $null } } else { $airiFalseSince = $null }
     }
     if (-not (Up 8766)) { Start-Process wscript.exe "`"$PSScriptRoot\start-voice.vbs`""; Log "voice server started"; Start-Sleep 20 }
+    if (& $animaOn) {
+      # Anima's own avatar app speaks the lines and stands on the glass box; the Anima spot gives the box its place.
+      $spot = Join-Path $root 'bin\AnimaSpot.exe'
+      if ((Test-Path $spot) -and -not (Get-Process AnimaSpot -ErrorAction SilentlyContinue)) { Start-Process $spot; Log "Anima spot started" }
+      if ((Test-Path $avatarExe) -and -not (AvatarUp)) { Start-Process $avatarExe "`"$root\avatar-app`"" -WorkingDirectory (Join-Path $root 'avatar-app'); Log "Anima avatar app started" }
+    }
     $stage = Join-Path $root 'bin\KotoneStage.exe'
     if ((Test-Path $stage) -and -not (Get-Process KotoneStage -ErrorAction SilentlyContinue)) { Start-Process $stage -WorkingDirectory $root; Log "stage started" }
     $watch = Join-Path $root 'bin\KotoneWatch.exe'
-    if ((Test-Path $watch) -and -not (Get-Process KotoneWatch -ErrorAction SilentlyContinue)) { Start-Process $watch -WorkingDirectory $root; Log "chat reader started" }
+    $readAll = $false; try { $readAll = ((Get-Content (Join-Path $root 'settings.json') -Raw | ConvertFrom-Json).assistant.readEveryMessage -eq $true) } catch {}   # reading every chat aloud is a setting, off by default
+    if ($readAll -and (Test-Path $watch) -and -not (Get-Process KotoneWatch -ErrorAction SilentlyContinue)) { Start-Process $watch -WorkingDirectory $root; Log "chat reader started" }
+    elseif (-not $readAll) { Get-Process KotoneWatch -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $watch } | Stop-Process -Force -ErrorAction SilentlyContinue }
     $pointer = Join-Path $root 'bin\ClaudePointer.exe'
     if ((Test-Path $pointer) -and -not (Get-Process ClaudePointer -ErrorAction SilentlyContinue)) { Start-Process $pointer; Log "pointer started" }
     # Anima's chat brain (hub\hub.mjs, port 8770): the Talk chat in Animus and her instant commands. Needs Claude Code signed in.

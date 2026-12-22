@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 1.3.0 (2026-12-22)
+
+- The installer sets up and starts only Anima's own avatar app. It no longer looks for, downloads, starts or mentions the external VTuber app older versions used, and the bridge no longer needs its package.
+- Fix: on a new PC Anima stayed in test mode and never said Claude's replies. The avatar app now reads its settings from the install folder, takes each reply from the bridge and speaks it with the local voice.
+- Updating: running the new installer stops an older install (in this folder or another one), removes its old shortcuts and switches it over. It only stops programs that run from those folders.
+- The installer installs Node.js and Python with winget when they are missing, instead of stopping.
+- Start menu "Anima" starts everything again; one watchdog runs at a time. Reading every chat aloud stays off unless you turn it on.
+- New `native/AnimaSpot.cs` marks where the glass box stands; `avatar-app/glass-box/` is gone (the root files are the current ones).
+
 ## 1.2.0 (2026-12-22)
 
 - Anima's chat brain (`hub/`): Talk in Animus, her chat panel, instant commands, "what needs me" digests of all your Claude chats, sending a message to another chat for you, and spoken updates when a chat needs you or finishes. It runs Claude Code on your own login (no API key). The watchdog starts it on port 8770.

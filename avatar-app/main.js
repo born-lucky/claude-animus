@@ -1,4 +1,4 @@
-// Anima: our own small desktop companion window (replaces AIRI for the floating avatar).
+// Anima: our own small desktop companion window: the floating avatar that speaks Claude's replies.
 // One transparent, frameless, always-on-top window: the VRM avatar on top, a glass talk box under her feet.
 // It talks to the services that already exist on this PC:
 //   voice  :8766  POST /v1/audio/speech {input} -> WAV (one voice at a time, quiet in games)
@@ -18,7 +18,8 @@ const voicefeed = require('./voicefeed')   // VOICE-1
 const unit = require('./unit')   // MOVE-1: she and the box are one unit, in physical pixels
 app.commandLine.appendSwitch('force-device-scale-factor', '1')   // MOVE-1: one page/window pixel = one real pixel on every monitor (a 150% screen made her window 1.5x too big in 210 of 600 test moves; now 0)
 
-const HOME = process.env.KOTONE_HOME || path.join(process.env.USERPROFILE || process.env.HOME || '.', 'kotone')
+// SPOT-1: the install folder (the one above avatar-app, where bridge.mjs and settings.json live); else %USERPROFILE%\kotone
+const HOME = process.env.KOTONE_HOME || (fs.existsSync(path.join(__dirname, '..', 'bridge.mjs')) ? path.resolve(__dirname, '..') : path.join(process.env.USERPROFILE || process.env.HOME || '.', 'kotone'))
 const CFG_FILE = path.join(HOME, 'anima.json')
 const LOG_FILE = path.join(HOME, 'anima.log')
 const args = process.argv.slice(1)
