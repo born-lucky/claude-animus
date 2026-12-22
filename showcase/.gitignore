@@ -1,0 +1,33 @@
+# runtime data: your outputs and settings stay on your PC
+items.json
+showcase.json
+showcase.log
+names.json
+stars.json
+usage-cache.json
+# notes index and activity feed hold titles and excerpts of your own notes and chats
+notes-index.json
+activity.jsonl
+activity-state.json
+*.tmp
+media/*
+!media/showcase.png
+!media/peek.png
+inbox/
+host/data/
+host/lib/
+host/*.dll
+host/*.exe
+host/host.log
+host/anima.ico
+# items.json backups: the last good copy and any file that failed to parse
+items.json.bak
+items.json.bad-*
+# Mind and Agents data (wave 2)
+mind.json
+mind-log.jsonl
+calendar.json
+# Agent profiles: your sets, pictures and per-agent customization stay on your PC
+agent-profiles.json
+agent-pictures/
+profiles-*/

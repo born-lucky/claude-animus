@@ -1,0 +1,14 @@
+{
+  "name": "anima-lipsync",
+  "version": "1.0.0",
+  "description": "Lip sync for an avatar whose voice is played by another program: local, phoneme-timed, no cloud.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/engine/engine.test.mjs test/player/voice.test.mjs test/receiver/voicefeed.test.mjs test/roundtrip.test.mjs && node test/shapes/check.mjs && node test/judge/validate.mjs",
+    "test:sender": "python test/sender/test_voice_feed.py",
+    "demo": "node examples/demo.mjs"
+  }
+}

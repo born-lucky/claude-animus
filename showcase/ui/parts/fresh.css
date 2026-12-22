@@ -1,0 +1,6 @@
+/* parts/fresh.js: the bar that says a new version is ready while you are busy */
+#freshbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:var(--z-toast);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:var(--r-card);background:var(--glass2);border:1px solid var(--line);box-shadow:var(--e3);
+  font-size:var(--fs-meta);color:var(--ink);animation:freshin .32s var(--ease2) both}
+body:not(.stage) #freshbar{display:none}
+@keyframes freshin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){#freshbar{animation:none}}

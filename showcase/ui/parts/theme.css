@@ -1,0 +1,57 @@
+/* owner: THEME (Dec 19). Dark mode = Claude's own dark theme, copied: Claude's surfaces, text, hairlines and clay accent.
+   Asked for as "a dark mode that is just copying claude css", so this file is the one place warm colours
+   are allowed (its budget in tools/ui-budget.json says so). Light (icy white glass) stays the default.
+   On:  html[data-theme="dark"] (+ body). Set by parts/theme.js (Settings > Theme), kept in localStorage 'theme'.
+   Tokens below swap the whole palette; theme.js also re-colours the few hard-coded light colours in the other parts. */
+html[data-theme="dark"],html[data-theme="dark"] body,html[data-theme="dark"] body[data-accent]{
+  color-scheme:dark;
+  /* Claude dark: bg-000 #30302e, bg-100 #262624, bg-200 #1f1e1d, bg-300 #141413; text-000 #faf9f5, text-200 #c2c0b6,
+     text-300 #9c9a92; border-300 = hsl(51 16.5% 84.5% / .15); accent-brand #d97757, accent-main-000 #c6613f */
+  --c-bg0:#30302e; --c-bg1:#262624; --c-bg2:#1f1e1d; --c-bg3:#141413;
+  --c-t0:#faf9f5; --c-t2:#c2c0b6; --c-t3:#9c9a92; --c-border:rgba(222,220,210,.15); --c-border2:rgba(222,220,210,.30);
+  --c-brand:#d97757; --c-brand2:#c6613f;
+  --ink:#faf9f5; --ink2:#c2c0b6; --dim:#9c9a92; --line:rgba(222,220,210,.15); --hair:rgba(222,220,210,.10);
+  --glass:rgba(48,48,46,.96); --glass2:#30302e; --well:#1f1e1d;
+  --breath-a:#e8a68c; --breath-b:#d97757; --breath-c:#c6613f;
+  --breath:linear-gradient(135deg,#e8a68c 0%,#d97757 55%,#c6613f 100%);
+  --breath-line:linear-gradient(180deg,#d97757,#c6613f); --breath-bar:linear-gradient(90deg,#d97757,#c6613f);
+  --on-breath:#ffffff;
+  --accent:#d97757; --accent-rgb:217,119,87; --accent-ink:#e8957a; --accent2:#c6613f; --accent2-rgb:198,97,63;
+  --primary:linear-gradient(180deg,#d97757,#c6613f); --primary-shade:rgba(0,0,0,.35);
+  --warn:#e0a045; --warn-rgb:224,160,69; --warn-ink:#e8b366;
+  --white-rgb:58,58,55; --shade-rgb:0,0,0; --ice-rgb:48,48,46;
+  --glow:rgba(250,249,245,.06); --glow-rgb:217,119,87; --glow-mint:rgba(217,119,87,.16); --edge-rgb:217,119,87;
+  --wash-a:#262624; --wash-b:#262624; --page:#262624;
+  --sw-icy:linear-gradient(135deg,#f6fbff,#c4e4ff 50%,#8fc9ff);
+  --add:#6fbf8a; --del:#e5787f; --addbg:rgba(111,191,138,.14); --delbg:rgba(229,120,127,.14);
+  --stage-bg:rgba(38,38,36,.97); --stage-bg-solid:#262624;
+  --e0:none;
+  --e1:0 0 0 .5px rgba(222,220,210,.15),0 1px 2px rgba(0,0,0,.25);
+  --e2:0 0 0 .5px rgba(222,220,210,.15),0 4px 20px rgba(0,0,0,.30);
+  --e3:0 0 0 .5px rgba(222,220,210,.18),0 18px 50px rgba(0,0,0,.50),0 2px 8px rgba(0,0,0,.30);
+  --shadow:var(--e3);
+  --lift:0 0 0 .5px rgba(222,220,210,.30),0 8px 22px rgba(0,0,0,.40);
+  /* brand tile: same art, on Claude's raised surface */
+  --brand-tile:linear-gradient(180deg,#3a3a37,#30302e);
+  --brand-tile-edge:inset 0 0 0 .5px rgba(222,220,210,.25),0 2px 7px rgba(0,0,0,.35);
+  --brand-ice:rgba(217,119,87,.30);
+}
+html[data-theme="dark"] body:not(.host){background:#262624}
+html[data-theme="dark"] body{scrollbar-color:rgba(222,220,210,.22) transparent}
+html[data-theme="dark"] ::selection{background:rgba(217,119,87,.35);color:#faf9f5}
+html[data-theme="dark"] .glass{backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:#1f1e1d;color:#faf9f5;border-color:rgba(222,220,210,.15)}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#9c9a92}
+html[data-theme="dark"] .chip.on,html[data-theme="dark"] .chip.on:hover{background:#faf9f5;color:#1f1e1d;border-color:#faf9f5}
+html[data-theme="dark"] a{color:#e8957a}
+/* the swatches in Settings > Theme */
+#settings .sw.light{background:linear-gradient(135deg,#ffffff,#e8f2fb)}
+#settings .sw.dark{background:linear-gradient(135deg,#30302e,#1f1e1d);box-shadow:inset 0 0 0 1px rgba(217,119,87,.7)}
+/* the count on the chosen chip: that chip is light here, so its count is dark */
+html[data-theme="dark"] .filters .chip.on:not(.tog) .cn{color:rgba(var(--shade-rgb),.7)}
+/* in the app window the desktop does not show through in Dark: Claude's dark surface is flat, and light text over somebody's
+   bright wallpaper or window cannot be read */
+html[data-theme="dark"] body.host:not(.solid) #stage{background:var(--stage-bg-solid);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--c-border)}
+html[data-theme="dark"] body.host:not(.solid) #stage::before,html[data-theme="dark"] body.host:not(.solid) #stage::after{content:none}
+html[data-theme="dark"] body.host:not(.solid) .side{background:var(--c-bg0);border-color:var(--c-border)}
+html[data-theme="dark"] body.host:not(.solid) header .search{background:var(--c-bg2)}

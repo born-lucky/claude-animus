@@ -1,0 +1,4 @@
+/* parts/animaset.js: Anima's settings in the Settings panel; the panel scrolls when it is taller than the window */
+#settings{max-height:calc(100% - 76px);overflow-y:auto;overscroll-behavior:contain}
+.animaset{display:flex;flex-direction:column;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--hair)}
+.animaset .ashead{font-size:var(--fs-meta);font-weight:650;color:var(--ink)}

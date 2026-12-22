@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Animus sounds: listening sheet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#18202b;--dim:#7b8696;--hair:rgba(24,32,43,.10);--glass:rgba(255,255,255,.80);--bg:#eef4f8;--accent:#1f9e8a;--on:#ffffff;
+  --font:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:28px;font:14px/1.45 var(--font);color:var(--ink);background:var(--bg)}
+h1{font-size:20px;font-weight:600;margin:0 0 4px} h2{font-size:15px;font-weight:600;margin:24px 0 8px}
+p{color:var(--dim);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.s{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--glass);border:1px solid var(--hair)}
+button{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--hair);background:var(--accent);color:var(--on);font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.n{font-weight:600;font-family:ui-monospace,Consolas,monospace;font-size:13px} .w{color:var(--dim);font-size:12.5px}
+.m{margin-left:auto;color:var(--dim);font-size:11.5px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+</head>
+<body>
+<h1>Animus sounds</h1>
+<p>Original, synthesized by <code>src/make_family.py</code>. D major glass family, CC0. Each button plays its file once, at the file's own level.</p>
+<h2>New (Dec 18)</h2><div class="grid" id="new"></div>
+<h2>The family (27)</h2><div class="grid" id="family"></div>
+<script>
+const SOUNDS = [{"n":"pick","g":"new","w":"lift a card, board or item to drag it","ms":180,"pk":-14.3,"ld":-24.0},{"n":"place","g":"new","w":"set it down in a place (gallery, notes, a feed lane, a board)","ms":240,"pk":-13.3,"ld":-22.0},{"n":"return","g":"new","w":"drag let go nowhere: it glides back home","ms":260,"pk":-17.0,"ld":-25.0},{"n":"back","g":"new","w":"Back in the header history (also mouse button 4)","ms":210,"pk":-16.1,"ld":-24.0},{"n":"forward","g":"new","w":"Forward in the header history (also mouse button 5)","ms":210,"pk":-15.8,"ld":-24.0},{"n":"side","g":"new","w":"hide or show the sidebar","ms":260,"pk":-16.7,"ld":-25.0},{"n":"done","g":"new","w":"a task or to-do checked off","ms":460,"pk":-10.3,"ld":-19.0},{"n":"goal","g":"new","w":"a goal or milestone reached","ms":950,"pk":-6.5,"ld":-17.7},{"n":"remember","g":"new","w":"Anima keeps a memory; a memory resurfaces (\"remember that?\")","ms":720,"pk":-10.9,"ld":-19.0},{"n":"forgot","g":"new","w":"a memory is let go / removed from her mind","ms":560,"pk":-13.4,"ld":-22.0},{"n":"nudge","g":"new","w":"gentle \"this needs you\": a reminder or review is due","ms":560,"pk":-10.7,"ld":-19.0},{"n":"reveal","g":"new","w":"something uncovered: expand, show the answer, open a card","ms":400,"pk":-12.2,"ld":-22.0},{"n":"session-end","g":"new","w":"a work or focus session ends","ms":1050,"pk":-9.4,"ld":-17.0},{"n":"agent-needs","g":"new","w":"an agent is waiting on your input (unresolved question)","ms":540,"pk":-10.8,"ld":-18.0},{"n":"agent-done","g":"new","w":"an agent finished its job (the question resolved)","ms":620,"pk":-10.8,"ld":-19.0},{"n":"talk-open","g":"new","w":"the talk interface opens; she is listening","ms":500,"pk":-9.3,"ld":-19.0},{"n":"talk-close","g":"new","w":"the talk interface closes","ms":400,"pk":-13.5,"ld":-22.0},{"n":"arrive-bells","g":"new","w":"winter: arrive with a sleigh-bell shake","ms":740,"pk":-6.5,"ld":-17.4},{"n":"save-bells","g":"new","w":"winter: save with a sleigh-bell shake","ms":340,"pk":-8.0,"ld":-19.0},{"n":"done-bells","g":"new","w":"winter: done with a sleigh-bell shake","ms":460,"pk":-8.1,"ld":-19.0},{"n":"nudge-bells","g":"new","w":"winter: nudge with a sleigh-bell shake","ms":560,"pk":-7.3,"ld":-19.0},{"n":"hover","g":"family","w":"","ms":90,"pk":-25.3,"ld":-36.0},{"n":"type","g":"family","w":"","ms":60,"pk":-13.3,"ld":-32.0},{"n":"tap","g":"family","w":"","ms":95,"pk":-11.0,"ld":-22.0},{"n":"chip","g":"family","w":"","ms":200,"pk":-13.4,"ld":-22.0},{"n":"nav","g":"family","w":"","ms":340,"pk":-9.9,"ld":-19.0},{"n":"toggle-on","g":"family","w":"","ms":260,"pk":-13.1,"ld":-22.0},{"n":"toggle-off","g":"family","w":"","ms":240,"pk":-15.1,"ld":-24.0},{"n":"secondary","g":"family","w":"","ms":240,"pk":-14.9,"ld":-22.0},{"n":"primary","g":"family","w":"","ms":400,"pk":-10.2,"ld":-19.0},{"n":"copy","g":"family","w":"","ms":180,"pk":-12.0,"ld":-22.0},{"n":"save","g":"family","w":"","ms":340,"pk":-8.5,"ld":-19.0},{"n":"remove","g":"family","w":"","ms":320,"pk":-13.1,"ld":-22.0},{"n":"menu-open","g":"family","w":"","ms":220,"pk":-13.3,"ld":-22.0},{"n":"menu-close","g":"family","w":"","ms":200,"pk":-15.5,"ld":-25.0},{"n":"send","g":"family","w":"","ms":500,"pk":-9.8,"ld":-18.0},{"n":"drop","g":"family","w":"","ms":420,"pk":-9.7,"ld":-19.0},{"n":"star","g":"family","w":"","ms":460,"pk":-9.5,"ld":-19.0},{"n":"listen-start","g":"family","w":"","ms":340,"pk":-11.6,"ld":-19.0},{"n":"listen-stop","g":"family","w":"","ms":320,"pk":-14.5,"ld":-22.0},{"n":"reply","g":"family","w":"","ms":600,"pk":-7.1,"ld":-19.0},{"n":"arrive","g":"family","w":"","ms":740,"pk":-9.6,"ld":-17.0},{"n":"error","g":"family","w":"","ms":460,"pk":-11.0,"ld":-19.0},{"n":"summon-call","g":"family","w":"","ms":360,"pk":-14.0,"ld":-22.0},{"n":"summon","g":"family","w":"","ms":950,"pk":-6.0,"ld":-16.0},{"n":"summon-fail","g":"family","w":"","ms":550,"pk":-12.1,"ld":-19.0},{"n":"open","g":"family","w":"","ms":860,"pk":-6.7,"ld":-16.0},{"n":"close","g":"family","w":"","ms":440,"pk":-9.7,"ld":-19.0}];
+let cur = null;
+for (const s of SOUNDS) {
+  const row = document.createElement('div'); row.className = 's';
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = '\u25B6'; b.setAttribute('aria-label', 'Play ' + s.n);
+  b.addEventListener('click', () => { if (cur) cur.pause(); cur = new Audio('fx-' + s.n + '.wav'); cur.play().catch(() => {}); });
+  const t = document.createElement('div');
+  const n = document.createElement('div'); n.className = 'n'; n.textContent = 'fx-' + s.n;
+  t.appendChild(n);
+  if (s.w) { const w = document.createElement('div'); w.className = 'w'; w.textContent = s.w; t.appendChild(w); }
+  const m = document.createElement('div'); m.className = 'm'; m.textContent = s.ms + ' ms \u00B7 ' + s.pk + ' dBFS';
+  row.append(b, t, m);
+  document.getElementById(s.g).appendChild(row);
+}
+</script>
+</body>
+</html>

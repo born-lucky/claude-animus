@@ -1,0 +1,155 @@
+/* owner: T5 Feed UI (PLAN2 3.4): activity posts in the feed (notes, versions, chats, worker and usage rows).
+   Tokens only: every colour here comes from the TOKENS block, so mint and icy accents both work.
+   Full cards reuse .post / .phead / h3 / .pnote / .pact from index.html; this file adds the type glyph, the meta line and the slim rows. */
+
+/* ---- type glyph: a small glass tile where output posts carry the Anima mark ---- */
+.tpost .tg{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--accent);
+  background:var(--glass2);border:1px solid var(--line);box-shadow:var(--e1)}
+.tpost .tg svg{width:15px;height:15px}
+.tpost .tg.sm{width:24px;height:24px;border-radius:8px;color:var(--ink2)} .tpost .tg.sm svg{width:13px;height:13px}
+.tpost.t-commit .tg{color:var(--accent2)}
+
+/* ---- full cards ---- */
+.tpost h3{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.tpost .tver{flex:none;padding:1px 9px;border-radius:8px;background:var(--breath);color:var(--ink);font-size:13px;font-weight:700;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.tpost .tclamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:normal}
+.tpost .tquote{position:relative;margin-top:8px;padding:9px 12px 9px 14px;border-radius:12px;background:var(--well);color:var(--ink);font-size:var(--fs-body)}
+.tpost .tquote::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--breath)}
+.tpost .tmeta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:9px 2px 0;font-size:var(--fs-meta);color:var(--dim);min-width:0}
+.tpost .tmeta>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tpost .ttag{padding:2px 9px;border-radius:8px;background:var(--well);color:var(--ink2);font-weight:600;font-size:12px}
+.tpost .tpath{margin-left:auto}
+.tpost .tmono{font-family:var(--mono);font-size:11.5px}
+.tpost .tstat{display:inline-flex;gap:7px;font-variant-numeric:tabular-nums}
+.tpost .tstat b{font-weight:650}
+.tpost .tstat .add{color:var(--add)} .tpost .tstat .del{color:var(--del)}
+.tpost .pact [data-tact=pin].saved .lbl{display:inline}
+
+/* ---- slim rows: worker events, usage, "many notes changed". One line, quiet (e1), the whole row is the button ---- */
+.post.slim{padding:0;border-radius:14px;box-shadow:var(--e1);background:var(--glass);border-color:var(--line)}
+.post.slim.pinned,.post.slim.unseen{box-shadow:var(--lift)}
+.post.slim::after{top:10px;bottom:10px}
+.post.slim .srow{width:100%;min-width:0;display:flex;align-items:center;gap:10px;height:42px;padding:0 14px 0 12px;border-radius:inherit;text-align:left;font-size:13px;color:var(--ink2);transition:background var(--t-hover,180ms) ease-out}
+.post.slim .srow:hover{background:var(--glass2)}
+.post.slim .srow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.post.slim .srow b{flex:none;max-width:38%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink);font-weight:650}
+.post.slim .ev{flex:none;font-size:var(--fs-cap);font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+.post.slim .tx{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.post.slim .dimtx{color:var(--dim)}
+.post.slim .rt{flex:none;font-size:12px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.post.slim .chev{flex:none;display:grid;place-items:center;width:20px;height:20px;color:var(--dim)} .post.slim .chev svg{width:14px;height:14px}
+/* the state dot of a worker event */
+.post.slim .wdot{flex:none;width:8px;height:8px;margin:0 8px;border-radius:50%;background:var(--hair);box-shadow:0 0 0 3px var(--well)}
+.post.slim .wdot.start,.post.slim .wdot.task{background:var(--accent2)}
+.post.slim .wdot.done{background:var(--add)}
+.post.slim .wdot.needs-you{background:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 22%,transparent)}
+.post.slim .wdot.failed{background:var(--del);box-shadow:0 0 0 3px color-mix(in srgb,var(--del) 20%,transparent)}
+/* needs-you and failed stand out: they never fold and keep a tinted edge */
+.post.slim.w-needs-you{border-color:color-mix(in srgb,var(--warn) 38%,var(--line));background:linear-gradient(90deg,color-mix(in srgb,var(--warn) 9%,var(--glass2)),var(--glass2) 55%)}
+.post.slim.w-failed{border-color:color-mix(in srgb,var(--del) 34%,var(--line));background:linear-gradient(90deg,var(--delbg),var(--glass2) 55%)}
+.post.slim.w-needs-you .ev{color:var(--warn)} .post.slim.w-failed .ev{color:var(--del)}
+.post.slim.u-ms .tg{color:var(--accent)}
+/* folded run of worker events; open, the events list inside the same card */
+.post.slim.fold .srow b{max-width:none}
+.post.slim.fold.open{background:var(--glass2)}
+.post.slim.fold .fbody{margin:0 8px 8px;padding:4px 0;border-radius:11px;background:var(--well)}
+.post.slim.fold .frow{position:relative}
+.post.slim.fold .frow+.frow{border-top:1px solid var(--hair)}
+.post.slim.fold .frow .srow{height:36px;border-radius:9px;padding:0 10px 0 4px}
+.post.slim.fold .frow.unseen::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--breath)}
+
+/* older activity is loading at the top of the feed: a breath hairline under the header fade */
+.feedwrap.tl-loading::before{content:"";position:sticky;top:6px;display:block;height:2px;max-width:760px;margin:0 auto -2px;border-radius:2px;background:var(--breath);opacity:.8;animation:tlLoad 1.1s ease-in-out infinite alternate;z-index:3}
+@keyframes tlLoad{from{transform:scaleX(.15);opacity:.35}to{transform:scaleX(1);opacity:.9}}
+
+@media (max-width:940px){
+  .post.slim .rt{max-width:40%;overflow:hidden;text-overflow:ellipsis}
+  .tpost .tpath{display:none}
+}
+@media (max-width:640px){ .post.slim .ev{display:none} }
+@media (prefers-reduced-motion:reduce){ .feedwrap.tl-loading::before{animation:none} }
+
+/* ===== R3: the Today band and mind cards. State pins (the band is sticky above the timeline), events flow (mind cards in it). ===== */
+/* The band takes the sticky place; with it on, the Saved shelf scrolls with the feed instead of covering the top of the cards. */
+.feedwrap.has-today #pinbar{position:relative;top:auto}
+body:not([data-view=feed]) #today{display:none}
+.today{position:sticky;top:6px;z-index:var(--z-chrome);max-width:760px;margin:6px auto 14px;border-radius:var(--r-card);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--glass2) 55%,var(--page)),color-mix(in srgb,var(--glass) 35%,var(--page)));border:1px solid var(--line);box-shadow:var(--e2);
+  backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4)}
+.today:empty{display:none}
+/* a shield over the gap above the stuck band, so cards scrolling under it never peek out between the band and the header */
+.today::before{content:"";position:absolute;left:-2px;right:-2px;bottom:100%;height:24px;background:color-mix(in srgb,var(--glass2) 20%,var(--page));pointer-events:none}
+.today .tstrip{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 6px 6px 14px}
+.today .tcap{flex:none;font-size:var(--fs-cap);font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent)}
+.today .tsegs{flex:1;min-width:0;display:flex;gap:2px;overflow:hidden}
+.today .tseg{flex:none;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px;border-radius:var(--r-ctl);font-size:var(--fs-meta);font-weight:600;color:var(--ink2);white-space:nowrap;transition:background var(--t-hover,180ms) ease-out,color var(--t-hover,180ms) ease-out}
+.today .tseg b{min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:var(--pill);background:var(--well);color:var(--ink2);font-size:var(--fs-cap);font-weight:700;font-variant-numeric:tabular-nums}
+.today .tseg:hover{background:var(--glass2);color:var(--ink)}
+.today .tseg.on{background:var(--glass2);color:var(--ink);box-shadow:var(--e1)}
+.today .tseg.on b{background:rgba(var(--accent-rgb),.14);color:var(--accent-ink)}
+.today .tseg.zero{color:var(--dim)} .today .tseg.zero b{background:transparent;color:var(--dim)}
+.today .tseg.s-needs:not(.zero) b{background:rgba(var(--warn-rgb),.16);color:var(--warn-ink)}
+.today .trev{flex:none;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 8px 0 4px;border-radius:var(--r-ctl);font-size:var(--fs-meta);color:var(--ink2);white-space:nowrap}
+.today .trev b{color:var(--ink);font-weight:650} .today .trev small{color:var(--dim);font-size:var(--fs-cap)}
+.today .trev:hover{background:var(--glass2)}
+.today .trev>svg{width:14px;height:14px;color:var(--dim)}
+.today .trev .tg{flex:none;width:24px;height:24px;border-radius:var(--r-xs);display:grid;place-items:center;color:var(--accent);background:var(--glass2);border:1px solid var(--line)}
+.today .trev .tg svg{width:13px;height:13px}
+.today .tfold{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:var(--r-ctl);color:var(--dim)}
+.today .tfold:hover{background:var(--glass2);color:var(--ink)} .today .tfold svg{width:14px;height:14px}
+.today .tnone{padding:2px 16px 12px;font-size:var(--fs-meta);color:var(--dim)}
+.today .trow{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:2px 12px 12px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.today .trow::-webkit-scrollbar{height:6px} .today .trow::-webkit-scrollbar-thumb{background:var(--hair);border-radius:var(--pill)}
+.today .tcard{flex:0 0 236px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;padding:9px 10px 8px 12px;border-radius:var(--rs);
+  background:var(--glass2);border:1px solid var(--line);box-shadow:var(--e1);transition:opacity var(--t-fade,160ms) ease-out,transform var(--t-fade,160ms) ease-out}
+.today .tcard.going{opacity:.35;transform:scale(.98)}
+.today .tcard .th{display:flex;align-items:center;gap:8px;min-width:0}
+.today .tcard .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:var(--fs-body);font-weight:650;line-height:1.3;color:var(--ink)}
+.today .tcard .tm{min-width:0;font-size:var(--fs-cap);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today .tcard .tacts{display:flex;align-items:center;gap:2px;margin:auto -4px 0;flex-wrap:wrap}
+.today .tcard .tacts .tm{margin-left:6px}
+.today .tcard .mpriv{display:block}
+.today .tcard .msrc{margin:0;width:100%}
+
+/* the type chip of a mind card (in the band and in the timeline) */
+.mchip{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--pill);font-size:var(--fs-cap);font-weight:700;letter-spacing:.3px;color:var(--accent-ink);background:rgba(var(--accent-rgb),.1)}
+.tpost .phead .mchip{margin-left:auto}
+.mchip.c-goal{color:var(--on-breath);background:var(--breath)}
+.mchip.c-recall,.mchip.c-learn{color:var(--ink2);background:var(--well);border:1px solid var(--line)}
+.mchip.c-done{color:var(--add);background:var(--addbg)}
+.mchip.c-needs{color:var(--warn-ink);background:rgba(var(--warn-rgb),.14)}
+.mpriv{font-size:var(--fs-meta);font-style:italic;color:var(--dim)}
+/* mind buttons: quiet pills, the first one carries the accent */
+.mb{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border-radius:var(--r-ctl);font-size:var(--fs-meta);font-weight:600;color:var(--ink2);white-space:nowrap;transition:background var(--t-hover,180ms) ease-out,transform .2s var(--ease)}
+.mb:hover{background:var(--well);color:var(--ink)} .mb:active{transform:scale(.96)}
+.mb.prim{color:var(--accent-ink);background:rgba(var(--accent-rgb),.1)} .mb.prim:hover{background:rgba(var(--accent-rgb),.16)}
+.mb svg{width:14px;height:14px}
+.mb:disabled{opacity:.5;pointer-events:none}
+/* the goal's progress */
+.mbar{width:100%;height:5px;border-radius:var(--pill);background:var(--well);overflow:hidden;box-shadow:inset 0 0 0 1px var(--hair)}
+.mbar i{display:block;height:100%;border-radius:inherit;background:var(--breath-bar);transition:width .5s var(--ease2)}
+/* the source of a "Remember this?": a mini card */
+.msrc{display:flex;align-items:center;gap:9px;margin:8px 2px 0;padding:6px 10px 6px 6px;border-radius:var(--r-ctl);background:var(--well);border:1px solid var(--line);min-width:0}
+.msrc>span:last-child{display:flex;flex-direction:column;min-width:0}
+.msrc b{font-size:var(--fs-meta);color:var(--ink);font-weight:650;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.msrc small{font-size:var(--fs-cap);color:var(--dim)}
+.msrc .tg{width:24px;height:24px;border-radius:var(--r-xs);display:grid;place-items:center;color:var(--ink2);background:var(--glass2);border:1px solid var(--line)}
+.msrc .tg svg{width:13px;height:13px}
+/* timeline mind cards */
+.tpost.mcard h3{margin-top:8px}
+.tpost.mcard .mline{margin:8px 2px 2px}
+.tpost.mcard .pact{margin-top:6px}
+.tpost.mcard.mdone h3{color:var(--ink2)}
+.tpost.mcard .pact.mact{gap:4px}
+
+@media (max-width:1100px){
+  .today .tcap{display:none}
+  .today .tstrip{padding-left:6px}
+  .today .trev small{display:none}
+}
+@media (max-width:940px){
+  .today .tseg{padding:0 8px;gap:5px}
+  .today .tcard{flex-basis:220px}
+}
+@media (prefers-reduced-motion:reduce){ .today .tcard,.mbar i{transition:none} }
+.mchip.c-event{color:var(--accent-ink);background:rgba(var(--accent-rgb),.12)}

@@ -1,0 +1,853 @@
+{
+ "version": 1,
+ "note": "Bandai Namco Research Motion Dataset, CC BY-NC 4.0 (https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset). Non-commercial use only.",
+ "clips": [
+  {
+   "id": "bow-energetic",
+   "file": "clips/bow-energetic.vrma",
+   "label": "Bow (energetic)",
+   "tags": [
+    "greet",
+    "cute"
+   ],
+   "style": "energetic",
+   "loop": false,
+   "seconds": 4.23,
+   "source": "bandai-namco-research-1/dataset-1_bow_active_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bow-playful",
+   "file": "clips/bow-playful.vrma",
+   "label": "Bow (playful)",
+   "tags": [
+    "greet",
+    "cute"
+   ],
+   "style": "playful",
+   "loop": false,
+   "seconds": 3.23,
+   "source": "bandai-namco-research-1/dataset-1_bow_childish_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bow-graceful",
+   "file": "clips/bow-graceful.vrma",
+   "label": "Bow (graceful)",
+   "tags": [
+    "greet",
+    "cute"
+   ],
+   "style": "graceful",
+   "loop": false,
+   "seconds": 7.23,
+   "source": "bandai-namco-research-1/dataset-1_bow_feminine_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bow-happy",
+   "file": "clips/bow-happy.vrma",
+   "label": "Bow (happy)",
+   "tags": [
+    "greet",
+    "cute"
+   ],
+   "style": "happy",
+   "loop": false,
+   "seconds": 4.57,
+   "source": "bandai-namco-research-1/dataset-1_bow_happy_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bow-musical",
+   "file": "clips/bow-musical.vrma",
+   "label": "Bow (musical)",
+   "tags": [
+    "greet",
+    "cute"
+   ],
+   "style": "musical",
+   "loop": false,
+   "seconds": 5.17,
+   "source": "bandai-namco-research-1/dataset-1_bow_musical_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bow-normal",
+   "file": "clips/bow-normal.vrma",
+   "label": "Bow (normal)",
+   "tags": [
+    "greet",
+    "cute"
+   ],
+   "style": "normal",
+   "loop": false,
+   "seconds": 4.57,
+   "source": "bandai-namco-research-1/dataset-1_bow_normal_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bow-shy",
+   "file": "clips/bow-shy.vrma",
+   "label": "Bow (shy)",
+   "tags": [
+    "greet",
+    "cute"
+   ],
+   "style": "shy",
+   "loop": false,
+   "seconds": 4.8,
+   "source": "bandai-namco-research-1/dataset-1_bow_not-confident_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bow-proud",
+   "file": "clips/bow-proud.vrma",
+   "label": "Bow (proud)",
+   "tags": [
+    "greet",
+    "cute"
+   ],
+   "style": "proud",
+   "loop": false,
+   "seconds": 4.53,
+   "source": "bandai-namco-research-1/dataset-1_bow_proud_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bow-sleepy",
+   "file": "clips/bow-sleepy.vrma",
+   "label": "Bow (sleepy)",
+   "tags": [
+    "greet",
+    "cute"
+   ],
+   "style": "sleepy",
+   "loop": false,
+   "seconds": 5.47,
+   "source": "bandai-namco-research-1/dataset-1_bow_tired_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bye-energetic",
+   "file": "clips/bye-energetic.vrma",
+   "label": "Wave bye (energetic)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "energetic",
+   "loop": false,
+   "seconds": 6.13,
+   "source": "bandai-namco-research-1/dataset-1_bye_active_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bye-playful",
+   "file": "clips/bye-playful.vrma",
+   "label": "Wave bye (playful)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "playful",
+   "loop": false,
+   "seconds": 4.07,
+   "source": "bandai-namco-research-1/dataset-1_bye_childish_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bye-graceful",
+   "file": "clips/bye-graceful.vrma",
+   "label": "Wave bye (graceful)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "graceful",
+   "loop": false,
+   "seconds": 10.9,
+   "source": "bandai-namco-research-1/dataset-1_bye_feminine_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bye-happy",
+   "file": "clips/bye-happy.vrma",
+   "label": "Wave bye (happy)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "happy",
+   "loop": false,
+   "seconds": 7.4,
+   "source": "bandai-namco-research-1/dataset-1_bye_happy_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bye-musical",
+   "file": "clips/bye-musical.vrma",
+   "label": "Wave bye (musical)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "musical",
+   "loop": false,
+   "seconds": 6.2,
+   "source": "bandai-namco-research-1/dataset-1_bye_musical_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bye-normal",
+   "file": "clips/bye-normal.vrma",
+   "label": "Wave bye (normal)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "normal",
+   "loop": false,
+   "seconds": 3.67,
+   "source": "bandai-namco-research-1/dataset-1_bye_normal_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bye-shy",
+   "file": "clips/bye-shy.vrma",
+   "label": "Wave bye (shy)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "shy",
+   "loop": false,
+   "seconds": 6.9,
+   "source": "bandai-namco-research-1/dataset-1_bye_not-confident_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bye-proud",
+   "file": "clips/bye-proud.vrma",
+   "label": "Wave bye (proud)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "proud",
+   "loop": false,
+   "seconds": 5.73,
+   "source": "bandai-namco-research-1/dataset-1_bye_proud_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "bye-sleepy",
+   "file": "clips/bye-sleepy.vrma",
+   "label": "Wave bye (sleepy)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "sleepy",
+   "loop": false,
+   "seconds": 6.97,
+   "source": "bandai-namco-research-1/dataset-1_bye_tired_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "byebye-energetic",
+   "file": "clips/byebye-energetic.vrma",
+   "label": "Big bye-bye (energetic)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "energetic",
+   "loop": false,
+   "seconds": 7.6,
+   "source": "bandai-namco-research-1/dataset-1_byebye_active_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "byebye-playful",
+   "file": "clips/byebye-playful.vrma",
+   "label": "Big bye-bye (playful)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "playful",
+   "loop": false,
+   "seconds": 5.6,
+   "source": "bandai-namco-research-1/dataset-1_byebye_childish_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "byebye-graceful",
+   "file": "clips/byebye-graceful.vrma",
+   "label": "Big bye-bye (graceful)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "graceful",
+   "loop": false,
+   "seconds": 2.77,
+   "source": "bandai-namco-research-1/dataset-1_byebye_feminine_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "byebye-happy",
+   "file": "clips/byebye-happy.vrma",
+   "label": "Big bye-bye (happy)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "happy",
+   "loop": false,
+   "seconds": 7.3,
+   "source": "bandai-namco-research-1/dataset-1_byebye_happy_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "byebye-musical",
+   "file": "clips/byebye-musical.vrma",
+   "label": "Big bye-bye (musical)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "musical",
+   "loop": false,
+   "seconds": 5.2,
+   "source": "bandai-namco-research-1/dataset-1_byebye_musical_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "byebye-normal",
+   "file": "clips/byebye-normal.vrma",
+   "label": "Big bye-bye (normal)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "normal",
+   "loop": false,
+   "seconds": 4,
+   "source": "bandai-namco-research-1/dataset-1_byebye_normal_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "byebye-shy",
+   "file": "clips/byebye-shy.vrma",
+   "label": "Big bye-bye (shy)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "shy",
+   "loop": false,
+   "seconds": 4.63,
+   "source": "bandai-namco-research-1/dataset-1_byebye_not-confident_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "byebye-proud",
+   "file": "clips/byebye-proud.vrma",
+   "label": "Big bye-bye (proud)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "proud",
+   "loop": false,
+   "seconds": 2.6,
+   "source": "bandai-namco-research-1/dataset-1_byebye_proud_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "byebye-sleepy",
+   "file": "clips/byebye-sleepy.vrma",
+   "label": "Big bye-bye (sleepy)",
+   "tags": [
+    "bye",
+    "wave",
+    "cute"
+   ],
+   "style": "sleepy",
+   "loop": false,
+   "seconds": 10.07,
+   "source": "bandai-namco-research-1/dataset-1_byebye_tired_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "call-normal",
+   "file": "clips/call-normal.vrma",
+   "label": "Call out (normal)",
+   "tags": [
+    "call",
+    "cute"
+   ],
+   "style": "normal",
+   "loop": false,
+   "seconds": 5.67,
+   "source": "bandai-namco-research-1/dataset-1_call_normal_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "dance-long-normal",
+   "file": "clips/dance-long-normal.vrma",
+   "label": "Dance (long) (normal)",
+   "tags": [
+    "dance"
+   ],
+   "style": "normal",
+   "loop": true,
+   "seconds": 158.33,
+   "source": "bandai-namco-research-1/dataset-1_dance-long_normal_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "dance-short-normal",
+   "file": "clips/dance-short-normal.vrma",
+   "label": "Dance (normal)",
+   "tags": [
+    "dance"
+   ],
+   "style": "normal",
+   "loop": true,
+   "seconds": 63.33,
+   "source": "bandai-namco-research-1/dataset-1_dance-short_normal_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "guide-energetic",
+   "file": "clips/guide-energetic.vrma",
+   "label": "This way (energetic)",
+   "tags": [
+    "point"
+   ],
+   "style": "energetic",
+   "loop": false,
+   "seconds": 4.63,
+   "source": "bandai-namco-research-1/dataset-1_guide_active_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "guide-playful",
+   "file": "clips/guide-playful.vrma",
+   "label": "This way (playful)",
+   "tags": [
+    "point"
+   ],
+   "style": "playful",
+   "loop": false,
+   "seconds": 3.93,
+   "source": "bandai-namco-research-1/dataset-1_guide_childish_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "guide-graceful",
+   "file": "clips/guide-graceful.vrma",
+   "label": "This way (graceful)",
+   "tags": [
+    "point"
+   ],
+   "style": "graceful",
+   "loop": false,
+   "seconds": 9.97,
+   "source": "bandai-namco-research-1/dataset-1_guide_feminine_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "guide-happy",
+   "file": "clips/guide-happy.vrma",
+   "label": "This way (happy)",
+   "tags": [
+    "point"
+   ],
+   "style": "happy",
+   "loop": false,
+   "seconds": 3.47,
+   "source": "bandai-namco-research-1/dataset-1_guide_happy_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "guide-musical",
+   "file": "clips/guide-musical.vrma",
+   "label": "This way (musical)",
+   "tags": [
+    "point"
+   ],
+   "style": "musical",
+   "loop": false,
+   "seconds": 6.63,
+   "source": "bandai-namco-research-1/dataset-1_guide_musical_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "guide-normal",
+   "file": "clips/guide-normal.vrma",
+   "label": "This way (normal)",
+   "tags": [
+    "point"
+   ],
+   "style": "normal",
+   "loop": false,
+   "seconds": 2.83,
+   "source": "bandai-namco-research-1/dataset-1_guide_normal_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "guide-shy",
+   "file": "clips/guide-shy.vrma",
+   "label": "This way (shy)",
+   "tags": [
+    "point"
+   ],
+   "style": "shy",
+   "loop": false,
+   "seconds": 5.37,
+   "source": "bandai-namco-research-1/dataset-1_guide_not-confident_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "guide-proud",
+   "file": "clips/guide-proud.vrma",
+   "label": "This way (proud)",
+   "tags": [
+    "point"
+   ],
+   "style": "proud",
+   "loop": false,
+   "seconds": 3.73,
+   "source": "bandai-namco-research-1/dataset-1_guide_proud_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "guide-sleepy",
+   "file": "clips/guide-sleepy.vrma",
+   "label": "This way (sleepy)",
+   "tags": [
+    "point"
+   ],
+   "style": "sleepy",
+   "loop": false,
+   "seconds": 2.7,
+   "source": "bandai-namco-research-1/dataset-1_guide_tired_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "respond-normal",
+   "file": "clips/respond-normal.vrma",
+   "label": "Respond (normal)",
+   "tags": [
+    "react",
+    "cute"
+   ],
+   "style": "normal",
+   "loop": false,
+   "seconds": 3.5,
+   "source": "bandai-namco-research-1/dataset-1_respond_normal_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "wave-both-hands-bouncy",
+   "file": "clips/wave-both-hands-bouncy.vrma",
+   "label": "Wave both hands (bouncy)",
+   "tags": [
+    "wave",
+    "greet",
+    "cute"
+   ],
+   "style": "bouncy",
+   "loop": false,
+   "seconds": 8.53,
+   "source": "bandai-namco-research-2/dataset-2_wave-both-hands_youthful_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "wave-both-hands-graceful",
+   "file": "clips/wave-both-hands-graceful.vrma",
+   "label": "Wave both hands (graceful)",
+   "tags": [
+    "wave",
+    "greet",
+    "cute"
+   ],
+   "style": "graceful",
+   "loop": false,
+   "seconds": 7.63,
+   "source": "bandai-namco-research-2/dataset-2_wave-both-hands_feminine_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "wave-both-hands-energetic",
+   "file": "clips/wave-both-hands-energetic.vrma",
+   "label": "Wave both hands (energetic)",
+   "tags": [
+    "wave",
+    "greet",
+    "cute"
+   ],
+   "style": "energetic",
+   "loop": false,
+   "seconds": 5.93,
+   "source": "bandai-namco-research-2/dataset-2_wave-both-hands_active_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "wave-both-hands-normal",
+   "file": "clips/wave-both-hands-normal.vrma",
+   "label": "Wave both hands (normal)",
+   "tags": [
+    "wave",
+    "greet",
+    "cute"
+   ],
+   "style": "normal",
+   "loop": false,
+   "seconds": 6.67,
+   "source": "bandai-namco-research-2/dataset-2_wave-both-hands_normal_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "wave-right-hand-bouncy",
+   "file": "clips/wave-right-hand-bouncy.vrma",
+   "label": "Wave (bouncy)",
+   "tags": [
+    "wave",
+    "greet"
+   ],
+   "style": "bouncy",
+   "loop": false,
+   "seconds": 7.5,
+   "source": "bandai-namco-research-2/dataset-2_wave-right-hand_youthful_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "wave-right-hand-graceful",
+   "file": "clips/wave-right-hand-graceful.vrma",
+   "label": "Wave (graceful)",
+   "tags": [
+    "wave",
+    "greet"
+   ],
+   "style": "graceful",
+   "loop": false,
+   "seconds": 7.3,
+   "source": "bandai-namco-research-2/dataset-2_wave-right-hand_feminine_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "wave-right-hand-energetic",
+   "file": "clips/wave-right-hand-energetic.vrma",
+   "label": "Wave (energetic)",
+   "tags": [
+    "wave",
+    "greet"
+   ],
+   "style": "energetic",
+   "loop": false,
+   "seconds": 5.97,
+   "source": "bandai-namco-research-2/dataset-2_wave-right-hand_active_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "wave-right-hand-normal",
+   "file": "clips/wave-right-hand-normal.vrma",
+   "label": "Wave (normal)",
+   "tags": [
+    "wave",
+    "greet"
+   ],
+   "style": "normal",
+   "loop": false,
+   "seconds": 6.2,
+   "source": "bandai-namco-research-2/dataset-2_wave-right-hand_normal_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "wave-left-hand-bouncy",
+   "file": "clips/wave-left-hand-bouncy.vrma",
+   "label": "Wave (left) (bouncy)",
+   "tags": [
+    "wave",
+    "greet"
+   ],
+   "style": "bouncy",
+   "loop": false,
+   "seconds": 7.43,
+   "source": "bandai-namco-research-2/dataset-2_wave-left-hand_youthful_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "wave-left-hand-graceful",
+   "file": "clips/wave-left-hand-graceful.vrma",
+   "label": "Wave (left) (graceful)",
+   "tags": [
+    "wave",
+    "greet"
+   ],
+   "style": "graceful",
+   "loop": false,
+   "seconds": 7.4,
+   "source": "bandai-namco-research-2/dataset-2_wave-left-hand_feminine_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "wave-left-hand-energetic",
+   "file": "clips/wave-left-hand-energetic.vrma",
+   "label": "Wave (left) (energetic)",
+   "tags": [
+    "wave",
+    "greet"
+   ],
+   "style": "energetic",
+   "loop": false,
+   "seconds": 6,
+   "source": "bandai-namco-research-2/dataset-2_wave-left-hand_active_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "wave-left-hand-normal",
+   "file": "clips/wave-left-hand-normal.vrma",
+   "label": "Wave (left) (normal)",
+   "tags": [
+    "wave",
+    "greet"
+   ],
+   "style": "normal",
+   "loop": false,
+   "seconds": 6.53,
+   "source": "bandai-namco-research-2/dataset-2_wave-left-hand_normal_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "raise-up-both-hands-bouncy",
+   "file": "clips/raise-up-both-hands-bouncy.vrma",
+   "label": "Hands up (bouncy)",
+   "tags": [
+    "cheer",
+    "cute"
+   ],
+   "style": "bouncy",
+   "loop": false,
+   "seconds": 2,
+   "source": "bandai-namco-research-2/dataset-2_raise-up-both-hands_youthful_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "raise-up-both-hands-graceful",
+   "file": "clips/raise-up-both-hands-graceful.vrma",
+   "label": "Hands up (graceful)",
+   "tags": [
+    "cheer",
+    "cute"
+   ],
+   "style": "graceful",
+   "loop": false,
+   "seconds": 2.33,
+   "source": "bandai-namco-research-2/dataset-2_raise-up-both-hands_feminine_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "raise-up-both-hands-energetic",
+   "file": "clips/raise-up-both-hands-energetic.vrma",
+   "label": "Hands up (energetic)",
+   "tags": [
+    "cheer",
+    "cute"
+   ],
+   "style": "energetic",
+   "loop": false,
+   "seconds": 1.23,
+   "source": "bandai-namco-research-2/dataset-2_raise-up-both-hands_active_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "raise-up-both-hands-normal",
+   "file": "clips/raise-up-both-hands-normal.vrma",
+   "label": "Hands up (normal)",
+   "tags": [
+    "cheer",
+    "cute"
+   ],
+   "style": "normal",
+   "loop": false,
+   "seconds": 1.67,
+   "source": "bandai-namco-research-2/dataset-2_raise-up-both-hands_normal_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "raise-up-right-hand-bouncy",
+   "file": "clips/raise-up-right-hand-bouncy.vrma",
+   "label": "Raise hand (bouncy)",
+   "tags": [
+    "cheer"
+   ],
+   "style": "bouncy",
+   "loop": false,
+   "seconds": 1.77,
+   "source": "bandai-namco-research-2/dataset-2_raise-up-right-hand_youthful_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "raise-up-right-hand-graceful",
+   "file": "clips/raise-up-right-hand-graceful.vrma",
+   "label": "Raise hand (graceful)",
+   "tags": [
+    "cheer"
+   ],
+   "style": "graceful",
+   "loop": false,
+   "seconds": 2.1,
+   "source": "bandai-namco-research-2/dataset-2_raise-up-right-hand_feminine_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "raise-up-right-hand-energetic",
+   "file": "clips/raise-up-right-hand-energetic.vrma",
+   "label": "Raise hand (energetic)",
+   "tags": [
+    "cheer"
+   ],
+   "style": "energetic",
+   "loop": false,
+   "seconds": 1.63,
+   "source": "bandai-namco-research-2/dataset-2_raise-up-right-hand_active_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  },
+  {
+   "id": "raise-up-right-hand-normal",
+   "file": "clips/raise-up-right-hand-normal.vrma",
+   "label": "Raise hand (normal)",
+   "tags": [
+    "cheer"
+   ],
+   "style": "normal",
+   "loop": false,
+   "seconds": 1.93,
+   "source": "bandai-namco-research-2/dataset-2_raise-up-right-hand_normal_001.bvh",
+   "license": "CC-BY-NC-4.0"
+  }
+ ]
+}

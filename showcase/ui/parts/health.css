@@ -1,0 +1,12 @@
+/* HEALTH: one quiet line over Studio */
+#healthrow{margin:0 0 10px}
+#healthrow .hl-line{display:flex;align-items:center;gap:10px}
+#healthrow .hl-main{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:7px 12px;border:0;border-radius:var(--rs);background:transparent;color:var(--ink2);font:inherit;font-size:var(--fs-meta);text-align:left;cursor:pointer}
+#healthrow .hl-main:hover{background:var(--well)}
+#healthrow .hl-main span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#healthrow i{flex:none;width:12px;height:3px;border-radius:var(--r-xs);background:var(--add)}
+#healthrow.bad .hl-main{color:var(--warn-ink)}
+#healthrow.bad .hl-line>.hl-main>i,#healthrow .hl-svc.bad i{background:rgb(var(--warn-rgb))}
+#healthrow .hl-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 14px;padding:4px 12px 8px}
+#healthrow .hl-svc{display:flex;align-items:center;gap:8px;font-size:var(--fs-meta);color:var(--ink)}
+#healthrow .hl-svc small{color:var(--dim);margin-left:auto;white-space:nowrap}

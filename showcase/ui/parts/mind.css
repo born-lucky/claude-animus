@@ -1,0 +1,117 @@
+/* owner: R2 "Mind room" (board/DECISION.md wave 3). Tokens only: colours, radii, type sizes and layers all come from the TOKENS block.
+   One primary (Review), then the "Remind me to…" box, goals with their to-dos, and the chip's list. The session is one glass card. */
+#mind{max-width:760px;margin:0 auto;padding:4px 0 32px}
+.mroom{display:flex;flex-direction:column;gap:12px}
+
+/* the one primary: Review */
+.mhero{display:flex;align-items:center;gap:14px;padding:16px 16px 16px 18px;border-radius:var(--r-card);background:linear-gradient(180deg,var(--glass2),var(--glass));border:1px solid var(--line);box-shadow:var(--e2)}
+.mhero.skel{height:76px}
+.mhero .mhi,.msess .mhi{flex:none;width:42px;height:42px;border-radius:var(--rs);display:grid;place-items:center;color:var(--on-breath);background:var(--breath);box-shadow:var(--e1)}
+.mhero .mhi svg,.msess .mhi svg{width:20px;height:20px}
+.mhero.calm .mhi{color:var(--ink2);background:var(--well)}
+.mhero .mtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mhero .mtx b{font-size:var(--fs-title);font-weight:650;color:var(--ink)}
+.mhero .mtx small{font-size:var(--fs-meta);color:var(--dim)}
+.mhero .mgo{flex:none;min-width:112px;height:40px}
+.mhero .mgo:disabled{opacity:.45;pointer-events:none;box-shadow:none}
+
+/* "Remind me to…" */
+.madd{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px 0 12px;border-radius:var(--rs);background:var(--glass2);border:1px solid var(--line);box-shadow:var(--e1);transition:box-shadow var(--t-hover,180ms) ease-out}
+.madd:focus-within{box-shadow:0 0 0 3px var(--glow-mint),var(--e1)}
+.madd .mai{flex:none;display:grid;place-items:center;width:24px;height:24px;color:var(--accent)} .madd .mai svg{width:16px;height:16px}
+.madd input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:inherit;font-size:var(--fs-body);color:var(--ink)}
+.madd input::placeholder{color:var(--dim)}
+.madd .mhint{flex:none;font-size:var(--fs-cap);color:var(--dim);white-space:nowrap;opacity:0;transition:opacity var(--t-hover,180ms) ease-out}
+.madd:focus-within .mhint{opacity:1}
+
+/* section heads */
+.msec{display:flex;align-items:center;gap:8px;margin:10px 4px -2px;font-size:var(--fs-cap);font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+.msec span{min-width:20px;height:18px;padding:0 6px;display:inline-grid;place-items:center;border-radius:var(--pill);background:var(--well);color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.msec em{font-style:normal;font-weight:600;letter-spacing:0;text-transform:none}
+
+/* goals */
+.mgoals{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.mgoal{display:flex;flex-direction:column;gap:10px;padding:14px 14px 10px;border-radius:var(--r-card);background:var(--glass);border:1px solid var(--line);box-shadow:var(--e2);transition:opacity var(--t-fade,160ms) ease-out,box-shadow .3s}
+.mgoal .mgh{display:flex;align-items:center;gap:10px;min-width:0}
+.mgoal .mgi{flex:none;width:30px;height:30px;border-radius:var(--r-ctl);display:grid;place-items:center;color:var(--on-breath);background:var(--breath)}
+.mgoal .mgi svg{width:16px;height:16px}
+.mgoal .mtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mgoal .mtx b{font-size:var(--fs-body);font-weight:650;color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mgoal .mtx small{font-size:var(--fs-cap);color:var(--dim)}
+.mgoal .mgt{display:flex;flex-direction:column;margin:0 -6px;border-top:1px solid var(--hair);padding-top:4px}
+.mbar{height:5px;border-radius:var(--pill);background:var(--well);overflow:hidden;box-shadow:inset 0 0 0 1px var(--hair)}
+.mbar i{display:block;height:100%;border-radius:inherit;background:var(--breath-bar);transition:width .5s var(--ease2)}
+
+/* rows */
+.mlist{display:flex;flex-direction:column;padding:4px;border-radius:var(--r-card);background:var(--glass);border:1px solid var(--line);box-shadow:var(--e1)}
+.mrow{position:relative;display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 6px 4px 8px;border-radius:var(--rs);transition:background var(--t-hover,180ms) ease-out,opacity var(--t-fade,160ms) ease-out}
+.mrow+.mrow::before{content:"";position:absolute;left:44px;right:10px;top:0;height:1px;background:var(--hair)}
+.mrow:hover::before,.mrow:hover+.mrow::before{opacity:0}
+.mrow:hover{background:var(--glass2)}
+.mrow .mtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mrow .mt{font-size:var(--fs-body);color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mrow .mtx small{font-size:var(--fs-cap);color:var(--dim)}
+.mrow.snoozed .mt{color:var(--ink2)}
+.mrow.k-done .mt{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--hair)}
+.mpv{font-size:var(--fs-meta);font-style:italic;color:var(--dim)}
+.mrow .mra,.mgoal .mra{flex:none;display:flex;gap:2px}
+.mrow .mra .mbtn,.mgoal .mra .mbtn{color:var(--dim)}
+.mrow:hover .mra .mbtn,.mgoal .mgh:hover .mra .mbtn{color:var(--ink2)}
+.mrow .mdot{flex:none;width:8px;height:8px;margin:0 8px;border-radius:var(--pill);background:var(--hair)}
+.mrow .mdot.due{background:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16)}
+#mind .going{opacity:.35}
+.mrow.hl,.mgoal.hl{background:var(--glass2);box-shadow:0 0 0 2px rgba(var(--accent-rgb),.35)}
+.mnone{padding:16px 12px;font-size:var(--fs-meta);color:var(--dim);text-align:center}
+.mmore{height:36px;margin:4px;border-radius:var(--r-ctl);font-size:var(--fs-meta);font-weight:600;color:var(--ink2)}
+.mmore:hover{background:var(--glass2);color:var(--ink)}
+
+/* the round "done" check */
+.mchk{flex:none;width:24px;height:24px;margin:0 4px 0 2px;border-radius:var(--pill);display:grid;place-items:center;color:transparent;background:var(--glass2);border:1.5px solid var(--hair);box-shadow:var(--e1);transition:color .2s,background .2s,border-color .2s,transform .25s var(--ease)}
+.mchk svg{width:14px;height:14px}
+.mchk:hover{color:var(--accent);border-color:rgba(var(--accent-rgb),.5)}
+.mchk:active{transform:scale(.9)}
+.mchk.on{color:var(--on-breath);background:var(--breath);border-color:transparent}
+/* small buttons */
+.mbtn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:var(--r-ctl);font-size:var(--fs-meta);font-weight:600;color:var(--ink2);white-space:nowrap;transition:background var(--t-hover,180ms) ease-out}
+.mbtn:hover{background:var(--well);color:var(--ink)}
+.mbtn svg{width:14px;height:14px}
+.mbtn:disabled,.mchk:disabled{opacity:.5;pointer-events:none}
+#mind kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:var(--r-xs);font:inherit;font-size:var(--fs-cap);font-weight:700;color:inherit;opacity:.7;background:var(--well);box-shadow:inset 0 -1px 0 var(--hair)}
+#mind .btn.primary kbd{background:rgba(var(--glow-rgb),.28);box-shadow:none;opacity:.9}
+
+/* the session */
+.msess{display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:4vh}
+.msess .mstep{width:100%;max-width:620px;display:flex;align-items:center;gap:14px;font-size:var(--fs-meta);font-weight:600;color:var(--dim)}
+.msess .mdots{flex:1;display:flex;gap:4px}
+.msess .mdots i{flex:1;height:4px;border-radius:var(--pill);background:var(--well);box-shadow:inset 0 0 0 1px var(--hair)}
+.msess .mdots i.done{background:var(--breath-bar);box-shadow:none}
+.msess .mdots i.on{background:rgba(var(--accent-rgb),.35);box-shadow:none}
+.msess .mcard{width:100%;max-width:620px;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px 34px;text-align:center;border-radius:var(--r);
+  background:linear-gradient(180deg,var(--glass2),var(--glass));border:1px solid var(--line);box-shadow:var(--e3)}
+.msess .mk{font-size:var(--fs-cap);font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent)}
+.msess .mcue{font-size:var(--fs-h2);font-weight:650;line-height:1.35;color:var(--ink);user-select:text}
+.msess .mrule{width:60%;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--edge-rgb),.5),transparent)}
+.msess .mans{margin:0;font-size:var(--fs-title);line-height:1.5;color:var(--ink2);white-space:pre-wrap;user-select:text;animation:mAns var(--t-fade,160ms) ease-out both}
+.msess .mgrade{display:flex;gap:10px}
+.msess .mgrade .btn{height:42px;padding:0 18px;gap:10px}
+.msess.end .mcard{gap:12px}
+@keyframes mAns{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+@media (max-width:1100px){ .mgoals{grid-template-columns:1fr} }
+@media (max-width:940px){
+  .madd .mhint{display:none}
+  .mhero{padding:14px}
+  .msess .mcard{padding:24px 20px;min-height:200px}
+}
+@media (prefers-reduced-motion:reduce){ .msess .mans{animation:none} .mbar i,.mchk{transition:none} }
+/* habits: the check-in rows and the small card's question */
+.k-habit.h-yes .mt{color:var(--dim)}
+.k-habit.h-open .mt,.k-habit.h-no .mt{font-weight:600}
+.card.ask{justify-content:center}
+.card.ask .askq{padding:24px 20px 4px;font-size:var(--fs-title);font-weight:600;line-height:1.35;color:var(--ink)}
+.card.ask .asks{padding:0 20px}
+.card.ask .askacts{display:flex;gap:8px;padding:14px 18px 18px}
+.mbtn.prim{background:rgba(var(--accent-rgb),.12);color:var(--accent)}
+/* Coming up: appointments from your calendar */
+.k-event.now .mt{font-weight:600}
+.k-event .mra a.mbtn{text-decoration:none}

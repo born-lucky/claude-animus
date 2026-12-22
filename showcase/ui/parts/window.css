@@ -1,0 +1,44 @@
+/* owner: Wave-2 WINDOW task: transparency (body.host / body.host.solid), full screen, window chrome; host messages unchanged */
+/* ===== WINDOW ===== glass of the app window (Frutiger Aero + Animus white), full screen, the full-screen button */
+
+#fullStage svg{width:16px;height:16px}
+body.full #fullStage{color:var(--accent)}
+
+/* ---- full screen: edge to edge, no rounding, no rim ---- */
+body.full #stage{inset:0;margin:0;border-radius:initial}
+body.full #stage::after{opacity:.55}
+
+/* ---- host glass: the desktop shows through ----
+   Real blur comes from Windows (system acrylic / accent blur) under the transparent page; the page adds a thin icy-white
+   veil, a glossy highlight band, crisp white hairlines and a faint Animus HUD grid. backdrop-filter is kept for the
+   browser preview (it blurs whatever is behind the page there). */
+body.host:not(.solid) #stage{
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.46) 0,rgba(255,255,255,.18) 74px,rgba(255,255,255,.07) 75px,rgba(255,255,255,0) 34%),
+    radial-gradient(1100px 620px at 12% -12%,rgba(196,232,255,.30) 0%,rgba(196,232,255,0) 62%),
+    radial-gradient(900px 640px at 104% 108%,rgba(206,246,238,.22) 0%,rgba(206,246,238,0) 60%),
+    rgba(246,250,253,.30);
+  backdrop-filter:blur(30px) saturate(1.7) brightness(1.06);-webkit-backdrop-filter:blur(30px) saturate(1.7) brightness(1.06);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.92),inset 0 1px 0 1px rgba(255,255,255,.55),inset 0 0 0 2px rgba(170,210,240,.16),inset 0 0 60px rgba(255,255,255,.22)}
+/* faint HUD grid at the edges, clear in the middle (Animus) */
+body.host:not(.solid) #stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background-image:linear-gradient(rgba(255,255,255,.20) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.20) 1px,transparent 1px);
+  background-size:56px 56px;background-position:-1px -1px;
+  -webkit-mask-image:radial-gradient(ellipse 75% 70% at 58% 46%,transparent 35%,#000 100%);mask-image:radial-gradient(ellipse 75% 70% at 58% 46%,transparent 35%,#000 100%)}
+/* corner brackets + a crisp top light line */
+body.host:not(.solid) #stage::after{content:"";position:absolute;inset:8px;z-index:-1;pointer-events:none;
+  --c:rgba(236,247,255,.98);--l:30px;
+  background:
+    linear-gradient(90deg,transparent 8%,rgba(255,255,255,.95) 30%,rgba(255,255,255,.95) 70%,transparent 92%) top/100% 1px no-repeat,
+    linear-gradient(var(--c),var(--c)) left top/var(--l) 1px no-repeat,linear-gradient(var(--c),var(--c)) left top/1px var(--l) no-repeat,
+    linear-gradient(var(--c),var(--c)) right top/var(--l) 1px no-repeat,linear-gradient(var(--c),var(--c)) right top/1px var(--l) no-repeat,
+    linear-gradient(var(--c),var(--c)) left bottom/var(--l) 1px no-repeat,linear-gradient(var(--c),var(--c)) left bottom/1px var(--l) no-repeat,
+    linear-gradient(var(--c),var(--c)) right bottom/var(--l) 1px no-repeat,linear-gradient(var(--c),var(--c)) right bottom/1px var(--l) no-repeat;
+  filter:drop-shadow(0 0 3px rgba(160,215,255,.55))}
+/* panels: clear glass with a white rim, so text stays easy to read over any wallpaper */
+body.host:not(.solid) .side{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.56));border-color:rgba(255,255,255,.95)}
+body.host:not(.solid) header .search{background:rgba(255,255,255,.66)}
+
+/* ---- solid fallback (Windows transparency effects off, or --glass=off) ---- */
+body.host.solid #stage{background:var(--stage-bg-solid);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 0 0 1px rgba(24,32,43,.08)}
+body.host.solid #stage::before,body.host.solid #stage::after{content:none}

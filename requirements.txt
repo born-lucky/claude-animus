@@ -1,0 +1,7 @@
+# Voice server (Kokoro TTS, runs on CPU). Installed into .venv by install.ps1.
+kokoro-onnx>=0.4.0
+soundfile>=0.12
+numpy>=1.24
+# Listening (hold to talk, tap Ctrl, wake word): local speech to text on CPU. Skip with install.ps1 -NoListen.
+faster-whisper>=1.0
+sounddevice>=0.4

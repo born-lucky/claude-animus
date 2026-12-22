@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Animus Studio</title>
+<script>
+  // ?embed=1 : shown inside the Animus app. Set before first paint so there is no flash of the standalone look.
+  if (/[?&]embed(=1|=true)?(&|$)/.test(location.search)) document.documentElement.classList.add('embed');
+  // ?accent=mint : the alternate mint accent (default icy white-blue, like Animus). The Animus app passes its own setting in the embed URL;
+  // it can also switch a loaded frame with postMessage({ type: 'animus:accent', accent: 'mint' | 'icy' }), no reload.
+  function setAccent(a) { if (a === 'mint') document.documentElement.setAttribute('data-accent', 'mint'); else document.documentElement.removeAttribute('data-accent'); }
+  setAccent((/[?&]accent=([a-z]+)/.exec(location.search) || [])[1]);
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (e.source !== window.parent || !d || d.type !== 'animus:accent') return;
+    if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(e.origin)) return;
+    setAccent(d.accent);
+  });
+</script>
+<style>
+  /* ===== TOKENS =====
+     Transparent Frutiger Aero glass in an Animus white void (DESIGN.md): clear white glass, icy white-blue accents, thin HUD hairlines.
+     Two accents, same tokens: icy white-blue (default, in :root, as in Animus) and mint (html[data-accent="mint"], from ?accent=mint). No warm values.
+     Accent colours are STATE only: running = accent, needs-you = cool periwinkle (--warn), done ink, failed red, idle dim.
+     Rules below use the tokens (and the *-rgb triplets for tints), never a raw accent colour. */
+  :root{
+    --ink:#18202b; --ink2:#4a5566; --dim:#7b8696;
+    --line:rgba(255,255,255,.78); --hair:rgba(24,32,43,.10);
+    --hud:rgba(108,160,214,.50); --hud2:rgba(108,160,214,.10); --hudtx:#5f86ad;
+    --glass:rgba(255,255,255,.58); --glass2:rgba(255,255,255,.80); --well:rgba(240,244,248,.65);
+    --breath:linear-gradient(135deg,#f6fbff 0%,#c4e4ff 50%,#8fc9ff 100%);
+    --accent:#2f86c8; --accent-rgb:47,134,200; --accent-ink:#24699e; --accent2:#5b9fd6;
+    --warn:#6d7fd8; --warn-rgb:109,127,216; --warn-ink:#4f5fb8; --fail:#c0453a;
+    --run:var(--accent); --run-hi:#c4e4ff; --need:var(--warn); --done:#18202b; --idle:#9aa4b2;
+    --glow-rgb:160,206,255; --glow-mint:rgba(160,206,255,.28);
+    --wash-a:214,232,250; --wash-b:226,238,252; --wash-c:228,230,250; --wash-base:linear-gradient(180deg,#f8fafc,#f1f4f9);
+    --e1:0 1px 0 rgba(255,255,255,.95) inset,0 1px 3px rgba(20,40,60,.07);
+    --e2:0 1px 0 rgba(255,255,255,.95) inset,0 10px 30px rgba(20,40,60,.08),0 1px 3px rgba(20,40,60,.05);
+    --shadow:0 1px 0 rgba(255,255,255,.95) inset,0 18px 50px rgba(20,40,60,.10),0 2px 8px rgba(20,40,60,.06);
+    --soft:var(--e1);
+    --gel:linear-gradient(180deg,#a9d6fa 0%,#55a5e0 46%,#2f86c8 54%,#4396d6 100%); --gel-edge:rgba(28,92,150,.45); --gel-ink:rgba(10,54,104,.35);
+    --r:20px; --rs:13px;
+    --ease:cubic-bezier(.2,.8,.2,1);
+  }
+  /* mint: the alternate accent (DECISION: icy is the default, mint stays as an override). Same token names. */
+  html[data-accent="mint"]{
+    --breath:linear-gradient(135deg,#7ee8c9,#5cc8e6 55%,#a8b8ff);
+    --accent:#1f9e8a; --accent-rgb:31,158,138; --accent-ink:#17806f; --accent2:#2a86b8;
+    --run-hi:#8ff0dc;
+    --glow-rgb:126,232,201; --glow-mint:rgba(126,232,201,.25);
+    --wash-a:208,236,255; --wash-b:200,244,232; --wash-c:224,228,255; --wash-base:linear-gradient(180deg,#f8fbfd,#eef3f8);
+    --gel:linear-gradient(180deg,#7fe6d5 0%,#33b9a5 46%,#1f9e8a 54%,#2bb09b 100%); --gel-edge:rgba(16,112,98,.45); --gel-ink:rgba(0,70,62,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;color:var(--ink);font:14px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+  html{background:
+    radial-gradient(1100px 640px at 6% -12%,rgba(var(--wash-a),.95) 0%,rgba(var(--wash-a),0) 62%),
+    radial-gradient(900px 560px at 106% 112%,rgba(var(--wash-b),.85) 0%,rgba(var(--wash-b),0) 60%),
+    radial-gradient(760px 460px at 96% -10%,rgba(var(--wash-c),.85) 0%,rgba(var(--wash-c),0) 60%),
+    var(--wash-base)}
+  body{background:transparent;position:relative}
+  /* the Animus layer: faint grid hairlines that fade toward the middle, corner brackets (standalone only) */
+  html:not(.embed) body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:linear-gradient(var(--hud2) 1px,transparent 1px),linear-gradient(90deg,var(--hud2) 1px,transparent 1px);background-size:44px 44px;background-position:center;
+    -webkit-mask-image:radial-gradient(70% 64% at 50% 44%,transparent 30%,#000 90%);mask-image:radial-gradient(70% 64% at 50% 44%,transparent 30%,#000 90%)}
+  html:not(.embed) body::after{content:"";position:fixed;inset:10px;pointer-events:none;z-index:0;
+    background:linear-gradient(var(--hud),var(--hud)) left top/22px 1px,linear-gradient(var(--hud),var(--hud)) left top/1px 22px,
+               linear-gradient(var(--hud),var(--hud)) right top/22px 1px,linear-gradient(var(--hud),var(--hud)) right top/1px 22px,
+               linear-gradient(var(--hud),var(--hud)) left bottom/22px 1px,linear-gradient(var(--hud),var(--hud)) left bottom/1px 22px,
+               linear-gradient(var(--hud),var(--hud)) right bottom/22px 1px,linear-gradient(var(--hud),var(--hud)) right bottom/1px 22px;background-repeat:no-repeat}
+  ::selection{background:rgba(92,200,230,.28)}
+  *{scrollbar-width:thin;scrollbar-color:rgba(20,40,60,.20) transparent}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:rgba(20,40,60,.16);border-radius:6px;border:3px solid transparent;background-clip:padding-box}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(20,40,60,.30);background-clip:padding-box;border:3px solid transparent}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  select option{background:#fff;color:var(--ink)}
+  input::placeholder,textarea::placeholder{color:var(--dim)}
+  :focus-visible{outline:2px solid rgba(var(--accent-rgb),.55);outline-offset:2px}
+
+  /* ===== CHROME ===== */
+  .app{display:grid;grid-template-rows:auto 1fr auto;height:100%;position:relative;z-index:1}
+  header{display:flex;align-items:center;gap:12px;padding:16px 24px 12px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.2px;font-size:16px;white-space:nowrap;margin-right:6px}
+  .logo .mark{width:20px;height:5px;border-radius:3px;background:var(--breath);box-shadow:0 0 10px rgba(255,255,255,.95),0 0 14px rgba(var(--glow-rgb),.45)}
+  html:not([data-accent="mint"]) .logo .mark{box-shadow:0 0 0 1px rgba(var(--accent-rgb),.26),0 0 10px rgba(255,255,255,.95),0 0 14px rgba(var(--glow-rgb),.45)}
+  .logo .with{font-weight:500;font-size:12.5px;color:var(--dim);letter-spacing:0}
+  .tab{display:flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:var(--rs);font-weight:600;font-size:13px;color:var(--ink2);
+       background:var(--glass);border:1px solid var(--line);box-shadow:var(--e1),0 0 0 1px var(--hair);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);transition:background .15s,color .15s}
+  .tab:hover{color:var(--ink);background:var(--glass2)}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 4px 14px rgba(20,40,60,.18)}
+  .tab .n{font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;border-radius:6px;display:inline-grid;place-items:center;background:var(--need);color:#fff}
+  .picker{position:relative;flex:0 1 320px}
+  .picker input,.add select,.add input,.newtask input{border:1px solid var(--hair);background:var(--glass2);outline:none;box-shadow:var(--e1);transition:border-color .15s,box-shadow .15s}
+  .picker input{width:100%;height:36px;padding:0 14px;border-radius:var(--rs);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  .app.one .picker input{font-weight:600}
+  .picker input:focus,.add select:focus,.add input:focus,.newtask input:focus{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 3px var(--glow-mint),var(--e1)}
+  .menu{position:absolute;top:42px;left:0;right:0;max-height:60vh;overflow:auto;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);border:1px solid var(--line);border-radius:var(--rs);box-shadow:var(--shadow),0 0 0 1px var(--hair);z-index:20;display:none;padding:5px}
+  .menu.open{display:block}
+  .menu div{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;cursor:pointer}
+  .menu div:hover,.menu div.hi{background:rgba(214,236,252,.7)}
+  .menu .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .menu .t{color:var(--dim);font-size:12px}
+  .pill{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:7px;background:var(--well);color:var(--ink2);border:1px solid var(--hair);white-space:nowrap}
+  .pill.warn{background:var(--warn-ink);color:#fff;border-color:transparent}   /* solid: "needs you" must not depend on hue alone (icy accent is blue too) */
+  .pill.run{background:rgba(var(--accent-rgb),.09);color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.25)}
+  .pill.fail{background:rgba(192,69,58,.08);color:var(--fail);border-color:rgba(192,69,58,.25)}
+  .spacer{flex:1}
+  .count{color:var(--dim);font-size:12.5px;white-space:nowrap}
+  .btn{height:36px;padding:0 16px;border-radius:12px;background:var(--gel);color:#fff;font-weight:650;letter-spacing:.1px;text-shadow:0 1px 1px var(--gel-ink);
+       border:1px solid var(--gel-edge);box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 0 0 3px rgba(var(--glow-rgb),.0),0 4px 12px rgba(var(--accent-rgb),.22);transition:transform .15s var(--ease),box-shadow .15s,filter .15s;white-space:nowrap}
+  .btn:hover{filter:brightness(1.05) saturate(1.05);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 0 0 3px var(--glow-mint),0 6px 16px rgba(var(--accent-rgb),.26)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.6;cursor:default}
+  .btn.ghost{background:var(--glass2);color:var(--ink2);text-shadow:none;font-weight:600;border:1px solid var(--line);box-shadow:var(--e1),0 0 0 1px var(--hair)}
+  .btn.ghost:hover{color:var(--ink);filter:none;background:#fff}
+  .btn.sm{height:30px;padding:0 12px;font-size:12.5px;border-radius:10px}
+
+  /* glass surface: Aero gloss on top, white rim, cool shadow */
+  .glass{background:linear-gradient(180deg,rgba(255,255,255,.80),rgba(255,255,255,.52));-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+         border:1px solid var(--line);box-shadow:var(--e2),0 0 0 1px rgba(24,32,43,.06);position:relative;overflow:hidden}
+  .glass::before{content:"";position:absolute;left:0;right:0;top:0;height:44px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));pointer-events:none}
+  .glass>*{position:relative}
+
+  /* HUD section heading: tiny caps label, count, a hairline that runs to the edge */
+  .hl{display:flex;align-items:center;gap:9px;margin:0 2px 10px;font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:var(--hudtx)}
+  .hl i{font-style:normal;color:var(--dim);letter-spacing:.4px}
+  .hl::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--hud),rgba(108,160,214,0))}
+  .hl.need{color:var(--need)}
+  .hl.need::after{background:linear-gradient(90deg,rgba(var(--warn-rgb),.45),rgba(var(--warn-rgb),0))}
+
+  /* status mark: a short rounded bar (never a dot) */
+  .dot{width:14px;height:4px;border-radius:2px;flex:none;background:var(--idle);opacity:.8}
+  .dot.running,.dot.starting{opacity:1;background:linear-gradient(90deg,var(--run),var(--run-hi),var(--run));background-size:200% 100%;box-shadow:0 0 8px rgba(var(--accent-rgb),.55);animation:breathe 2.2s linear infinite}
+  .dot.needs-you{opacity:1;background:var(--need);box-shadow:0 0 8px rgba(var(--warn-rgb),.45)}
+  .dot.done{opacity:1;background:var(--done)}
+  .dot.failed{opacity:1;background:var(--fail)}
+  .dot.idle,.dot.stopped{background:var(--idle);opacity:.65}
+  @keyframes breathe{0%{background-position:200% 0}100%{background-position:0 0}}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .role{font-size:11px;font-weight:650;padding:1px 7px;border-radius:6px;--rc:var(--accent2);color:color-mix(in srgb,var(--rc) 70%,var(--ink));background:color-mix(in srgb,var(--rc) 10%,#fff);border:1px solid color-mix(in srgb,var(--rc) 26%,transparent);white-space:nowrap}
+
+  /* ===== OVERVIEW: every project at once ===== */
+  main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;padding:6px 24px 12px;min-height:0}
+  .ov{display:none;overflow:auto;padding:4px 24px 40px;margin:-4px -24px 0;min-height:0;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent)}
+  .app.all main{grid-template-columns:minmax(0,1fr)}
+  .app.all .ov{display:block}
+  .app.all .workers,.app.all aside{display:none}
+  .ov section{margin-bottom:22px;animation:rise .35s var(--ease) both}
+  .hud{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:var(--r);padding:0}
+  .stat{padding:14px 18px 13px;display:flex;flex-direction:column;gap:2px;border-left:1px solid rgba(108,160,214,.16)}
+  .stat:first-child{border-left:0}
+  .stat b{font-size:30px;line-height:1.05;font-weight:300;letter-spacing:-.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .stat span{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:7px}
+  .stat.need b{color:var(--need);font-weight:400}
+  .stat.zero b{color:rgba(24,32,43,.28)}
+  .needs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .ncard{border-radius:16px;padding:13px 15px 12px 17px;display:flex;flex-direction:column;gap:7px;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s}
+  .ncard::after{content:"";position:absolute;left:0;top:16px;bottom:16px;width:2px;border-radius:0 3px 3px 0;background:var(--need)}
+  .ncard:hover{transform:translateY(-1px);box-shadow:var(--shadow),0 0 0 1px rgba(var(--warn-rgb),.18)}
+  .ncard .q{font-size:14px;color:var(--ink);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ncard .row .where{margin-left:auto;font-size:12px;color:var(--dim)}
+  .ncard .acts2{display:flex;gap:6px}
+  .row{display:flex;align-items:center;gap:8px;min-width:0}
+  .wname{font-weight:650;font-size:14px}
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:start}
+  .pcard{border-radius:var(--r);padding:14px 16px 12px;display:flex;flex-direction:column;gap:11px;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s}
+  .pcard:hover{transform:translateY(-1px);box-shadow:var(--shadow),0 0 0 1px rgba(108,160,214,.22)}
+  .pcard.hasneed{box-shadow:var(--e2),0 0 0 1px rgba(var(--warn-rgb),.22)}
+  .pcard.cur .pname::after{content:"current";margin-left:8px;font-size:10px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--hudtx);vertical-align:2px}
+  .phead{display:flex;align-items:center;gap:8px;min-width:0}
+  .pname{font-size:16.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .phead .go{margin-left:auto;font-size:12px;font-weight:600;color:var(--dim);white-space:nowrap;transition:color .15s}
+  .pcard:hover .go{color:var(--accent)}
+  .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid rgba(108,160,214,.16);border-bottom:1px solid rgba(108,160,214,.16)}
+  .cols div{padding:7px 0 6px 10px;display:flex;align-items:baseline;gap:6px;border-left:1px solid rgba(108,160,214,.12)}
+  .cols div:first-child{border-left:0;padding-left:0}
+  .cols b{font-size:17px;font-weight:400;font-variant-numeric:tabular-nums}
+  .cols span{font-size:10.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--dim)}
+  .cols .z b{color:rgba(24,32,43,.28)}
+  .prog{display:flex;height:3px;border-radius:2px;overflow:hidden;background:rgba(24,32,43,.06);margin-top:-6px}
+  .prog i{display:block;height:100%}
+  .prog .p-doing{background:var(--run)} .prog .p-review{background:var(--accent2)} .prog .p-done{background:var(--done)} .prog .p-todo{background:rgba(24,32,43,.12)}
+  .wlist{display:flex;flex-direction:column;gap:2px}
+  .wr{display:grid;grid-template-columns:14px auto minmax(0,1fr) auto;column-gap:9px;row-gap:1px;align-items:center;padding:6px 8px;margin:0 -8px;border-radius:10px;transition:background .15s}
+  .wr:hover{background:rgba(214,236,252,.45)}
+  .wr .wn{font-weight:650;font-size:13.5px;display:flex;gap:7px;align-items:center}
+  .wr .st{font-size:12px;color:var(--dim);text-align:right;white-space:nowrap}
+  .wr .tx{grid-column:2/5;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wr.s-needs-you .st{color:var(--need);font-weight:650}
+  .wr.s-running .st,.wr.s-starting .st{color:var(--run);font-weight:600}
+  .wr.s-failed .st{color:var(--fail);font-weight:650}
+  .wr.s-done .st{color:var(--ink);font-weight:600}
+  .wr.s-idle .tx,.wr.s-done .tx{color:var(--dim)}
+  .pnone{font-size:13px;color:var(--dim);padding:2px 0}
+  .pfoot{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--dim);min-width:0;border-top:1px solid rgba(108,160,214,.12);padding-top:9px}
+  .pfoot .lt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pfoot b{color:var(--ink2);font-weight:650}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{height:32px;padding:0 13px;border-radius:11px;font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line);box-shadow:var(--e1),0 0 0 1px var(--hair)}
+  .chip:hover{background:var(--glass2);color:var(--ink)}
+  .chip small{color:var(--dim);font-size:11.5px}
+
+  /* ===== ONE PROJECT: workers + board ===== */
+  .workers{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-content:start;padding:30px 24px 60px 24px;margin:-30px -24px 0 -24px}
+  .card{border-radius:var(--r);padding:15px 16px 13px;min-height:124px;display:flex;flex-direction:column;gap:6px;transition:box-shadow .2s,transform .2s var(--ease);
+        background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.55));-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+        border:1px solid var(--line);box-shadow:var(--e2),0 0 0 1px rgba(24,32,43,.06);position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;right:0;top:0;height:42%;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,0));pointer-events:none}
+  .card>*{position:relative}
+  .card[data-w]{cursor:pointer}
+  .card[data-w]:hover{transform:translateY(-1px);box-shadow:var(--shadow),0 0 0 1px rgba(108,160,214,.2)}
+  .card.sel{border-color:rgba(var(--accent-rgb),.5);box-shadow:var(--shadow),0 0 0 1.5px rgba(var(--accent-rgb),.55),0 0 0 6px var(--glow-mint)}
+  .card.s-needs-you::after,.card.s-failed::after,.card.s-running::after,.card.s-starting::after{content:"";position:absolute;left:0;top:18px;bottom:18px;width:2px;border-radius:0 2px 2px 0;background:var(--need)}
+  .card.s-running::after,.card.s-starting::after{background:var(--run)}
+  .card.s-failed::after{background:var(--fail)}
+  .state{margin-left:auto;font-size:12px;color:var(--dim);white-space:nowrap}
+  .card.s-needs-you .state{color:var(--need);font-weight:650}
+  .card.s-failed .state{color:var(--fail);font-weight:650}
+  .card.s-running .state,.card.s-starting .state{color:var(--run);font-weight:600}
+  .card.s-done .state{color:var(--ink);font-weight:600}
+  .task{color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .line{font-size:13px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .acts{display:flex;gap:4px;margin-top:auto;opacity:0;transition:opacity .15s}
+  .card:hover .acts,.card.sel .acts{opacity:1}
+  .acts button{font-size:12px;padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.7);color:var(--ink2);border:1px solid var(--hair)}
+  .acts button:hover{color:var(--ink);background:#fff;border-color:rgba(108,160,214,.4)}
+  .card.add{border:1px dashed rgba(108,160,214,.45);background:rgba(255,255,255,.34);box-shadow:none;justify-content:center;gap:8px}
+  .card.add::before{display:none}
+  .add select,.add input{width:100%;padding:7px 10px;border-radius:10px}
+  .add .row{gap:6px}
+  .empty{color:var(--dim);padding:40px 0;text-align:center;grid-column:1/-1}
+  aside{overflow:auto;display:flex;flex-direction:column;gap:16px;padding:6px 24px 30px 20px;margin:-6px -24px 0 -20px}
+  .col h3{display:flex;align-items:center;gap:8px;margin:0 0 8px 2px;font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:var(--hudtx);font-weight:700}
+  .col h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--hud),rgba(108,160,214,0))}
+  .tk{background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.62));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 12px;margin-bottom:6px;font-size:13px;display:flex;gap:9px;align-items:center;box-shadow:var(--e1),0 0 0 1px rgba(24,32,43,.06)}
+  .tk .dot{opacity:1;background:var(--rc,var(--idle));box-shadow:none;animation:none}
+  .tk .tt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tk button{font-size:12px;color:var(--accent);font-weight:650;padding:2px 7px;border-radius:7px}
+  .tk button:hover{background:rgba(var(--accent-rgb),.10)}
+  .newtask{display:flex;gap:6px}
+  .newtask input{flex:1;padding:7px 11px;border-radius:11px;background:rgba(255,255,255,.55)}
+
+  /* ===== FOOTER: activity + talk ===== */
+  footer{padding:0 24px 18px}
+  .feed{font-size:12.5px;color:var(--dim);margin:0 6px 8px;max-height:92px;overflow:auto}
+  .feed div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .feed b{color:var(--ink2);font-weight:650}
+  .feed .pj{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--hudtx);margin-right:6px}
+  .feed .ago{margin-left:6px;opacity:.75}
+  .talk{position:relative;display:flex;gap:8px;align-items:flex-end;border-radius:var(--r);padding:8px;
+        background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.64));-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+        border:1px solid var(--line);box-shadow:var(--shadow),0 0 0 1px rgba(24,32,43,.06);transition:box-shadow .2s}
+  .talk:focus-within{box-shadow:var(--shadow),0 0 0 1.5px rgba(var(--accent-rgb),.45),0 0 0 6px var(--glow-mint)}
+  .talk select{height:36px;border:1px solid var(--hair);background:rgba(255,255,255,.7);border-radius:12px;padding:0 8px;outline:none;max-width:200px}
+  .talk select:empty{display:none}
+  .talk textarea{flex:1;border:0;outline:none;background:transparent;resize:none;max-height:160px;padding:8px 6px}
+  .logs{position:fixed;inset:64px 24px 124px auto;width:min(520px,60vw);background:rgba(255,255,255,.93);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow),0 0 0 1px var(--hair),0 24px 60px rgba(20,40,60,.14);padding:18px 20px;overflow:auto;display:none;z-index:20}
+  .logs.open{display:block}
+  .logs p{margin:0 0 10px;font-size:13px;color:var(--ink2);overflow-wrap:anywhere}
+  .logs p:first-child{color:var(--ink);font-size:14px;padding-bottom:8px;border-bottom:1px solid var(--hair)}
+  .welcome{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--dim)}
+  .welcome h2{color:var(--ink);font-weight:650;margin:0 0 6px;font-size:20px}
+  .err{color:var(--fail);font-size:12.5px;min-height:16px;margin:0 6px 4px}
+  .err.info{color:var(--ink2)}
+
+  @media (prefers-reduced-motion:reduce){.dot.running,.dot.starting{animation:none}.card,.btn,.pcard,.ncard{transition:none}.ov section{animation:none}}
+
+  /* ===== EMBED ===== inside the Animus app (?embed=1): no own backdrop, grid or brand, tighter chrome, see-through body */
+  html.embed,html.embed body{background:transparent}
+  html.embed .logo{display:none}
+  html.embed header{padding:12px 16px 8px;gap:10px}
+  html.embed main{padding:4px 16px 8px;gap:16px}
+  html.embed .ov{padding:4px 16px 30px;margin:-4px -16px 0}
+  html.embed .workers{padding-left:16px;margin-left:-16px}
+  html.embed aside{padding-right:16px;margin-right:-16px}
+  html.embed footer{padding:0 16px 14px}
+  html.embed .logs{inset:54px 16px 110px auto}
+  /* embedded and short (Animus at 900x700): the projects get the room. The activity lines also live in Animus's feed, so they fold
+     away here; the stats and the needs-you cards get tighter, and the overview scrolls under a shorter fade. */
+  @media (max-height:760px){
+    html.embed .app.all .feed{display:none}
+    html.embed header{padding:10px 16px 6px}
+    html.embed .stat{padding:9px 14px 8px}
+    html.embed .stat b{font-size:22px}
+    html.embed .ov{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 16px),transparent)}
+    html.embed .ov section{margin-bottom:16px}
+    html.embed .ncard{padding:10px 13px 10px 15px;gap:5px}
+    html.embed .ncard .q{-webkit-line-clamp:1}
+    html.embed footer{padding-bottom:10px}
+  }
+  @media (max-width:900px){.stat{padding:11px 14px 10px}.stat b{font-size:24px}.stat span{font-size:10px;letter-spacing:.8px}.pgrid{grid-template-columns:1fr}.app.all .feed{max-height:54px}}
+  @media (max-width:560px){.hud{grid-template-columns:repeat(3,minmax(0,1fr))}.stat:nth-child(4){border-left:0}.stat:nth-child(n+4){border-top:1px solid rgba(108,160,214,.16)}}
+  @media (max-width:760px){main{grid-template-columns:1fr}aside{max-height:34vh}.logo .with{display:none}}
+</style>
+</head>
+<body>
+<div class="app all" id="app">
+  <header>
+    <div class="logo"><span class="mark"></span>Animus Studio <span class="with">with <span id="anima">Anima</span></span></div>
+    <button class="tab on" id="allbtn" title="Every project at once">All projects</button>
+    <div class="picker">
+      <input id="pick" placeholder="Open a project…" autocomplete="off" spellcheck="false">
+      <div class="menu" id="menu"></div>
+    </div>
+    <button class="btn" id="ready" hidden>Get ready</button>
+    <div class="spacer"></div>
+    <div class="count" id="count"></div>
+  </header>
+  <main>
+    <section class="ov" id="overview"></section>
+    <section class="workers" id="workers"></section>
+    <aside id="board"></aside>
+  </main>
+  <footer>
+    <div class="feed" id="feed"></div>
+    <div class="err" id="err"></div>
+    <div class="talk">
+      <select id="to"></select>
+      <textarea id="msg" rows="1" placeholder="Message a worker…"></textarea>
+      <button class="btn" id="send">Send</button>
+    </div>
+  </footer>
+</div>
+<div class="logs" id="logs"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H = { 'content-type': 'application/json', 'x-anima': '1' };
+const api = async (u, o = {}) => {
+  const r = await fetch(u, { ...o, headers: H, body: o.body ? JSON.stringify(o.body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+};
+const LABEL = { running:'working', starting:'starting', 'needs-you':'needs you', done:'done', idle:'waiting', failed:'failed', stopped:'stopped' };
+const RANK = { 'needs-you':0, failed:1, running:2, starting:3, idle:4, done:5, stopped:6 };
+const MODE_KEY = 'studioMode';
+const qs = new URLSearchParams(location.search);
+let S = { list: null, cur: null, data: null, ov: null, sel: null, pickHi: 0,
+  mode: qs.get('view') === 'project' ? 'one' : qs.get('view') === 'all' ? 'all' : (localStorage.getItem(MODE_KEY) || 'all') };
+
+function flash(e, info){ $('err').textContent = e ? (e.message || e) : ''; $('err').classList.toggle('info', !!info); if (e) setTimeout(() => flash(''), 6000); }
+function ago(ts) {
+  const t = Date.parse(ts); if (!t) return '';
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 86400 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago';
+}
+function setMode(m) {
+  S.mode = m; try { localStorage.setItem(MODE_KEY, m); } catch {}
+  $('app').classList.toggle('all', m === 'all'); $('app').classList.toggle('one', m === 'one');
+  $('allbtn').classList.toggle('on', m === 'all');
+}
+
+async function loadList() {
+  S.list = await api('/api/projects');
+  $('anima').textContent = S.list.animaName || 'Anima';
+  if (!S.cur) S.cur = S.list.current;
+  const total = S.list.projects.reduce((n, p) => n + (p.active || 0), 0);
+  const need = S.list.projects.reduce((n, p) => n + (p.needsYou || 0), 0);
+  $('count').textContent = S.mode === 'all' ? '' : total ? `${total} working across projects` : '';
+  $('allbtn').innerHTML = 'All projects' + (need ? ` <span class="n">${need}</span>` : '');
+}
+async function loadProject() {
+  const p = S.list.projects.find((x) => x.id && x.id === S.cur);
+  $('ready').hidden = true;
+  if (!p) { S.data = null; $('pick').value = ''; render(); return; }
+  $('pick').value = p.name;
+  S.data = await api('/api/projects/' + encodeURIComponent(p.id));
+  render();
+}
+async function loadOverview() {
+  S.ov = await api('/api/overview');
+  $('ready').hidden = true; if (document.activeElement !== $('pick')) $('pick').value = '';
+  renderOverview();
+}
+function menu(q) {
+  q = (q || '').toLowerCase();
+  const items = S.list.projects.filter((p) => !q || p.name.toLowerCase().includes(q))
+    .sort((a, b) => (b.ready - a.ready) || (b.needsYou - a.needsYou) || (b.active - a.active) || a.name.localeCompare(b.name)).slice(0, 60);
+  S.items = items;
+  $('menu').innerHTML = items.map((p, i) => `<div data-i="${i}" class="${i === S.pickHi ? 'hi' : ''}"><span class="n">${esc(p.name)}</span>` +
+    (p.needsYou ? `<span class="pill warn">${p.needsYou} needs you</span>` : p.active ? `<span class="pill run">${p.active} working</span>` : '') +
+    (p.ready ? '' : '<span class="t">not set up</span>') + '</div>').join('') || '<div class="t">No match</div>';
+}
+async function choose(p) {
+  $('menu').classList.remove('open');
+  setMode('one');
+  if (p.ready && p.id) { S.cur = p.id; await api('/api/current', { method: 'POST', body: { project: p.id } }); return loadProject(); }
+  S.cur = null; S.data = null; S.pending = p; $('pick').value = p.name; $('ready').hidden = false; render();
+}
+async function openProject(id, worker, talkTo) {
+  const p = S.list.projects.find((x) => x.id === id); if (!p) return;
+  S.sel = worker || null; await choose(p);
+  if (talkTo && worker) { $('to').value = worker; $('msg').focus(); }
+}
+$('allbtn').addEventListener('click', () => { if (S.mode === 'all') return; setMode('all'); S.pending = null; refresh(); });
+$('pick').addEventListener('focus', () => { $('pick').select(); S.pickHi = 0; menu(''); $('menu').classList.add('open'); });
+$('pick').addEventListener('input', (e) => { S.pickHi = 0; menu(e.target.value); $('menu').classList.add('open'); });
+$('pick').addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { S.pickHi = Math.max(0, Math.min((S.items || []).length - 1, S.pickHi + (e.key === 'ArrowDown' ? 1 : -1))); menu($('pick').value); e.preventDefault(); }
+  if (e.key === 'Enter' && S.items && S.items[S.pickHi]) choose(S.items[S.pickHi]);
+  if (e.key === 'Escape') { $('menu').classList.remove('open'); $('pick').blur(); }
+});
+$('menu').addEventListener('mousedown', (e) => { const d = e.target.closest('[data-i]'); if (d) { e.preventDefault(); choose(S.items[+d.dataset.i]); } });
+$('pick').addEventListener('blur', () => setTimeout(() => { $('menu').classList.remove('open'); if (S.mode === 'all') $('pick').value = ''; }, 120));
+$('ready').addEventListener('click', async () => {
+  try { const r = await api('/api/projects', { method: 'POST', body: { path: S.pending.path } }); S.cur = r.project.id; S.pending = null; await loadList(); await loadProject(); }
+  catch (e) { flash(e); }
+});
+
+// Role colours come from each project's roles.json. Cool ones (aqua, teal, blue, violet) are kept; warm ones and anything
+// that is not a plain hex colour get an icy Animus tint instead (periwinkle is reserved for "needs you"), picked by the role's place.
+const ICY = ['#2a86b8', '#4a78a8', '#2fa3b8', '#5a6b80', '#4f9fd9', '#1f9e8a'];
+function tintOf(color, i) {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(color || ''));
+  if (!m) return ICY[i % ICY.length];
+  const n = parseInt(m[1], 16), R = (n >> 16) / 255, G = ((n >> 8) & 255) / 255, B = (n & 255) / 255;
+  const mx = Math.max(R, G, B), d = mx - Math.min(R, G, B);
+  if (d < 0.08) return color;
+  const h = 60 * (mx === R ? ((G - B) / d + 6) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4);
+  return h > 150 && h < 260 ? color : ICY[i % ICY.length];
+}
+function roleOf(id) { return (S.data?.roles || []).find((r) => r.id === id) || { id, label: id, color: '' }; }
+function tint(r) { return tintOf(r.color, Math.max(0, (S.data?.roles || []).findIndex((x) => x.id === r.id))); }
+function taskOf(id) { return (S.data?.tasks || []).find((t) => t.id === id); }
+
+/* ===== OVERVIEW ===== */
+function renderOverview() {
+  const O = S.ov; if (!O) return;
+  const T = O.totals;
+  const stat = (n, label, cls = '') => `<div class="stat ${cls} ${n ? '' : 'zero'}"><b>${n}</b><span>${label}</span></div>`;
+  const ws = (p) => p.workers.filter((w) => w.state !== 'stopped');
+  const roleTint = (p, w) => tintOf(w.roleColor, Math.max(0, p.roles.findIndex((r) => r.id === w.role)));
+  const needs = O.projects.flatMap((p) => p.workers.filter((w) => w.state === 'needs-you').map((w) => ({ p, w })));
+  let h = `<section class="hud glass">${stat(T.needsYou, 'need you', T.needsYou ? 'need' : '')}${stat(T.running, 'working')}${stat(T.review, 'to review')}${stat(T.done, 'done')}${stat(T.projects, T.projects === 1 ? 'project' : 'projects')}</section>`;
+  if (needs.length) h += `<section><h4 class="hl need">Needs you <i>${needs.length}</i></h4><div class="needs">` + needs.map(({ p, w }) => `
+    <div class="ncard glass" data-p="${esc(p.id)}" data-w="${esc(w.name)}">
+      <div class="row"><span class="dot needs-you"></span><span class="wname">${esc(w.name)}</span><span class="role" style="--rc:${esc(roleTint(p, w))}">${esc(w.roleLabel)}</span><span class="where">${esc(p.name)}</span></div>
+      <div class="q">${esc(w.line || 'Waiting for you.')}</div>
+      <div class="acts2"><button class="btn sm" data-answer="1">Answer</button><button class="btn sm ghost" data-oa="attach">Open</button></div>
+    </div>`).join('') + '</div></section>';
+  h += `<section><h4 class="hl">Projects <i>${O.projects.length}</i></h4><div class="pgrid">` + O.projects.map((p) => {
+    const live = ws(p), c = p.tasks, tot = c.todo + c.doing + c.review + c.done;
+    const seg = (k) => tot && c[k] ? `<i class="p-${k}" style="width:${(c[k] / tot * 100).toFixed(2)}%"></i>` : '';
+    const last = p.log[p.log.length - 1];
+    const pills = (p.needsYou ? `<span class="pill warn">${p.needsYou} needs you</span>` : '') + (p.running ? `<span class="pill run">${p.running} working</span>` : '') + (p.failed ? `<span class="pill fail">${p.failed} failed</span>` : '');
+    return `<div class="pcard glass ${p.needsYou ? 'hasneed' : ''} ${p.current ? 'cur' : ''}" data-p="${esc(p.id)}">
+      <div class="phead"><span class="pname">${esc(p.name)}</span>${pills}<span class="go">Open ›</span></div>
+      <div class="cols">${[['todo', 'To do'], ['doing', 'Doing'], ['review', 'Review'], ['done', 'Done']].map(([k, l]) => `<div class="${c[k] ? '' : 'z'}"><b>${c[k]}</b><span>${l}</span></div>`).join('')}</div>
+      <div class="prog">${seg('doing')}${seg('review')}${seg('done')}${seg('todo')}</div>
+      ${live.length ? `<div class="wlist">` + live.map((w) => `<div class="wr s-${esc(w.state)}" data-w="${esc(w.name)}" title="${esc(w.taskTitle)}">
+        <span class="dot ${esc(w.state)}"></span><span class="wn">${esc(w.name)} <span class="role" style="--rc:${esc(roleTint(p, w))}">${esc(w.roleLabel)}</span></span><span></span><span class="st">${LABEL[w.state] || esc(w.state)}</span>
+        <span class="tx">${esc(w.line || w.taskTitle || (w.state === 'starting' ? 'Getting started…' : ''))}</span></div>`).join('') + '</div>'
+        : `<div class="pnone">No workers right now${c.todo ? ` · ${c.todo} task${c.todo > 1 ? 's' : ''} waiting` : ''}.</div>`}
+      <div class="pfoot"><span class="lt">${last ? `<b>${esc(last.who)}</b> ${esc(last.type === 'msg' ? '' : last.type)} ${esc(last.text || '')}` : 'No activity yet'}</span>${last ? `<span>${ago(last.ts)}</span>` : ''}${p.stopped ? `<span>· ${p.stopped} stopped</span>` : ''}</div>
+    </div>`;
+  }).join('') + (O.projects.length ? '' : `<div class="welcome"><h2>No projects yet</h2>Pick a folder above and press Get ready, or say “get ready for it” in a project.</div>`) + '</div></section>';
+  if (O.notReady.length) h += `<section><h4 class="hl">Not set up yet <i>${O.notReady.length}</i></h4><div class="chips">` +
+    O.notReady.slice(0, 24).map((x, i) => `<button class="chip" data-nr="${i}">${esc(x.name)} <small>Get ready</small></button>`).join('') + '</div></section>';
+  $('overview').innerHTML = h;
+  // footer: what happened lately, everywhere; talk to any worker in any project
+  const feed = O.projects.flatMap((p) => p.log.map((e) => ({ ...e, pj: p.name }))).sort((a, b) => String(b.ts).localeCompare(String(a.ts))).slice(0, 5);
+  $('feed').innerHTML = feed.map((e) => `<div><span class="pj">${esc(e.pj)}</span><b>${esc(e.who)}</b> ${esc(e.type === 'msg' ? '' : e.type)} ${esc(e.text || '')}<span class="ago">${ago(e.ts)}</span></div>`).join('');
+  const prev = $('to').value;
+  const groups = O.projects.filter((p) => ws(p).length);
+  $('to').innerHTML = groups.map((p) => `<optgroup label="${esc(p.name)}">` + ws(p).map((w) => `<option value="${esc(p.id + '/' + w.name)}">${esc(w.name)} · ${esc(p.name)}</option>`).join('') + '</optgroup>').join('');
+  const vals = [...$('to').options].map((o) => o.value);
+  if (vals.includes(prev)) $('to').value = prev; else if (needs.length) $('to').value = needs[0].p.id + '/' + needs[0].w.name;
+  $('msg').placeholder = vals.length ? 'Message any worker…' : 'Start a worker in a project first';
+}
+$('overview').addEventListener('click', async (e) => {
+  try {
+    const nr = e.target.closest('[data-nr]');
+    if (nr) { const x = S.ov.notReady[+nr.dataset.nr]; return choose({ ...x, id: null, ready: false }); }
+    const card = e.target.closest('[data-p]'); if (!card) return;
+    const pid = card.dataset.p, w = e.target.closest('[data-w]')?.dataset.w || null;
+    if (e.target.dataset.oa) { e.target.textContent = '…'; await api(`/api/workers/${pid}/${w}/${e.target.dataset.oa}`, { method: 'POST' }); e.target.textContent = 'Open'; return; }
+    await openProject(pid, w, !!e.target.dataset.answer || card.classList.contains('ncard'));
+  } catch (err) { flash(err); }
+});
+
+/* ===== ONE PROJECT ===== */
+function render() {
+  const W = $('workers'), B = $('board');
+  if (!S.data) {
+    W.innerHTML = `<div class="welcome"><h2>${S.pending ? esc(S.pending.name) : 'Pick a project'}</h2>${S.pending ? 'This project is not set up yet. Press Get ready, or say “get ready for it” in it.' : 'Your workers for every project live here.'}</div>`;
+    B.innerHTML = ''; $('to').innerHTML = ''; $('feed').innerHTML = ''; return;
+  }
+  const ws = S.data.workers.filter((w) => w.state !== 'stopped' || S.showStopped).sort((a, b) => (RANK[a.state] ?? 9) - (RANK[b.state] ?? 9));
+  const stoppedN = S.data.workers.length - S.data.workers.filter((w) => w.state !== 'stopped' || S.showStopped).length;
+  W.innerHTML = ws.map((w) => {
+    const r = roleOf(w.role), t = taskOf(w.task);
+    const live = !['stopped', 'failed'].includes(w.state);
+    return `<div class="card s-${esc(w.state)} ${S.sel === w.name ? 'sel' : ''}" data-w="${esc(w.name)}">
+      <div class="row"><span class="dot ${esc(w.state)}"></span><span class="wname">${esc(w.name)}</span>
+        <span class="role" style="--rc:${esc(tint(r))}">${esc(r.label)}</span><span class="state">${LABEL[w.state] || esc(w.state)}</span></div>
+      <div class="task">${t ? esc(t.title) : ''}</div>
+      <div class="line">${esc(w.line || (w.state === 'starting' ? 'Getting started…' : ''))}</div>
+      <div class="acts">
+        <button data-a="talk">Talk</button>
+        ${live ? '<button data-a="stop">Stop</button>' : '<button data-a="resume">Resume</button>'}
+        ${live ? '<button data-a="attach">Open</button>' : ''}
+        <button data-a="logs">Output</button>
+        ${live ? '' : '<button data-a="remove">Remove</button>'}
+      </div></div>`;
+  }).join('') + addCard() + (stoppedN || S.showStopped ? `<div class="empty" style="padding:6px"><button class="btn ghost sm" id="showStopped">${S.showStopped ? 'Hide stopped' : `Show ${stoppedN} stopped`}</button></div>` : '');
+  const cols = [['To do', ['todo', 'blocked']], ['Doing', ['doing']], ['Review', ['review']], ['Done', ['done']]];
+  B.innerHTML = cols.map(([h, st]) => {
+    const ts = S.data.tasks.filter((t) => st.includes(t.status));
+    if (!ts.length && h === 'Done') return '';
+    return `<div class="col"><h3>${h} ${ts.length ? '· ' + ts.length : ''}</h3>` + ts.map((t) => `<div class="tk" title="${esc(t.title)}">
+      <span class="dot" style="--rc:${esc(tint(roleOf(t.role)))}"></span><span class="tt">${esc(t.title)}</span>
+      ${t.status === 'todo' ? `<button data-start="${t.id}">Start</button>` : t.status === 'review' ? `<button data-done="${t.id}">Done</button>` : t.worker ? `<span class="pill">${esc(t.worker)}</span>` : ''}</div>`).join('') +
+      (h === 'To do' ? `<div class="newtask"><input id="newtask" placeholder="New task…"></div>` : '') + '</div>';
+  }).join('');
+  const names = S.data.workers.filter((w) => w.state !== 'stopped').map((w) => w.name);
+  const prev = $('to').value;
+  $('to').innerHTML = names.map((n) => `<option>${esc(n)}</option>`).join('') + (names.length > 1 ? '<option value="all">everyone</option>' : '');
+  if (S.sel && names.includes(S.sel)) $('to').value = S.sel; else if (names.includes(prev)) $('to').value = prev;
+  $('msg').placeholder = names.length ? 'Message a worker…' : 'Start a worker first';
+  $('feed').innerHTML = (S.data.log || []).slice(-5).reverse().map((e) => `<div><b>${esc(e.who)}</b> ${esc(e.type === 'msg' ? '' : e.type)} ${esc(e.text || '')}${e.ts ? `<span class="ago">${ago(e.ts)}</span>` : ''}</div>`).join('');
+}
+function addCard() {
+  const rs = S.data.roles.map((r) => `<option value="${esc(r.id)}">${esc(r.label)}</option>`).join('');
+  return `<div class="card add"><div class="row"><select id="nrole">${rs}</select>
+    <select id="nmodel"><option value="">${esc(S.data.studio?.defaults?.model || 'sonnet')}</option><option>haiku</option><option>sonnet</option><option>opus</option></select></div>
+    <input id="ntask" placeholder="What should they do?"><button class="btn" id="nstart">+ Worker</button></div>`;
+}
+document.addEventListener('click', async (e) => {
+  if (S.mode === 'all' || e.target.closest('#overview') || e.target.closest('header')) return;
+  const P = S.data?.project?.id;
+  try {
+    if (e.target.id === 'showStopped') { S.showStopped = !S.showStopped; return render(); }
+    if (e.target.id === 'nstart') {
+      e.target.disabled = true; e.target.textContent = 'Starting…';
+      const w = await api('/api/workers', { method: 'POST', body: { project: P, role: $('nrole').value, task: $('ntask').value.trim() || undefined, model: $('nmodel').value || undefined } });
+      S.sel = w.name; return refresh();
+    }
+    const st = e.target.dataset.start;
+    if (st) { const t = taskOf(st); e.target.textContent = '…'; await api('/api/workers', { method: 'POST', body: { project: P, role: t.role || 'coder', task: st } }); return refresh(); }
+    const dn = e.target.dataset.done;
+    if (dn) { await api(`/api/tasks/${P}/${dn}`, { method: 'PATCH', body: { status: 'done' } }); return refresh(); }
+    const card = e.target.closest('[data-w]');
+    if (!card) { if (!e.target.closest('.logs')) $('logs').classList.remove('open'); return; }
+    const name = card.dataset.w, a = e.target.dataset.a;
+    S.sel = name;
+    if (!a || a === 'talk') { render(); $('to').value = name; $('msg').focus(); return; }
+    if (a === 'logs') {
+      $('logs').innerHTML = '<p>Loading…</p>'; $('logs').classList.add('open');
+      const r = await api(`/api/workers/${P}/${name}/logs`);
+      $('logs').innerHTML = `<p><b>${esc(name)}</b></p>` + (r.lines.length ? r.lines.map((l) => `<p>${esc(l)}</p>`).join('') : '<p>No output yet.</p>');
+      return;
+    }
+    e.target.textContent = '…';
+    await api(`/api/workers/${P}/${name}/${a}`, { method: 'POST' });
+    refresh();
+  } catch (err) { flash(err); refresh(); }
+});
+document.addEventListener('keydown', async (e) => {
+  if (e.target.id === 'newtask' && e.key === 'Enter' && e.target.value.trim()) {
+    try { await api('/api/tasks', { method: 'POST', body: { project: S.data.project.id, title: e.target.value.trim() } }); refresh(); } catch (err) { flash(err); }
+  }
+  if (e.target.id === 'ntask' && e.key === 'Enter') $('nstart').click();
+  if (e.target.id === 'msg' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+});
+$('msg').addEventListener('input', (e) => { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; });
+$('send').addEventListener('click', sendMsg);
+async function sendMsg() {
+  const text = $('msg').value.trim(), to = $('to').value;
+  if (!text || !to) return;
+  // overview: "<project>/<worker>"; one project: "<worker>" or "all"
+  let pid, name;
+  if (S.mode === 'all') { const i = to.indexOf('/'); if (i < 0) return; pid = to.slice(0, i); name = to.slice(i + 1); }
+  else { if (!S.data) return; pid = S.data.project.id; name = to; }
+  $('msg').value = ''; $('msg').style.height = 'auto';
+  try {
+    const r = await api(`/api/workers/${encodeURIComponent(pid)}/${encodeURIComponent(name)}/talk`, { method: 'POST', body: { text } });
+    flash(r.some((x) => x.queued) ? 'Busy right now. They will read it at their next step.' : '', true);
+    refresh();
+  } catch (e) { flash(e); $('msg').value = text; }
+}
+let rT;
+// the Animus app can ask for one project (its Feed's worker rows): postMessage({ type: 'animus:project', project: <id or name> })
+let wantProject = '';
+async function focusWanted() {
+  if (!wantProject || !S.list) return;
+  const k = wantProject.toLowerCase(), p = S.list.projects.find((x) => String(x.id).toLowerCase() === k || String(x.name || '').toLowerCase() === k);
+  wantProject = ''; if (p) await openProject(p.id);
+}
+window.addEventListener('message', (e) => {
+  const d = e.data; if (e.source !== window.parent || !d || d.type !== 'animus:project' || typeof d.project !== 'string') return;
+  if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(e.origin)) return;
+  wantProject = d.project.slice(0, 200); focusWanted().catch(flash);
+});
+async function refresh() {
+  clearTimeout(rT);
+  try { await loadList(); if (S.mode === 'all') await loadOverview(); else if (S.cur) await loadProject(); else render(); await focusWanted(); } catch (e) { flash(e); }
+  rT = setTimeout(refresh, 15000);
+}
+setMode(S.mode);
+const es = qs.has('static') ? new EventTarget() : new EventSource('/api/events');
+let eT; es.onmessage = es.onerror = null;
+['worker', 'task', 'log', 'project'].forEach((t) => es.addEventListener(t, () => { clearTimeout(eT); eT = setTimeout(refresh, 300); }));
+refresh();
+</script>
+</body>
+</html>

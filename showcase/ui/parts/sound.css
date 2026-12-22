@@ -1,0 +1,2 @@
+/* owner: Wave-2 SOUND task (T10): per-button-type sounds through Animus.sound(name, el); must honour conf.sound */
+/* Sound has no look of its own: every visual is timed to the sounds through the T table in index.html. */

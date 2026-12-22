@@ -1,0 +1,19 @@
+{
+  "name": "claude-animus",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude Animus: one glass window over all your Claude chats, and Anima, an anime companion who speaks every reply out loud (100% local)",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node bridge.mjs",
+    "say": "node -e \"fetch('http://127.0.0.1:8765/say',{method:'POST',body:JSON.stringify({text:process.argv[1]||'Hi! Anima here.'})})\"",
+    "hook:install": "node tools/hook-setup.mjs install",
+    "hook:uninstall": "node tools/hook-setup.mjs uninstall"
+  },
+  "dependencies": {
+    "@proj-airi/server-sdk": "0.16.1",
+    "ws": "^8.23.2"
+  }
+}

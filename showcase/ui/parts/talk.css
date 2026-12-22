@@ -1,0 +1,98 @@
+/* ===== TALK ===== owner: R4 "Hey Anima" talk panel (board/DECISION.md wave 3). The look of parts/talk.js. Tokens only.
+   Clear white glass beside her dock: one gloss highlight, an icy orb that breathes with her state, five soft bars for her voice.
+   Also the dock's Talk button row and needs-you badge (elements made by parts/anima.js, R6). */
+
+#talkpanel{position:fixed;left:16px;bottom:16px;width:340px;z-index:var(--z-menu);display:flex;flex-direction:column;gap:12px;padding:14px;
+  border-radius:var(--r);background:linear-gradient(180deg,var(--glow),transparent) 0 0/100% 52% no-repeat,var(--glass2);border:1px solid var(--line);box-shadow:var(--e3),0 0 0 1px rgba(var(--edge-rgb),.16),0 0 36px rgba(var(--glow-rgb),.28);
+  backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);color:var(--ink);font-size:var(--fs-body);isolation:isolate;
+  visibility:hidden;opacity:0;transform:translate3d(-10px,6px,0) scale(.97);transform-origin:0 100%;pointer-events:none;
+  transition:opacity .18s ease-out,transform .26s var(--ease2),visibility 0s linear .26s}
+#talkpanel.on{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition:opacity .2s ease-out,transform .34s var(--ease),visibility 0s}
+#talkpanel.rm,#talkpanel.rm.on{transform:none;transition:opacity .16s linear,visibility 0s linear .16s}
+#talkpanel.rm.on{transition:opacity .16s linear,visibility 0s}
+
+/* head: orb, name and what she is doing, close */
+.tk-head{display:flex;align-items:center;gap:11px;min-width:0}
+.tk-orb{position:relative;flex:none;width:30px;height:30px;border-radius:var(--pill);background:var(--breath);
+  box-shadow:inset 0 0 0 1px var(--glow),0 0 0 1px rgba(var(--edge-rgb),.35),0 2px 8px rgba(var(--accent-rgb),.22)}
+.tk-orb::after{content:"";position:absolute;inset:3px 6px auto 6px;height:40%;border-radius:var(--pill);background:linear-gradient(180deg,var(--glow),transparent)}
+.tk-orb i{position:absolute;inset:0;border-radius:var(--pill);border:1.5px solid rgba(var(--accent-rgb),.5);opacity:0;pointer-events:none}
+.tk-who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.tk-name{font-size:var(--fs-title);font-weight:650;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-st{font-size:var(--fs-meta);font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#talkpanel[data-state=listening] .tk-st{color:var(--accent-ink)}
+#talkpanel[data-phase=fail] .tk-st{color:var(--warn-ink)}
+.tk-x{flex:none;width:30px;height:30px}
+.tk-x svg{width:15px;height:15px}
+.tk-x:hover{background:var(--well)}
+
+/* body: what she heard, her line, her voice */
+.tk-body{position:relative;display:flex;flex-direction:column;gap:9px;min-height:64px;padding:12px 14px 14px;border-radius:var(--rs);
+  background:var(--well);box-shadow:inset 0 1px 0 var(--glow),inset 0 0 0 1px var(--hair)}
+.tk-heard{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tk-heard[hidden]{display:none}
+.tk-heard small{font-size:var(--fs-cap);font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--dim)}
+.tk-heard span{font-size:var(--fs-meta);line-height:1.45;color:var(--ink2);overflow-wrap:anywhere}
+.tk-line{margin:0;font-size:var(--fs-body);line-height:1.55;color:var(--ink);overflow-wrap:anywhere;user-select:text;max-height:9.5em;overflow:auto}
+.tk-line[hidden]{display:none}
+.tk-heard span{user-select:text}
+.tk-copy{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;width:26px;height:26px;padding:0;border:1px solid transparent;border-radius:var(--r-ctl);background:transparent;color:var(--accent-ink);opacity:.5;cursor:pointer;transition:opacity .16s ease-out,background .16s ease-out}
+.tk-copy[hidden]{display:none}
+.tk-copy:hover,.tk-copy:focus-visible{opacity:1;background:var(--glow);border-color:var(--hair)}
+.tk-copy svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.tk-line.hint{color:var(--dim);font-size:var(--fs-meta)}
+.tk-wave{display:flex;align-items:center;gap:3px;height:14px}
+.tk-wave i{display:block;width:3px;height:4px;border-radius:var(--pill);background:var(--dim);opacity:.35;transform-origin:center}
+
+/* her states */
+#talkpanel[data-state=listening] .tk-orb i{animation:tkRing 1.6s ease-out infinite}
+#talkpanel[data-state=listening] .tk-orb i+i{animation-delay:.8s}
+#talkpanel[data-state=listening] .tk-wave i{background:var(--accent);opacity:.9;animation:tkListen 1.2s ease-in-out infinite alternate}
+#talkpanel[data-state=thinking] .tk-orb{animation:tkThink 1.9s ease-in-out infinite}
+#talkpanel[data-state=thinking] .tk-wave i{background:var(--accent2);opacity:.85;animation:tkDot 1.2s ease-in-out infinite}
+#talkpanel[data-state=speaking] .tk-wave i{background:var(--breath-line);opacity:1;animation:tkSpeak .42s ease-in-out infinite alternate}
+#talkpanel[data-state=idle] .tk-wave i{background:var(--accent2);opacity:.5}
+.tk-wave i:nth-child(2){animation-delay:.12s} .tk-wave i:nth-child(3){animation-delay:.24s} .tk-wave i:nth-child(4){animation-delay:.08s} .tk-wave i:nth-child(5){animation-delay:.2s}
+@keyframes tkRing{from{transform:scale(1);opacity:.7}to{transform:scale(1.75);opacity:0}}
+@keyframes tkThink{0%,100%{filter:none}50%{filter:brightness(1.08) saturate(1.2)}}
+@keyframes tkListen{from{transform:scaleY(1)}to{transform:scaleY(2.6)}}
+@keyframes tkSpeak{from{transform:scaleY(.8)}to{transform:scaleY(3.2)}}
+@keyframes tkDot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-3px);opacity:1}}
+
+/* foot: Talk, the box, send */
+.tk-foot{display:flex;align-items:center;gap:8px;margin:0}
+.tk-mic{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 11px;border-radius:var(--pill);font-size:var(--fs-meta);font-weight:650;color:var(--on-breath);
+  background:var(--breath);box-shadow:inset 0 1px 0 var(--glow),0 0 0 1px rgba(var(--edge-rgb),.45),0 2px 8px rgba(var(--accent-rgb),.2);cursor:pointer;
+  transition:transform .2s var(--ease),box-shadow .2s}
+.tk-mic svg{width:15px;height:15px}
+.tk-mic:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 var(--glow),0 0 0 1px rgba(var(--edge-rgb),.6),0 0 16px rgba(var(--glow-rgb),.6)}
+.tk-mic:active{transform:scale(.97)}
+.tk-mic.busy{pointer-events:none;opacity:.8}
+#talkpanel[data-state=listening] .tk-mic{box-shadow:inset 0 1px 0 var(--glow),0 0 0 2px rgba(var(--accent-rgb),.55),0 0 18px rgba(var(--glow-rgb),.7)}
+.tk-in{flex:1;min-width:0;height:36px;padding:0 12px;border-radius:var(--r-ctl);border:1px solid var(--hair);background:var(--glass2);outline:0;color:var(--ink);font-size:var(--fs-body);
+  transition:box-shadow .2s,border-color .2s}
+.tk-in:focus{border-color:rgba(var(--accent-rgb),.45);box-shadow:0 0 0 3px rgba(var(--glow-rgb),.35)}
+.tk-in::placeholder{color:var(--dim)}
+.tk-send{flex:none;width:36px;height:36px;color:var(--accent-ink)}
+.tk-send svg{width:16px;height:16px}
+.tk-send:hover{background:var(--well)}
+#talkpanel.sending .tk-send{opacity:.5;pointer-events:none}
+
+/* ---------- the dock (parts/anima.js, R6): Talk + Summon in one row, the needs-you count on her portrait ---------- */
+.adock .dacts{grid-row:2;grid-column:1/-1;display:flex;gap:6px;min-width:0}
+.adock .dacts .dsum{flex:1;min-width:0;grid-row:auto;grid-column:auto}
+.adock .dacts .dsum span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adock .dbadge{position:absolute;left:52px;top:4px;z-index:var(--z-float);min-width:19px;height:19px;padding:0 5px;border-radius:var(--pill);display:grid;place-items:center;
+  font-size:var(--fs-cap);font-weight:750;color:var(--on-breath);background:var(--breath);cursor:pointer;
+  box-shadow:inset 0 1px 0 var(--glow),0 0 0 1.5px var(--glow),0 0 0 2.5px rgba(var(--accent-rgb),.5),0 2px 6px rgba(var(--accent-rgb),.3)}
+.adock .dbadge[hidden]{display:none}
+.adock .dbadge:hover{transform:scale(1.08)}
+@media (max-width:940px){
+  .adock .dacts{display:none}
+  .adock .dbadge{left:auto;right:-3px;top:-3px}
+}
+@media (max-height:620px){ .adock .dacts{display:none} }
+@media (prefers-reduced-motion:reduce){
+  #talkpanel .tk-orb,#talkpanel .tk-orb i,#talkpanel .tk-wave i{animation:none}
+  .tk-mic,.tk-mic:hover,.adock .dbadge:hover{transform:none}
+}

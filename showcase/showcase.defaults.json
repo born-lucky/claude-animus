@@ -1,0 +1,41 @@
+{
+  "changes": {
+    "roots": [],
+    "repos": [],
+    "perRepo": 120,
+    "cacheSeconds": 30,
+    "aiNames": false,
+    "workerLog": true
+  },
+  "anima": {
+    "name": "",
+    "model": "",
+    "settingsFile": ""
+  },
+  "notes": {
+    "vault": "",
+    "vaultPath": "",
+    "folder": "Animus",
+    "ignore": ["attachments"],
+    "dailyFolder": "",
+    "dailyFormat": "YYYY-MM-DD",
+    "maxFileKB": 512,
+    "rescanMinutes": 5
+  },
+  "timeline": {
+    "keep": 3000,
+    "backfillDays": 14,
+    "commits": true,
+    "chats": true,
+    "workers": true,
+    "usage": true,
+    "vaultNotes": true,
+    "usageMilestones": [1000000, 5000000, 10000000, 25000000, 50000000, 100000000]
+  },
+  "ui": {
+    "accent": "icy"
+  },
+  "agents": {},
+  "mind": {},
+  "allowOrigins": []
+}

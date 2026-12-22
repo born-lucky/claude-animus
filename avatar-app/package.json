@@ -1,0 +1,20 @@
+{
+  "name": "anima",
+  "version": "0.1.0",
+  "description": "Anima: a small desktop companion that shows a VRM avatar, speaks with lip sync and wakes on \"Hey Anima\".",
+  "main": "main.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check main.js && node --check winapi.js && node --check preload.js"
+  },
+  "dependencies": {
+    "@pixiv/three-vrm": "^3.4.2",
+    "koffi": "^2.10.0",
+    "three": "^0.177.0"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0"
+  }
+}

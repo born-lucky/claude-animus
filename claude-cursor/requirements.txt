@@ -1,0 +1,3 @@
+mcp>=2.0
+pillow>=10
+uiautomation>=2.0.20

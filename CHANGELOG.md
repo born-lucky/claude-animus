@@ -1,0 +1,42 @@
+# Changelog
+
+## Unreleased
+
+## 1.1.0 (2026-12-22)
+
+- Import your own avatar: any VRM 0.x or 1.0 file, from the tray menu, `avatar-app/import-avatar.js` or `POST /import`. She swaps without a restart; "Use the default avatar" goes back. The setup prompt can also walk you through making one in VRoid Studio.
+- The Anima avatar app is now the latest build from the development PC: lip sync from the real voice (`voicefeed.js`, `ui/voice.js`), a wider glass box (at least 520 px, up to 5 lines before paging), and about 30 dance and gesture clips in `avatar-app/motions`.
+- `install.ps1 -NoAiri` skips AIRI without asking, for setups that use the avatar app.
+- Known limits: lip sync is English only and the worst 5% of sounds are still about 100 ms off (144 ms on unseen lines). A clean-PC install of this version has not been tested yet.
+
+- Lip sync for a voice played by another program (`anima-lipsync/`): the mouth follows the sound that is really heard, phoneme by phoneme. Any voice program can connect with five small messages; a Python sender, a terminal demo, tests and measured results are included.
+- Anima acts from conversation: her chat brain (now Sonnet 5.6) has pre-approved PC tools for music, videos, apps, volume, web and reminders. "Find me a cute cat video" opens one in about a second.
+- Animus updates itself while its window is open: it refreshes in place when you are idle, or shows a small Refresh bar when you are busy. Before, an open window kept showing the old version.
+- Animus History (Feed > History): every change by area, any older version to look at safely, use, and put back.
+- Animus "Needs you" now covers every chat, cloud ones too, with the question on the card and an Answer button.
+- Anima's most used settings are inside Animus's Settings.
+- Fixes: see-through overlays no longer hold back result cards; the health line answers at once; the close button is back on the header row; Dark is solid in the app window, so its text stays readable.
+- Habits: after a missed day she asks a little earlier and takes the blame herself. Test copies never read the real calendar.
+- Anima music: "play my X playlist" finds and starts the playlist, "what's playing" names the song from the browser tab, and a new song replaces the old music tab instead of stacking tabs. Repeated requests skip the search.
+- Answer waiting chats on the pop-up card: it shows the whole question, which chat and project it is from and any choices, with a box to type your answer. It never opens the chat, only your own press or Enter sends, and nothing is sent if the chat has moved on. Several waiting chats become "1 of 5". Needs Edge signed in to claude.ai.
+- Fix: the card now shows the exact question as its headline. In a fresh chat it could show the list of edited files instead. Suggested answers in the chat become buttons, and a chat that asked nothing says so.
+- The card explains itself like a person would: what the chat is, what it needs and why, and what happens after you answer, in a few plain sentences, with the chat's own question under them and the full message one press away. Claude Code on your PC writes it, which uses a little of your usage once per message; put a file named `explain.off` beside `ClaudePointer.exe` to turn that off.
+- "Sign here" on the card (`scripts/sign.ps1`) for PDFs and images.
+- Fix: the installer compiles ClaudePointer with the UI Automation references it needs.
+- Avatar: grab single fingers; a towed arm or leg stays the pull point (her body follows it on a rope from the shoulder or hip); sparkle appear and vanish; she gets upset when clicked or towed a lot and dizzy when you circle her; lower memory use; offline lip sync (`avatar-app/ui/lipsync`).
+- Glass box: a Copy button with its own label, "Part 2 of 2" with arrows for long lines; the typing box closes with the history or a click elsewhere and keeps unsent words as a draft; the box stays with her and leaves with her; it fades with her own effect. The Talk page in Animus can copy too.
+- Anima avatar app (`avatar-app/`): she stands on the glass box, can be grabbed and pulled, looks at you while she talks, dances, and leaves with the box when it is quiet. The new box has a full history, chat names and direct reply.
+- Fixed: a message typed or spoken to a chat that has ended no longer gets lost; it goes to Anima and the box says so.
+- Fixed: background jobs are not read aloud and are never the reply target. Test copies of Animus never start calendar jobs.
+- Instant commands run only from this PC's own programs and local pages, and never from lines another program sends. Added dance, wave and bow.
+- Anima instant commands (`anima-commands/`): play, pause, next, volume, open or close apps, Spotify, timers, reminders, web search and more run in well under a second without the AI; risky ones ask first. Animus gets a Talk to Anima button and Anima's section moves up under Feed.
+- Animus: agent profiles. Every agent gets a picture, name and role from your own profile sets, plus per-agent Customize (name, profile, picture, colour, note) and a Profiles library that shows who is wearing each profile right now. Agent pictures are rounded tiles now, not circles.
+
+## v1.0.0 (Dec 19, 2026): first release as Claude Animus
+
+- The project is now **Claude Animus**: the Animus app plus Anima, the companion who speaks your Claude replies.
+- One installer for both: `install.ps1` (or double-click `Install Claude Animus.cmd`) now also installs the Animus app. `-NoAnimus` skips it.
+- The default wake word is now "Hey Anima".
+- Animus: Feed of every output, version and note; Find or do anything box; Mind with goals, to-dos, reminders and habits; Notes linked to Obsidian; Studio for every worker; Light and Dark themes.
+- Anima: speaks every Claude Code reply with lip sync, listens when you answer (tap Ctrl, hold a key, wake word), sends your reply back to the chat that spoke, brings up chats that need you, stays quiet in full-screen games.
+- Claude Cursor, anima-tools (MCP) and self-repair (doctor) ship in the same repo.

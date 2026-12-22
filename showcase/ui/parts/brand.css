@@ -1,0 +1,40 @@
+/* owner: Wave-2 BRAND task (T7), clear-glass tokens rewritten by wave-1 U2 (Dec 18): the clear glass icon tile, brighter white breath, brand mark + favicon treatment.
+   The icon file (ui/anima-icon-*.png, v10 icy white) is shown as it is: no filters that change its colour, never drawn.
+   Behind it sits a clear icy-blue glass tile (one top highlight, white 1px rim, faint icy edge) so the white
+   breath reads bright white on the white UI and on a dark desktop. Glows are white with a faint icy edge, never warm. */
+:root{
+  --brand-ice:rgba(160,206,255,.72);                       /* the faint icy edge of every brand glow */
+  /* U2 (wave 1): CLEAR GLASS. One body of icy glass deep enough that the white icon art reads 3:1+ on a white
+     wallpaper, translucent so a dark wallpaper deepens it (never muddy), ONE top highlight, a white 1px rim
+     and a faint icy edge. Same tokens for the dock tile (anima.css) and every .amark tile. */
+  --brand-glass-hi:radial-gradient(74% 40% at 50% 4%,rgba(255,255,255,.72) 0%,rgba(255,255,255,.22) 55%,rgba(255,255,255,0) 100%);   /* the one top highlight */
+  --brand-glass-body:
+    radial-gradient(90% 60% at 50% 105%,rgba(120,200,255,.45),rgba(120,200,255,0) 70%),                   /* light through the glass, from below */
+    linear-gradient(170deg,rgba(56,94,146,.94) 0%,rgba(32,64,112,.96) 62%,rgba(26,56,102,.97) 100%);      /* deep icy-blue glass body */
+  --brand-tile:var(--brand-glass-hi),var(--brand-glass-body);
+  --brand-glass-rim:inset 0 0 0 1px rgba(255,255,255,.96);                                                  /* white 1px rim */
+  --brand-glass-ice:inset 0 0 0 2.5px rgba(178,220,255,.38),0 0 0 1px rgba(86,136,196,.55),0 0 8px rgba(160,206,255,.55);  /* faint icy edge */
+  --brand-tile-edge:var(--brand-glass-rim),var(--brand-glass-ice),0 2px 7px rgba(20,40,70,.22);
+  --brand-art-shadow:drop-shadow(0 0 2px rgba(255,255,255,.85));                                            /* the art: only a white drop-shadow */
+}
+
+/* every icon: the tile behind, the file's pixels untouched (overrides T1's saturate/brightness filter) */
+.amark{border-radius:26%;background:var(--brand-tile);box-shadow:var(--brand-tile-edge)}
+img.amark{filter:var(--brand-art-shadow)}
+
+/* sidebar brand: the halo behind breathes white with an icy edge */
+.bmark .bglow{inset:3px;border-radius:28%;opacity:.6;
+  box-shadow:0 0 16px 5px rgba(255,255,255,.98),0 0 28px 9px var(--brand-ice);background:rgba(255,255,255,.35)}
+.brand .amark{box-shadow:var(--brand-tile-edge),0 0 12px rgba(214,236,255,.55)}
+
+/* empty states: the big icon floats with a white bloom */
+.empty .eicon{filter:drop-shadow(0 0 4px rgba(255,255,255,.9))}   /* white only: the art is never tinted */
+.empty .eicon{box-shadow:var(--brand-glass-rim),var(--brand-glass-ice),0 0 26px rgba(255,255,255,.9),0 12px 26px rgba(20,40,70,.18)}
+
+/* drop tray + send menu + card heads + fly ghost: same tile, a touch more bloom where it is a target */
+.droptray .amark{box-shadow:var(--brand-tile-edge),0 0 16px rgba(214,236,255,.8)}
+.flyghost .amark{box-shadow:var(--brand-tile-edge),0 0 18px rgba(255,255,255,.95),0 0 30px var(--brand-ice)}
+
+/* Anima's room, no model yet: the large icon on the same glass (replaces the old #afaceimg rule in index.html) */
+#afaceimg{border-radius:26%;background:var(--brand-tile);
+  box-shadow:var(--brand-glass-rim),var(--brand-glass-ice),0 12px 30px rgba(20,40,70,.18)}
