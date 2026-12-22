@@ -21,8 +21,13 @@ $vpy = "$here\.venv\Scripts\python.exe"
 Write-Host "Packages installed."
 
 if (Get-Command claude -ErrorAction SilentlyContinue) {
-  claude mcp remove claude-cursor -s user 2>$null | Out-Null
-  claude mcp add --scope user claude-cursor -- $vpy "$here\claude_cursor_mcp.py"
+  # Windows PowerShell 5.1 turns claude's stderr into an error under Stop: a first-time remove (nothing to remove) ended the script before the add.
+  $ErrorActionPreference = 'Continue'
+  & claude mcp remove claude-cursor -s user 2>&1 | Out-Null
+  & claude mcp add --scope user claude-cursor -- $vpy "$here\claude_cursor_mcp.py" 2>&1 | Out-Host
+  $ok = ($LASTEXITCODE -eq 0)
+  $ErrorActionPreference = 'Stop'
+  if (-not $ok) { throw 'claude mcp add claude-cursor failed' }
 } else { Write-Host "Claude Code CLI not found: add the MCP server yourself: $vpy $here\claude_cursor_mcp.py" }
 
 $skill = Join-Path $env:USERPROFILE '.claude\skills\claude-cursor'
