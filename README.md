@@ -74,6 +74,8 @@ It's **100% free and local.** There are no API keys and no cloud TTS. Claude Cod
 
 **Easiest:** download `ClaudeAnimus-*-windows.zip` from the [latest release](https://github.com/born-lucky/claude-animus/releases/latest), unzip it to a folder you keep (for example `%USERPROFILE%\claude-animus`), and double-click **Install Claude Animus.cmd**.
 
+If Windows shows a blue **"Windows protected your PC"** box, click **More info**, then **Run anyway**. The installer needs no admin rights; if Windows asks to allow Node.js or Python while they install, say yes.
+
 **Or with git:**
 
 ```powershell
@@ -86,7 +88,7 @@ The installer sets up Anima (voice, avatar, hooks) and then the Animus app (Star
 
 Anima runs on her own avatar app (Start menu: **Anima**), so there is nothing else to set up: just use Claude Code. She comes up within about 30 seconds and starts with Windows.
 
-**Updating from an older version** (including one that used a separate VTuber app): unzip the new release and double-click **Install Claude Animus.cmd** again. It stops the old copy, removes its old shortcuts and switches you over. Your settings in the old folder are not copied; delete the old folder when you like.
+**Updating from an older version** (including one that used a separate VTuber app): unzip the new release into a **new folder** and double-click **Install Claude Animus.cmd** there. It stops the old copy, removes its old shortcuts, brings over your settings, voice and imported avatars, and switches you over. Delete the old folder afterwards.
 
 ## What works on a new PC
 
